@@ -13,7 +13,8 @@ namespace Bennewitz.Ninja.CliStem;
 /// <see cref="UsageException"/>, with the usage on stderr, and 130 after Ctrl+C;</item>
 /// <item>Ctrl+C cancels the token the work is handed;</item>
 /// <item><c>--version</c>, alone, prints the release version;</item>
-/// <item>the log is flushed once, however the run ends.</item>
+/// <item>the run's <c>[App.Start]</c> and <c>[App.Exit]</c> lines are written to the log, and the log
+/// is flushed once, however the run ends.</item>
 /// </list>
 /// What is here is this app's own: its log, its usage and its work.
 /// </summary>
@@ -35,6 +36,11 @@ internal static class Program
             typeof(Program).Assembly,
             args,
             (arguments, cancellationToken) => LineCount.RunAsync(arguments, logger, cancellationToken),
-            new AppMainOptions { Usage = LineCount.Usage, FlushLog = Serilog.Log.CloseAndFlush });
+            new AppMainOptions
+            {
+                Usage = LineCount.Usage,
+                WriteLogLine = Serilog.Log.Information,
+                FlushLog = Serilog.Log.CloseAndFlush,
+            });
     }
 }

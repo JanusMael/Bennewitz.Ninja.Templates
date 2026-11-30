@@ -20,9 +20,9 @@
   <ItemGroup Label="Family">
     <!-- The entry point: exit codes 0, 1, 2 and 130, the fatal report on stderr, Ctrl+C and
          the version flag. References nothing beyond the framework, and is trim- and AOT-safe. -->
-    <PackageVersion Include="Bennewitz.Ninja.AppServices.EntryPoint" Version="2026.4.1116" />
+    <PackageVersion Include="Bennewitz.Ninja.AppServices.EntryPoint" Version="2026.4.1130" />
     <!-- The log's rolling file, the one every family app writes; it brings Serilog.Sinks.File. -->
-    <PackageVersion Include="Bennewitz.Ninja.AppServices.Logging" Version="2026.4.1116" />
+    <PackageVersion Include="Bennewitz.Ninja.AppServices.Logging" Version="2026.4.1130" />
   </ItemGroup>
 
   <ItemGroup Label="Logging">

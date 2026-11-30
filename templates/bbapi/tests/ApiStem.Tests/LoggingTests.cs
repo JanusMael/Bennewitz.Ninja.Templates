@@ -36,6 +36,14 @@ public sealed partial class LoggingTests(LoggingTests.RunningApi api) : IClassFi
     public void A_request_writes_no_line_of_ASP_NET_Cores() =>
         Assert.DoesNotContain("Request starting", api.Stderr, StringComparison.Ordinal);
 
+    /// <summary>
+    /// The entry point writes the run's start line through the log, naming this process. Its exit
+    /// line is not seen here: the API is killed, not stopped.
+    /// </summary>
+    [Fact]
+    public void The_run_starts_with_the_entry_points_start_line() =>
+        Assert.Matches($"\\[App\\.Start\\] app=\"ApiStem\" version=\\S+ pid={api.Pid}\\r?\\n", api.Stderr);
+
     /// <summary><c>Microsoft.Hosting.Lifetime</c> stays at Information: the address is logged at start.</summary>
     [Fact]
     public void The_hosts_start_up_lines_are_logged() =>
@@ -57,6 +65,8 @@ public sealed partial class LoggingTests(LoggingTests.RunningApi api) : IClassFi
 
         public string Stderr { get; private set; } = string.Empty;
 
+        public int Pid { get; private set; }
+
         public async ValueTask InitializeAsync()
         {
             string executable = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "ApiStem.exe" : "ApiStem");
@@ -74,6 +84,7 @@ public sealed partial class LoggingTests(LoggingTests.RunningApi api) : IClassFi
             startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
 
             using Process process = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start {executable}.");
+            Pid = process.Id;
             using CancellationTokenSource timeout = new(Timeout);
             Task<string> stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
             StringBuilder stderr = new();

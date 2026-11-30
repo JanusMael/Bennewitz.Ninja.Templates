@@ -506,8 +506,10 @@ logged.
 [App.Exit] code=0 elapsedMs=212
 ```
 
-The shared entry point writes both, through `AppMainOptions.WriteLogLine`, from the
-`Bennewitz.Ninja.AppServices.EntryPoint` release that brings it; an app writes neither itself. A
+The shared entry point writes both, through `AppMainOptions.WriteLogLine`, from
+`Bennewitz.Ninja.AppServices.EntryPoint` `2026.4.1130`; an app writes neither itself. An app sets
+`WriteLogLine` to its logger's method, `Log.Information` where Serilog is set up in `Main`, and
+`AvaloniaDiagnostics.EntryPointOptions()` sets it for a desktop app. A
 log with a start line and no exit line reads as a death. A run ended by SIGTERM, by a crash or by an
 aborted host writes `signal=SIGTERM`, `reason=unhandledException` or `reason=hostAborted` in place of
 `code=`, still with `elapsedMs=`.
@@ -546,8 +548,8 @@ where the app's log goes.
 
 ### What holds it
 
-**CodeQuality's BNCQ1012, a warning on by default, holds the form**, from the release that brings
-it. It reads the constant template of every `ILogger` `Log*` call, `LoggerMessage.Define`,
+**CodeQuality's BNCQ1012, a warning on by default, holds the form**, from CodeQuality `2026.4.1126`,
+which every template pins. It reads the constant template of every `ILogger` `Log*` call, `LoggerMessage.Define`,
 `[LoggerMessage]` and Serilog call, and reports:
 - a template not in the form;
 - a hole with `:l`;

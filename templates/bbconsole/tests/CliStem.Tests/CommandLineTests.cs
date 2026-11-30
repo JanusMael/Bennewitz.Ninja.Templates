@@ -41,6 +41,48 @@ public sealed class CommandLineTests
     }
 
     /// <summary>
+    /// The entry point writes every run's start and exit lines to the log, which is
+    /// <see cref="AppLog"/>'s file in the user's local application data, never the console. The start
+    /// line names this process; the exit line after it, its code. The class's tests run one at a time,
+    /// so no other run of the app writes between the two.
+    /// </summary>
+    [Fact]
+    public async Task A_run_writes_its_start_and_exit_lines_to_the_log()
+    {
+        string file = Path.Combine(Path.GetTempPath(), $"clistem-{Guid.NewGuid():n}.txt");
+        await File.WriteAllTextAsync(file, "one\n", TestContext.Current.CancellationToken);
+
+        try
+        {
+            using Process process = Start([file], redirectStdin: false);
+            using CancellationTokenSource timeout = new(Timeout);
+            Task<string> stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
+            Task<string> stderr = process.StandardError.ReadToEndAsync(timeout.Token);
+            await process.WaitForExitAsync(timeout.Token);
+            await Task.WhenAll(stdout, stderr);
+            Assert.Equal(0, process.ExitCode);
+
+            string start = $"[App.Start] app=\"CliStem\" version=";
+            string pid = $" pid={process.Id}";
+            string[] lines =
+            [
+                // A file's name is its bucket's date and hour, so name order is time order.
+                .. Directory.GetFiles(AppLog.LogsDirectory)
+                    .Order(StringComparer.Ordinal)
+                    .SelectMany(log => File.ReadAllLines(log))
+                    .SkipWhile(line => !(line.Contains(start, StringComparison.Ordinal) && line.EndsWith(pid, StringComparison.Ordinal))),
+            ];
+
+            Assert.True(lines.Length > 0, $"No start line for process {process.Id} in {AppLog.LogsDirectory}.");
+            Assert.Matches(@"\[App\.Exit\] code=0 elapsedMs=\d+$", lines.First(line => line.Contains("[App.Exit]", StringComparison.Ordinal)));
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    /// <summary>
     /// ⛔ The release version, never AutoVersioning's AssemblyInformationalVersion, which reads
     /// "Built with ♥ &lt;commit&gt;". The expected value is read from the app's own assembly.
     /// </summary>
