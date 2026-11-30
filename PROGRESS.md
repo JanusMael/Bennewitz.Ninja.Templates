@@ -31,16 +31,13 @@ section):
 2. **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, was approved
    2026-11-23**, through `choices`. The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, routed here by DiffView's session. Its decisions were
-   settled from 2026-11-20 to 23, after two step-backs, the second by a fresh reviewer. Steps 1 to 4
-   are done, and step 6's first release, `2026.4.1126`, is out (its section below). It carries
-   `bbweb`, `bbapi` and `bbconsole` on Serilog, and *Log lines* in the conventions with its pointer in
-   every template's `AGENTS.md`.
+   settled from 2026-11-20 to 23, after two step-backs, the second by a fresh reviewer. Steps 1 to 5
+   are done (its section below). Step 6's first release, `2026.4.1126`, carried `bbweb`, `bbapi` and
+   `bbconsole` on Serilog and *Log lines*. Step 5 then pinned CodeQuality `2026.4.1126`, BNCQ1012's
+   release, and AppServices `2026.4.1130`, with `WriteLogLine` wired into every app.
 
-   Step 5's first half is done: every pin is CodeQuality `2026.4.1126`, BNCQ1012's release, and every
-   generated repository builds clean with the rule on. Its second half waits for AppServices to
-   release its plans/00009, the start and exit lines and `LogRedaction`. Step 6's second release
-   follows, on the maintainer's word. DiffView's plan 00037, approved 2026-11-21, can take the rule
-   now.
+   Next is step 6's second release, carrying step 5, on the maintainer's word. DiffView's plan
+   00037, approved 2026-11-21, can take the rule now.
 3. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
    - **AppKit** pins XamlQuality `2026.4.1111` and adopts BNXQ1011, in its own session.
    - **DiffView** must adopt `release-target.cs` and pin both quality packages before `check` passes
@@ -2192,6 +2189,27 @@ every template now pin it, raised from `2026.4.1113`.
 - **AppServices is still at `2026.4.1116`.** The second half of step 5 waits for its plans/00009:
   the `WriteLogLine` wiring, its pin, and a `bbconsole` run whose log carries `[App.Start]` and
   `[App.Exit]`.
+### Step 5, part two: AppServices `2026.4.1130`, 2026-11-30
+
+AppServices `2026.4.1130` is on nuget.org, all five ids, which AppKit reported. It brings
+`LogLineWriter`, `AppMainOptions.WriteLogLine`, the entry point's start and exit lines, and
+`LogRedaction`. Every template's AppServices pin is raised from `2026.4.1116`.
+
+- **`bbconsole`, `bbweb` and `bbapi` set `WriteLogLine = Log.Information`**, beside
+  `FlushLog = Log.CloseAndFlush`. `bbavalonia` needs nothing: `EntryPointOptions()` sets it.
+- **Tests:**
+  - `bbconsole`'s `CommandLineTests` runs the executable, then reads `AppLog`'s log folder. It finds
+    the `[App.Start] app="CliStem"` line naming that process's id, and the `[App.Exit] code=0` line
+    after it.
+  - The web apps' `LoggingTests` match the start line on stderr by the child's id. Their exit line is
+    not seen, because the app is killed, not stopped.
+- **Planted:** with `WriteLogLine` unset, `bbconsole`'s and `bbapi`'s new tests each fail alone.
+- **Measured:** a `bbconsole` run under `verify-release` logged `[App.Start] app="Tally"
+  version=2026.3.999 pid=88868`, then `[App.Exit] code=2 elapsedMs=152` for its unknown option.
+- **`verify-release` passes:** all 7 generated repositories, `bbavalonia` on AppServices.Avalonia
+  `2026.4.1130`'s changed dialogs included.
+- ***Log lines* names the releases now out**: the entry point's lines from AppServices `2026.4.1130`,
+  and BNCQ1012 from CodeQuality `2026.4.1126`.
 ### Decided 2026-11-30, through `choices`
 
 - **Step 6's second release waits for AppServices.** One release carries all of step 5: the

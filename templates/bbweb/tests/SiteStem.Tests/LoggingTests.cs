@@ -37,6 +37,14 @@ public sealed partial class LoggingTests(LoggingTests.RunningSite site) : IClass
     public void A_request_writes_no_line_of_ASP_NET_Cores() =>
         Assert.DoesNotContain("Request starting", site.Stderr, StringComparison.Ordinal);
 
+    /// <summary>
+    /// The entry point writes the run's start line through the log, naming this process. Its exit
+    /// line is not seen here: the site is killed, not stopped.
+    /// </summary>
+    [Fact]
+    public void The_run_starts_with_the_entry_points_start_line() =>
+        Assert.Matches($"\\[App\\.Start\\] app=\"SiteStem\" version=\\S+ pid={site.Pid}\\r?\\n", site.Stderr);
+
     /// <summary><c>Microsoft.Hosting.Lifetime</c> stays at Information: the address is logged at start.</summary>
     [Fact]
     public void The_hosts_start_up_lines_are_logged() =>
@@ -58,6 +66,8 @@ public sealed partial class LoggingTests(LoggingTests.RunningSite site) : IClass
 
         public string Stderr { get; private set; } = string.Empty;
 
+        public int Pid { get; private set; }
+
         public async ValueTask InitializeAsync()
         {
             string executable = Path.Combine(AppContext.BaseDirectory, OperatingSystem.IsWindows() ? "SiteStem.exe" : "SiteStem");
@@ -75,6 +85,7 @@ public sealed partial class LoggingTests(LoggingTests.RunningSite site) : IClass
             startInfo.Environment["ASPNETCORE_ENVIRONMENT"] = "Production";
 
             using Process process = Process.Start(startInfo) ?? throw new InvalidOperationException($"Could not start {executable}.");
+            Pid = process.Id;
             using CancellationTokenSource timeout = new(Timeout);
             Task<string> stdout = process.StandardOutput.ReadToEndAsync(timeout.Token);
             StringBuilder stderr = new();
