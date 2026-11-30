@@ -502,7 +502,7 @@ logged.
 ### Every run has a start line and an exit line
 
 ```text
-[App.Start] app=Tally version=1.0.0 pid=4120
+[App.Start] app="Tally" version=1.0.0 pid=4120
 [App.Exit] code=0 elapsedMs=212
 ```
 
@@ -517,7 +517,9 @@ aborted host writes `signal=SIGTERM`, `reason=unhandledException` or `reason=hos
 A secret, a token or a password; an environment variable's value; a document's or the clipboard's
 text; a search query, whose length is logged instead, as `queryLength=`. A value under a sensitive
 key goes through `LogRedaction.Redact(key, value)`, in `Bennewitz.Ninja.AppServices.Abstractions`,
-which references nothing and writes `***`:
+which references nothing and writes `***`. A key is sensitive by any of its parts, split on `.`, `:`
+and `__`, so a configuration key, `Credentials:User`, and its environment variable,
+`Credentials__User`, are as sensitive as `credentials.user`:
 
 ```text
 [Sync.Connect] host="sync.example.org" apiKey=***
