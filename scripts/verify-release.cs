@@ -196,7 +196,7 @@ const string DesktopCrash = """
                 {
                     FlushLog = shipped.FlushLog,
                     OnUnobservedTaskException = shipped.OnUnobservedTaskException,
-                    OnFatal = exception => Log.Fatal(exception, "__STEM__ stopped on an unhandled exception"),
+                    OnFatal = exception => Log.Fatal(exception, "[App.Fatal] app=__STEM__ reason=unhandledException"),
                 });
         }
     }
