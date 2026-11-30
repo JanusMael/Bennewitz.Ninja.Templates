@@ -23,6 +23,8 @@ static async Task RunAsync(string[] args)
     // Every ILogger line, the framework's among them, is written by Serilog to AppLog's sinks.
     // ⚠ Left undisposed by the host (dispose: false, the default): the log outlives the host, so a line
     // written after the host is disposed still lands, and the entry point's flush is the one that ends it.
+    // ⛔ Not the inline overloads, AddSerilog(configuration => …) or UseSerilog((context, configuration)
+    // => …): the host shuts their logger down when it is disposed, and the exit line is lost.
     builder.Services.AddSerilog();
 
     // Every type serialised to or from JSON is in ApiJson, so no serialisation needs reflection.

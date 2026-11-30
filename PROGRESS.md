@@ -18,9 +18,12 @@ section):
    - **AppKit has adopted it**: JanusMael/Bennewitz.Ninja.AppKit#51, merged 2026-11-23 at `a0f43fe`,
      its `reference/` and `repo-conventions.cs` the same blobs as `v2026.4.1119`'s. `check --repo
      JanusMael/Bennewitz.Ninja.AppKit` from here conforms, run 2026-11-23.
-   - **DiffView and Inspections adopt at their next sync**: until then `check --repo` from here fails
-     each on `reference` and `drift`, and DiffView on `release` too (item 3, DiffView). Inspections' sync waits
-     behind its own plan 00011. The syncs are theirs.
+   - **Inspections has adopted it**, syncing to `2026.4.1126` in
+     JanusMael/Bennewitz.Ninja.Inspections#161 (`13d6460`). That brought the reference kit,
+     `repo-conventions.cs`, and CodeQuality `2026.4.1126`. `check --repo
+     JanusMael/Bennewitz.Ninja.Inspections` from here conforms, run 2026-11-30.
+   - **DiffView adopts at its next sync**: until then `check --repo` from here fails it on
+     `reference`, `drift` and `release` (item 3, DiffView). The sync is its own.
    - **XamlQuality** has the headless finding in `docs/avalonia-gotchas.md` (Inspections #148), and
      this repository's follow-up in its #150. Checks that a headless assembly chooses its isolation
      and, per assembly, has a warm-up fixture become a CodeQuality rule by its own plan, 00011, not
@@ -2200,6 +2203,19 @@ every template now pin it, raised from `2026.4.1113`.
   `--keep` run confirmed the consumer now resolves to SDK 10.0.404, and `verify-release` passes.
 - **The 35 local branches of merged pull requests (#25 to #94) are deleted** from the shared checkout.
   None had a remote branch or a worktree.
+
+AppKit reported three of the maintainer's choices of 2026-11-30, made in its session, ahead of
+AppServices' release. Each is now in the conventions or the templates:
+- **The start line quotes the app's name**: `[App.Start] app="{App}" version={Version} pid={Pid}`.
+  An assembly name can hold a space, and decision 3 quotes a name as free text. *Log lines*' example
+  is now `app="Tally"`.
+- **Serilog.Extensions.Hosting's inline overloads lose the exit line.** AppKit measured this at
+  10.0.0 on 2026-11-26. With `AddSerilog(configuration => …)` or `UseSerilog((context,
+  configuration) => …)`, the logger is shut down with the host, so it is silent by the time `AppMain`
+  writes `[App.Exit]`. The no-argument forms that `bbweb` and `bbapi` use keep it. Their comment now
+  forbids the inline forms.
+- **`LogRedaction` splits a key on `.`, `:` and `__`**, so `Credentials:User` and its environment
+  variable `Credentials__User` are sensitive. *Log lines* says so.
 ### Drift from the approved plan
 
 - **Serilog's Trace sink does not render `{Message:lj}` at its default template; it renders
