@@ -114,7 +114,9 @@ public sealed class LogLineRenderingTests
         var sink = new MessageSink();
         using (Logger logger = new Serilog.LoggerConfiguration().WriteTo.Sink(sink).CreateLogger())
         {
+#pragma warning disable BNCQ1012 // The defect itself, written on purpose: this measures what an enum hole with :l does.
             logger.Information("[Logging.Probe] level={Level:l} count={Count}", Speed.Fast, 7);
+#pragma warning restore BNCQ1012
         }
 
         Assert.Empty(sink.Lines);

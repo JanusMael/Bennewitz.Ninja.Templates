@@ -33,9 +33,11 @@ section):
    `bbweb`, `bbapi` and `bbconsole` on Serilog, and *Log lines* in the conventions with its pointer in
    every template's `AGENTS.md`.
 
-   Next is step 5, the pins, which waits for CodeQuality's BNCQ1012 and AppServices' plans/00009 to
-   be released. Step 6's second release follows it, on the maintainer's word. DiffView's plan 00037,
-   approved 2026-11-21, waits for the same rule.
+   Step 5's first half is done: every pin is CodeQuality `2026.4.1126`, BNCQ1012's release, and every
+   generated repository builds clean with the rule on. Its second half waits for AppServices to
+   release its plans/00009, the start and exit lines and `LogRedaction`. Step 6's second release
+   follows, on the maintainer's word. DiffView's plan 00037, approved 2026-11-21, can take the rule
+   now.
 3. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
    - **AppKit** pins XamlQuality `2026.4.1111` and adopts BNXQ1011, in its own session.
    - **DiffView** must adopt `release-target.cs` and pin both quality packages before `check` passes
@@ -2168,6 +2170,25 @@ build under that SDK failed the same way, a fresh class library included, until 
 shut down. `-nr:false`, or `DOTNET_CLI_USE_MSBUILD_SERVER=0`, avoided it. `dotnet build-server
 shutdown` run here reaches only SDK 10's servers, which `global.json` selects. Run from a folder
 without one, it fixed it.
+### Step 5, part one: CodeQuality `2026.4.1126`, 2026-11-30
+
+CodeQuality `2026.4.1126` is on nuget.org with BNCQ1012, which Inspections reported. It also ships
+BNCQ3002, a wait on the task that `HeadlessUnitTestSession.Dispatch` returns. This repository and
+every template now pin it, raised from `2026.4.1113`.
+
+- **`verify-release` passes with the rule on**: all 7 generated repositories build with warnings as
+  errors and no BNCQ finding. Inspections measured none in the five templates.
+- **Its first run found one line outside the form, in `verify-release` itself.**
+  `DesktopCrash`, the scratch start-up that replaces `bbavalonia`'s `Program.cs` for the crash
+  publish, logged `"<stem> stopped on an unhandled exception"`. It now logs `[App.Fatal] app=<stem>
+  reason=unhandledException`, with the exception in its argument, and the report still reaches the
+  log file. That run is also the proof that the rule runs in a generated repository.
+- **`LogLineRenderingTests` suppresses BNCQ1012 at its one deliberate defect**, the enum hole with
+  `:l` that it measures, with the reason where it is written. All 276 tests pass under `CI` and
+  `GITHUB_ACTIONS`, and `check` conforms.
+- **AppServices is still at `2026.4.1116`.** The second half of step 5 waits for its plans/00009:
+  the `WriteLogLine` wiring, its pin, and a `bbconsole` run whose log carries `[App.Start]` and
+  `[App.Exit]`.
 ### Drift from the approved plan
 
 - **Serilog's Trace sink does not render `{Message:lj}` at its default template; it renders
