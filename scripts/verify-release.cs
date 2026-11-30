@@ -939,6 +939,10 @@ string? VerifyAnalyzer(Case entry, string generated, string packages, string exp
     File.WriteAllText(Path.Combine(consumer, "Directory.Build.props"), "<Project />\n");
     File.WriteAllText(Path.Combine(consumer, "Directory.Build.targets"), "<Project />\n");
     File.WriteAllText(Path.Combine(consumer, "Directory.Packages.props"), "<Project />\n");
+    // This repository's SDK, as every other build here takes. Without a global.json the consumer
+    // builds with the newest SDK on the machine, and a stale build server of that SDK failed it with
+    // MSB4223 on 2026-11-26 while every pinned build passed.
+    File.Copy(Path.Combine(repoRoot, "global.json"), Path.Combine(consumer, "global.json"), overwrite: true);
     File.WriteAllText(Path.Combine(consumer, "NuGet.config"), ConsumerNuGet.Replace("__SOURCE__", packages, StringComparison.Ordinal));
     File.WriteAllText(Path.Combine(consumer, "Consumer.csproj"), ConsumerProject
         .Replace("__ID__", expectedId, StringComparison.Ordinal)
