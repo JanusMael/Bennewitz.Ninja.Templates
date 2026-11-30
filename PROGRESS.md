@@ -2189,6 +2189,17 @@ every template now pin it, raised from `2026.4.1113`.
 - **AppServices is still at `2026.4.1116`.** The second half of step 5 waits for its plans/00009:
   the `WriteLogLine` wiring, its pin, and a `bbconsole` run whose log carries `[App.Start]` and
   `[App.Exit]`.
+### Decided 2026-11-30, through `choices`
+
+- **Step 6's second release waits for AppServices.** One release carries all of step 5: the
+  CodeQuality pin already on `main`, AppServices' pin, and `WriteLogLine` wired in. No release
+  carries the CodeQuality pin alone.
+- **`verify-release`'s analyzer consumer takes this repository's SDK.** It copies `global.json` into
+  the consumer's scratch folder, which had none, so the consumer built with the newest SDK on the
+  machine. That is how the stale SDK 11 build server of 2026-11-26 failed it with `MSB4223`. A
+  `--keep` run confirmed the consumer now resolves to SDK 10.0.404, and `verify-release` passes.
+- **The 35 local branches of merged pull requests (#25 to #94) are deleted** from the shared checkout.
+  None had a remote branch or a worktree.
 ### Drift from the approved plan
 
 - **Serilog's Trace sink does not render `{Message:lj}` at its default template; it renders
