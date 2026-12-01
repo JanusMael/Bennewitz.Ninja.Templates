@@ -6,7 +6,7 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-11-26, after `2026.4.1126`.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-01, after `2026.4.1201`.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -28,16 +28,13 @@ section):
      this repository's follow-up in its #150. Checks that a headless assembly chooses its isolation
      and, per assembly, has a warm-up fixture become a CodeQuality rule by its own plan, 00011, not
      yet drafted.
-2. **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, was approved
-   2026-11-23**, through `choices`. The maintainer asked on 2026-11-19 for ClaudeForge's
-   `[Area.Kind] key=value` form everywhere, routed here by DiffView's session. Its decisions were
-   settled from 2026-11-20 to 23, after two step-backs, the second by a fresh reviewer. Steps 1 to 5
-   are done (its section below). Step 6's first release, `2026.4.1126`, carried `bbweb`, `bbapi` and
-   `bbconsole` on Serilog and *Log lines*. Step 5 then pinned CodeQuality `2026.4.1126`, BNCQ1012's
-   release, and AppServices `2026.4.1130`, with `WriteLogLine` wired into every app.
-
-   Next is step 6's second release, carrying step 5, on the maintainer's word. DiffView's plan
-   00037, approved 2026-11-21, can take the rule now.
+2. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
+   (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
+   `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
+   `2026.4.1126` carried `bbweb`, `bbapi` and `bbconsole` on Serilog and *Log lines*. `2026.4.1201`
+   carries BNCQ1012, through CodeQuality `2026.4.1126`, and every run's start and exit lines, through
+   AppServices `2026.4.1130`. DiffView's plan 00037, approved 2026-11-21, takes the rule in its own
+   session.
 3. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
    - **AppKit** pins XamlQuality `2026.4.1111` and adopts BNXQ1011, in its own session.
    - **DiffView** must adopt `release-target.cs` and pin both quality packages before `check` passes
@@ -2234,6 +2231,15 @@ AppServices' release. Each is now in the conventions or the templates:
   forbids the inline forms.
 - **`LogRedaction` splits a key on `.`, `:` and `__`**, so `Credentials:User` and its environment
   variable `Credentials__User` are sensitive. *Log lines* says so.
+### Step 6, second release: `2026.4.1201`, 2026-12-01
+
+The maintainer chose to release once #129 merged, through `choices`. Tag `v2026.4.1201` at `6bdadbb`
+carries step 5: CodeQuality `2026.4.1126` with BNCQ1012, and AppServices `2026.4.1130` with
+`WriteLogLine` wired into every app. With it the plan is complete.
+- `verify-release` passed on `main` before the tag.
+- The release run succeeded, and nuget.org served the package about 14 minutes after the tag.
+- `verify-release --published 2026.4.1201` passes, installed from nuget.org: all 7 generated
+  repositories build, pass their tests and publish for `win-x64`.
 ### Drift from the approved plan
 
 - **Serilog's Trace sink does not render `{Message:lj}` at its default template; it renders
