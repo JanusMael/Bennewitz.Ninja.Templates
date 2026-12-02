@@ -25,9 +25,18 @@ section):
    - **DiffView adopts at its next sync**: until then `check --repo` from here fails it on
      `reference`, `drift` and `release` (item 3, DiffView). The sync is its own.
    - **XamlQuality** has the headless finding in `docs/avalonia-gotchas.md` (Inspections #148), and
-     this repository's follow-up in its #150. Checks that a headless assembly chooses its isolation
-     and, per assembly, has a warm-up fixture become a CodeQuality rule by its own plan, 00011, not
-     yet drafted.
+     this repository's follow-up in its #150. **Inspections' plan 00015, approved 2026-11-30 and
+     superseding its 00012, makes it three CodeQuality warnings** for the next release, each on by
+     default where the compilation references Avalonia:
+     - BNCQ3004: a headless test assembly states its isolation, and under `PerAssembly` has a warm-up
+       fixture that dispatches.
+     - BNCQ3005: `Application.Current` against null never chooses between running work inline and
+       posting it to a dispatcher.
+     - BNCQ3006: a converter never reads the application's theme, resources or styles.
+
+     Inspections expects no finding in `bbavalonia`. Its headless project already sets `PerAssembly`
+     with `HeadlessSessionOwnership`, a fixture that dispatches. Inspections sends the version on
+     release; the pin is raised then.
 2. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
    (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
