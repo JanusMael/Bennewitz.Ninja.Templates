@@ -1637,6 +1637,16 @@ that has not caught up, which is why it earns a row of its own in the failure ta
 the obvious reading is that the publish failed, and the obvious response — re-running or re-tagging
 — is the wrong one.
 
+**Corrected 2026-12-02, from AppKit's measurement: a restore lists versions from the flat container,
+not the registration index.** Item 1 above, and step 6 until now, said the client resolves
+`PackageReference` through the registration index. AppKit read NuGet 7.9.0, in SDK 10.0.404, putting
+the flat container's provider ahead of the registration-based one. This machine's HTTP cache shows it: each AppServices `list_<id>.dat` holds the flat
+container's `{"versions":[…]}`, written on 2026-12-01, while each `list_<id>_index.dat`, the
+registration entry, is unchanged since 2026-11-10, though restores have since taken `2026.4.1130`. The
+registration lag is real, but what it holds back is `dotnet add package` without a version and the
+IDEs. Step 6 and the failure table's `NU1102` row now say so; AppKit's runbook says the same in
+JanusMael/Bennewitz.Ninja.AppKit#63.
+
 ⭐ **What that release confirmed rather than taught**, and the runbook already said: a preflight
 cannot detect a policy that fails to cover an id, since the exchange happens before any id is
 considered. That repository's single policy carries the wildcard `Bennewitz.Ninja.AutoVersioning*`
