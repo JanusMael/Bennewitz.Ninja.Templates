@@ -250,6 +250,10 @@ Case[] cases =
             // session's thread the UI dispatcher before any test runs.
             Path.Combine("tests", "{0}.Headless.Tests", "{0}.Headless.Tests.csproj"),
             Path.Combine("tests", "{0}.Headless.Tests", "Session", "HeadlessSessionOwnership.cs"),
+            // The attribute CodeQuality's BNCQ1011 and BNCQ3003 hold every resource lookup to, and the
+            // test that each key the helper takes still names a resource.
+            Path.Combine("src", "{0}", "ResourceKeyAttribute.cs"),
+            Path.Combine("tests", "{0}.Headless.Tests", "PaletteTests.cs"),
         ],
         Forbidden: [], Publish: PublishKind.Trimmed, Crash: DesktopCrash),
     new("bbweb", "bbweb", "Gallery", [], Packs: false,

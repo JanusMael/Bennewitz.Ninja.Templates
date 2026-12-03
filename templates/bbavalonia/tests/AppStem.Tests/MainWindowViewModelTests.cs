@@ -35,9 +35,11 @@ public sealed class MainWindowViewModelTests
     public void Greet_greets_the_trimmed_name()
     {
         MainWindowViewModel viewModel = new() { Name = "  Ada " };
+        Assert.False(viewModel.HasGreeted);
 
         viewModel.GreetCommand.Execute(null);
 
         Assert.Equal("Hello, Ada.", viewModel.Greeting);
+        Assert.True(viewModel.HasGreeted);
     }
 }

@@ -30,14 +30,12 @@ section):
      below): BNCQ3004 for a headless test assembly's isolation, BNCQ3005 for `Application.Current`
      deciding the UI thread, and BNCQ3006 for a converter reading the theme variant. A plant proved
      BNCQ3004 runs in `bbavalonia`.
-   - **Inspections' plan 00013, approved and reported on 2026-12-03**, adds BNCQ1011 and BNCQ3003 to CodeQuality's next
-     release: a key passed to a `[ResourceKey]` parameter is a named constant, and an Avalonia resource
-     lookup takes its key from such a parameter. An app generated from `bbavalonia` meets BNCQ3003 at
-     its first resource lookup in code, and needs the attribute declared and a helper whose key
-     parameter carries it. Decided 2026-12-03, by the maintainer, through `choices`: the PR that
-     raises the pin to that release also gives `bbavalonia` the attribute, a key class and one keyed
-     helper, used by a real lookup, with a plant proving the rule runs. Inspections sends the version
-     on release.
+   - **Inspections' plan 00013 was released in CodeQuality `2026.4.1203`**, which every template now
+     pins (the CodeQuality section below): BNCQ1011, a key passed to a `[ResourceKey]` parameter is a
+     named constant, and BNCQ3003, an Avalonia resource lookup takes its key from such a parameter.
+     As the maintainer decided on 2026-12-03, `bbavalonia` now carries the attribute, the `Palette`
+     key class and its helper, used by a converter on the greeting, and `PaletteTests`; plants proved
+     both rules run in it.
 2. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
    (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
@@ -1590,6 +1588,56 @@ default, each only where the compilation references its Avalonia stack:
   fails with BNCQ3004 at `HeadlessTestApp.cs`. With `PerAssembly` but no `AssemblyFixture`, it fails
   with BNCQ3004 at `HeadlessSessionOwnership.cs`, beside xUnit1041 for the fixture its tests still take.
 - **`bbavalonia`'s `tests/AGENTS.md`** names BNCQ3004 among the guards of its per-assembly isolation.
+- **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
+  `win-x64`. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
+### CodeQuality `2026.4.1203` and `bbavalonia`'s resource keys, 2026-12-03
+
+CodeQuality `2026.4.1203` is on nuget.org with Inspections' plan 00013, which Inspections reported.
+This repository and every template now pin it, raised from `2026.4.1202`. Its two warnings are on by
+default:
+- **BNCQ1011**: a key given to a parameter marked `[ResourceKey]`, `Bennewitz.Ninja.ResourceKeyAttribute`,
+  is a named constant of its key class. It follows locals, conditionals and tuples, and a parameter
+  to its callers, but not an array or a table: one call per key. It runs only where the compilation
+  can name the attribute.
+- **BNCQ3003**: an Avalonia resource lookup takes its key from a marked parameter. It runs where
+  `Avalonia.Base` is referenced and no test framework is.
+
+As decided on 2026-12-03, by the maintainer, through `choices` (the Resume), `bbavalonia` carries the
+form, so an app's first lookup in code has a helper to go through. The example's shape was decided the
+same day, through `choices`: a converter, the shape the family's real lookups take, and a test that
+every key resolves.
+- **`src/AppStem/ResourceKeyAttribute.cs`** declares the attribute once, `internal`.
+- **`Theme/Palette.cs`** holds the keys as `const string`s and `Palette.Brush`, whose key parameter is
+  marked. `App.axaml` declares the two brushes.
+- **`Converters/GreetedToBrushConverter.cs`** maps the view model's new `HasGreeted` to a brush, one
+  `Palette.Brush` call per key, and `MainWindow.axaml` binds the greeting's `Foreground` through it.
+- **`PaletteTests`**, headless, fails when a constant of `Palette` names no brush in the app's
+  resources, which no build can see. `MainWindowTests` asserts the greeting's brush before and after
+  Greet; `MainWindowViewModelTests` asserts `HasGreeted`.
+- **`verify-release` requires** the attribute's file and `PaletteTests.cs` in a generated `bbavalonia`.
+- **`bbavalonia`'s documents:** its `AGENTS.md` gains a checklist for looking a resource up in code,
+  `src/AGENTS.md` the rule and the paths, and `tests/AGENTS.md` the tests.
+
+Two changes ride along, both decided 2026-12-03 by the maintainer, through `choices`, to go in the
+next templates change rather than a change of their own:
+- **AutoVersioning `2026.4.1202`**, raised from `2026.4.1031` in this repository and every template.
+  Its plans/00003 makes a stamp carry its own zone. No template code reads the stamp.
+- **`docs/repository-conventions.md`, "Bringing an existing repository in", step 1**, widens from
+  `scripts\**` to every top-level directory whose C# is not the root project's source, one that only
+  generates C# included. AutoVersioning found it with its `Harnesses/`: generated consumer solutions
+  reach a root project's glob with their `obj\` folders, as `CS0579`. A checklist step, so
+  `repo-conventions.cs` does not change.
+
+- **A generated `bbavalonia` builds with warnings as errors** on `2026.4.1203`, and passes 22 of 22
+  tests.
+- **Planted, in a generated `bbavalonia`, each meant to fail and each failing:**
+  - a lookup in the converter that skips the helper fails the build with BNCQ3003 at
+    `GreetedToBrushConverter.cs(18,69)`;
+  - `Palette.Brush` given the literal `"AppStem.Greeting.Done"` fails it with BNCQ1011 at
+    `GreetedToBrushConverter.cs(17,39)`, naming the literal;
+  - the brush renamed in `App.axaml` builds, and fails 2 of 22 tests, `PaletteTests` and
+    `MainWindowTests`.
 - **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
   `win-x64`. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 

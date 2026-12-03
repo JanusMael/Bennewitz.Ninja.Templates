@@ -8,4 +8,10 @@
          the theme's own strings do not change language under a test or a screenshot. -->
     <semi:SemiTheme Locale="en-US" />
   </Application.Styles>
+  <Application.Resources>
+    <!-- Each key is a constant of Theme/Palette.cs, through which code looks it up; PaletteTests fails
+         when one finds nothing here. Mid-tones, legible on the light theme and the dark. -->
+    <SolidColorBrush x:Key="AppStem.Greeting.Prompt" Color="#808080" />
+    <SolidColorBrush x:Key="AppStem.Greeting.Done" Color="#2E8B57" />
+  </Application.Resources>
 </Application>

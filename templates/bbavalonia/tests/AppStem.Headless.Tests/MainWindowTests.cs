@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.VisualTree;
 using Bennewitz.Ninja.AppStem.ViewModels;
+using Bennewitz.Ninja.AppStem.Theme;
 using Bennewitz.Ninja.AppStem.Views;
 using Semi.Avalonia;
 
@@ -25,7 +26,7 @@ public sealed class MainWindowTests
         HeadlessUnitTestSession.GetOrStartForAssembly(Assembly.GetExecutingAssembly());
 
     [Fact]
-    public Task Typing_a_name_and_pressing_Greet_shows_the_greeting()
+    public Task Typing_a_name_and_pressing_Greet_shows_the_greeting_in_its_colour()
     {
         return Session.Dispatch(() =>
         {
@@ -40,6 +41,12 @@ public sealed class MainWindowTests
                 Button greet = Find<Button>(window, "GreetButton");
                 TextBlock greeting = Find<TextBlock>(window, "GreetingText");
 
+                // The converter's brushes, read from the resources rather than through Palette.Brush,
+                // which falls back to grey on a key that finds nothing.
+                Assert.True(Application.Current!.TryGetResource(Palette.GreetingPrompt, null, out object? prompt));
+                Assert.True(Application.Current!.TryGetResource(Palette.GreetingDone, null, out object? done));
+                Assert.Same(prompt, greeting.Foreground);
+
                 input.Text = "Ada";
                 Assert.Equal("Ada", viewModel.Name);
                 Assert.True(greet.IsEffectivelyEnabled);
@@ -48,6 +55,7 @@ public sealed class MainWindowTests
                 window.UpdateLayout();
 
                 Assert.Equal("Hello, Ada.", greeting.Text);
+                Assert.Same(done, greeting.Foreground);
             }
             finally
             {

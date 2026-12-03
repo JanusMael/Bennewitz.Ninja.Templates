@@ -647,6 +647,10 @@ What generation does is marked ✅; the rest is yours.
    every `.cs` beneath it, and the build fails with `CS9314` on the script's `#!` line. Add
    `scripts\**` to that project's `DefaultItemExcludes` in the same change, and run the
    repository's own build before pushing: `check` compiles the script alone and cannot see this.
+   The same glob takes every other top-level directory whose C# is not that project's source,
+   including one that only *generates* C#: a harness that writes consumer solutions beneath the
+   repository hands the project their sources and their `obj\` folders, and the build fails with
+   `CS0579` on duplicate attributes. Exclude each such directory in the change that adds it.
 2. Write `.github/repository.json`, listing in `requiredChecks` only jobs that already exist, and
    a root `.gitattributes` with [markdown checked out as LF](#markdown-is-checked-out-as-lf).
 3. Add the `conventions` job to CI and the preflight step to the release workflow, as the template's

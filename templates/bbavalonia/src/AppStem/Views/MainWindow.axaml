@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Bennewitz.Ninja.AppStem.ViewModels"
+        xmlns:conv="using:Bennewitz.Ninja.AppStem.Converters"
         x:Class="Bennewitz.Ninja.AppStem.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="AppStem"
@@ -32,6 +33,7 @@
 
     <TextBlock x:Name="GreetingText"
                Text="{Binding Greeting}"
+               Foreground="{Binding HasGreeted, Converter={x:Static conv:GreetedToBrushConverter.Instance}}"
                AutomationProperties.AutomationId="GreetingText" />
 
     <Expander x:Name="AboutExpander"
