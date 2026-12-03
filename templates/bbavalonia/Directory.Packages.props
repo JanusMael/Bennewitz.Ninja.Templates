@@ -35,7 +35,7 @@
     <PackageVersion Include="Bennewitz.Ninja.AppServices.Avalonia" Version="2026.4.1130" />
     <!-- The markup and assembly rules, run as tests. -->
     <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1111" />
-    <PackageVersion Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1031" />
+    <PackageVersion Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1126" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">

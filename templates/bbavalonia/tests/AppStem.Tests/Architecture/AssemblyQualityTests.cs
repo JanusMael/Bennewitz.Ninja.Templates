@@ -95,4 +95,19 @@ public sealed class AssemblyQualityTests
         Assert.Empty(result.Skipped);
         Assert.Empty(result.Findings);
     }
+
+    /// <summary>
+    /// BNAQ1011: every key a parameter marked <c>[ResourceKey]</c> is given is a constant of its key
+    /// class, and every constant of the class is given to one, so no key outlives its last use.
+    /// CodeQuality's BNCQ1011 holds the calls to it at build; only the compiled app shows every call.
+    /// </summary>
+    [Fact]
+    public void BNAQ1011_every_resource_key_is_a_constant_of_its_class_and_every_constant_is_used()
+    {
+        AssemblyRuleResult result = new HelperKeyRule().Analyze(AssemblyScanContext.Of(Shipped));
+
+        Assert.True(result.Inspected > 0, "BNAQ1011 inspected no call to a marked parameter, so it proved nothing.");
+        Assert.Empty(result.Skipped);
+        Assert.Empty(result.Findings);
+    }
 }
