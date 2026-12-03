@@ -25,18 +25,19 @@ section):
    - **DiffView adopts at its next sync**: until then `check --repo` from here fails it on
      `reference`, `drift` and `release` (item 3, DiffView). The sync is its own.
    - **XamlQuality** has the headless finding in `docs/avalonia-gotchas.md` (Inspections #148), and
-     this repository's follow-up in its #150. **Inspections' plan 00015, approved 2026-11-30 and
-     superseding its 00012, makes it three CodeQuality warnings** for the next release, each on by
-     default where the compilation references Avalonia:
-     - BNCQ3004: a headless test assembly states its isolation, and under `PerAssembly` has a warm-up
-       fixture that dispatches.
-     - BNCQ3005: `Application.Current` against null never chooses between running work inline and
-       posting it to a dispatcher.
-     - BNCQ3006: a converter never reads the application's theme, resources or styles.
-
-     Inspections expects no finding in `bbavalonia`. Its headless project already sets `PerAssembly`
-     with `HeadlessSessionOwnership`, a fixture that dispatches. Inspections sends the version on
-     release; the pin is raised then.
+     this repository's follow-up in its #150. **Inspections' plan 00015 made it three CodeQuality
+     warnings, released in `2026.4.1202`, which every template now pins** (the CodeQuality section
+     below): BNCQ3004 for a headless test assembly's isolation, BNCQ3005 for `Application.Current`
+     deciding the UI thread, and BNCQ3006 for a converter reading the theme variant. A plant proved
+     BNCQ3004 runs in `bbavalonia`.
+   - **Inspections' plan 00013, approved and reported on 2026-12-03**, adds BNCQ1011 and BNCQ3003 to CodeQuality's next
+     release: a key passed to a `[ResourceKey]` parameter is a named constant, and an Avalonia resource
+     lookup takes its key from such a parameter. An app generated from `bbavalonia` meets BNCQ3003 at
+     its first resource lookup in code, and needs the attribute declared and a helper whose key
+     parameter carries it. Decided 2026-12-03, by the maintainer, through `choices`: the PR that
+     raises the pin to that release also gives `bbavalonia` the attribute, a key class and one keyed
+     helper, used by a real lookup, with a plant proving the rule runs. Inspections sends the version
+     on release.
 2. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
    (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
@@ -1570,6 +1571,27 @@ measured first, a finding that cannot throw on real input suppressed where it st
   Inspections' session fixes it in JanusMael/Bennewitz.Ninja.Inspections#132 (2026-11-11), which
   also lets `BNCQ1009` and `BNCQ3001` accept a catch-all whose filter passes only fatal exceptions.
   A CodeQuality release follows it, on the maintainer's word.
+
+### CodeQuality `2026.4.1202`, 2026-12-03
+
+CodeQuality `2026.4.1202` is on nuget.org with Inspections' plan 00015, which Inspections reported.
+This repository and every template now pin it, raised from `2026.4.1126`. Its three warnings are on by
+default, each only where the compilation references its Avalonia stack:
+- **BNCQ3004**, `Avalonia.Headless`: a headless test assembly states its isolation, and under
+  `PerAssembly` has an assembly fixture that dispatches.
+- **BNCQ3005**, `Avalonia.Base`: `Application.Current` against null never decides between running work
+  inline and posting it to a dispatcher.
+- **BNCQ3006**, `Avalonia.Base`: a converter never reads `ActualThemeVariant` or
+  `RequestedThemeVariant`, the two members of `Application` that Inspections measured to throw off the
+  UI thread.
+
+- **A generated `bbavalonia` builds with warnings as errors on `2026.4.1202`.**
+- **Planted, in a generated `bbavalonia`:** with `AvaloniaTestIsolation` removed, the headless project
+  fails with BNCQ3004 at `HeadlessTestApp.cs`. With `PerAssembly` but no `AssemblyFixture`, it fails
+  with BNCQ3004 at `HeadlessSessionOwnership.cs`, beside xUnit1041 for the fixture its tests still take.
+- **`bbavalonia`'s `tests/AGENTS.md`** names BNCQ3004 among the guards of its per-assembly isolation.
+- **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
+  `win-x64`. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 
