@@ -17,6 +17,10 @@ public partial class MainWindowViewModel : ObservableObject
     [ObservableProperty]
     private string _greeting = "Enter a name and choose Greet.";
 
+    /// <summary>Whether someone has been greeted, which the window shows in the greeting's colour.</summary>
+    [ObservableProperty]
+    private bool _hasGreeted;
+
     /// <summary>
     /// The version this build carries, as the release tag set it: AutoVersioning's
     /// <c>PublicVersion</c>, 1.0.0 on a local build. ⚠ Not <c>AssemblyInformationalVersion</c>, which
@@ -31,5 +35,9 @@ public partial class MainWindowViewModel : ObservableObject
     private bool CanGreet() => !string.IsNullOrWhiteSpace(Name);
 
     [RelayCommand(CanExecute = nameof(CanGreet))]
-    private void Greet() => Greeting = $"Hello, {Name.Trim()}.";
+    private void Greet()
+    {
+        Greeting = $"Hello, {Name.Trim()}.";
+        HasGreeted = true;
+    }
 }

@@ -7,7 +7,8 @@ executable that is never packed.
 
 | Path | What it covers |
 |---|---|
-| `AppStem.Headless.Tests/MainWindowTests.cs` | The main window driven by `AutomationId` on the headless platform, under the real theme |
+| `AppStem.Headless.Tests/MainWindowTests.cs` | The main window driven by `AutomationId` on the headless platform, under the real theme, the greeting in its `Palette` brush |
+| `AppStem.Headless.Tests/PaletteTests.cs` | Every key of `Palette` names a brush in the app's resources, which no build can check |
 | `AppStem.Headless.Tests/Session/` | The headless app, which is the real `App`; the fixture that gives the session's thread the UI dispatcher before any test runs; the guards on that and on the one-session premise |
 | `AppStem.Tests/MainWindowViewModelTests.cs` | The main window's view model, with no headless session |
 | `AppStem.Tests/Accessibility/` | XamlQuality's BNXQ1001, BNXQ1002, BNXQ1007 and BNXQ1011 over the app's markup |
