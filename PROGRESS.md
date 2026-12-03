@@ -35,7 +35,7 @@ section):
      named constant, and BNCQ3003, an Avalonia resource lookup takes its key from such a parameter.
      As the maintainer decided on 2026-12-03, `bbavalonia` now carries the attribute, the `Palette`
      key class and its helper, used by a converter on the greeting, and `PaletteTests`; plants proved
-     both rules run in it.
+     both rules run in it. AssemblyQuality `2026.4.1126`'s BNAQ1011 fails a key nothing passes.
 2. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
    (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
@@ -1640,6 +1640,31 @@ next templates change rather than a change of their own:
     `MainWindowTests`.
 - **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
   `win-x64`. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
+### AssemblyQuality `2026.4.1126` and BNAQ1011, 2026-12-03
+
+AssemblyQuality `2026.4.1126` carries BNAQ1010, `ConfinedUseRule`, and BNAQ1011, `HelperKeyRule`, the
+compiled-assembly side of the resource keys; its sources under `src/AssemblyQuality/` are unchanged on
+Inspections' `main` since its tag. Every template pins it, raised from `2026.4.1031`; this repository
+pins no AssemblyQuality, by its exemption. It brings ICSharpCode.Decompiler (MIT) to the test projects
+that reference it, and to nothing shipped.
+
+Decided 2026-12-03, by the maintainer, through `choices`: every template's pin, so they stay aligned,
+and BNAQ1011 in `bbavalonia`'s `AssemblyQualityTests`. CodeQuality's BNCQ1011 holds each call to a
+marked helper at build; only BNAQ1011, reading the compiled app, fails a key that nothing passes, the
+other half of the rule. BNAQ1010 is not taken: compiled markup looks its resources up by literal keys,
+which would need a list of allowed files.
+
+- **Measured before the decision, in a generated `bbavalonia`:** the pin and the test build with
+  warnings as errors and pass 23 of 23 tests.
+- **Planted, meant to fail and failing:** a `Palette` key with its brush but no caller builds, and
+  fails 1 of 23 tests, the BNAQ1011 test, naming `Palette::GreetingUnused` as reaching no marked
+  parameter.
+- **`bbavalonia`'s documents** name BNAQ1011: `tests/AGENTS.md` among the architecture tests,
+  `src/AGENTS.md` among the resource rule's guards, and the checklist in `AGENTS.md`.
+- **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
+  `win-x64`, `bbavalonia` with 23 of 23. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and
+  `check` conforms.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 

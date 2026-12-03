@@ -74,8 +74,8 @@ and a test in `AppStem.Headless.Tests` that drives it by `AutomationId`. Raise t
 **Looking a resource up in code:** add it to `App.axaml` under a key, add that key to `Palette` as a
 `const string`, or to a key class of its own with a helper marked `[ResourceKey(typeof(…))]`, and pass
 the constant by name, one call per key. CodeQuality's BNCQ3003 fails the build on a lookup that skips
-the helper, BNCQ1011 on a key that is not a named constant, and `PaletteTests` on a constant that
-finds nothing. A brush that must follow a change of theme while shown stays in markup, as a
+the helper, BNCQ1011 on a key that is not a named constant; `PaletteTests` fails on a constant that
+finds nothing, and AssemblyQuality's BNAQ1011 on one nothing passes, so remove a key with its last use. A brush that must follow a change of theme while shown stays in markup, as a
 `DynamicResource`: a helper resolves it once.
 
 **Adding a dependency:** pin it in `Directory.Packages.props`, then run CI's `trim` job, or the
