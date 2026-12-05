@@ -6,7 +6,7 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-01, after `2026.4.1201`.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-04, after `2026.4.1204`.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -36,6 +36,7 @@ section):
      As the maintainer decided on 2026-12-03, `bbavalonia` now carries the attribute, the `Palette`
      key class and its helper, used by a converter on the greeting, and `PaletteTests`; plants proved
      both rules run in it. AssemblyQuality `2026.4.1126`'s BNAQ1011 fails a key nothing passes.
+     Both are released in `2026.4.1204`.
 2. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
    (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
@@ -1665,6 +1666,20 @@ which would need a list of allowed files.
 - **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
   `win-x64`, `bbavalonia` with 23 of 23. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and
   `check` conforms.
+
+### Release `2026.4.1204`, 2026-12-04
+
+The maintainer chose to release through `choices` on 2026-12-04. Tag `v2026.4.1204` at `0223b68`
+carries the three sections above: CodeQuality `2026.4.1202` with the headless rules, CodeQuality
+`2026.4.1203` with `bbavalonia`'s resource keys, and AssemblyQuality `2026.4.1126` with BNAQ1011,
+with AutoVersioning `2026.4.1202` alongside.
+- `verify-release` passed on `main` before the tag.
+- **The tag was pushed at 00:00:26 UTC on 2026-12-05**, a few seconds past the UTC day its version
+  names; the release workflow does not compare the two. No other release took `1204` or `1205`, so
+  nothing collides, and the next release is `2026.4.1205` at the earliest.
+- The release run succeeded, and nuget.org served the package about 17 minutes after the tag.
+- `verify-release --published 2026.4.1204` passes, installed from nuget.org: all 7 generated
+  repositories build, pass their tests and publish for `win-x64`.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 
