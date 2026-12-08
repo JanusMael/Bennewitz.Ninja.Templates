@@ -6,15 +6,16 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-07, after `plans/00015` was approved.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-08, after CodeQuality `2026.4.1208` carried BNCQ1013.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is approved** (2026-12-07, its section below). Step 1 is answered: AppKit
    takes `AppMain` writing through the run's streams (decision 3) as its plans/00011, and
-   Inspections the rule (decision 7) as its plans/00017, approved, BNCQ1013. Steps 2 to 4 wait for
-   both releases.
+   Inspections the rule (decision 7) as its plans/00017, approved, BNCQ1013, released in CodeQuality
+   `2026.4.1208` on 2026-12-08. Steps 2 to 4 wait for AppKit's release; the pin moves to
+   `2026.4.1208` with step 2, since before it the rule's 8 findings in `bbconsole` fail its build.
 2. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
    **[`plans/00013`](plans/00013-reference-sources.md), one way to read upstream sources, is
    complete** (its section below). It carries the kit's `reference/src` layout and long-path refusal,
@@ -2163,8 +2164,11 @@ processes".
   - **Inspections' plans/00017**, approved 2026-12-07: CodeQuality's **BNCQ1013**, and the mark,
     `Bennewitz.Ninja.SharedAcrossRunsAttribute(string reason)`, for fields only; an auto-property is
     marked `[field: SharedAcrossRuns("…")]`, which puts it on the compiled field the template's
-    static-field test reads. Not released yet. By Inspections' reading at `ac39e86`, today's
-    `bbconsole` has 8 findings: 4 uses of Serilog's `Log` in `Program.Main`, 2 of `Console.Error` in
+    static-field test reads. **Released in CodeQuality `2026.4.1208`**, 2026-12-08, a warning by
+    default. Inspections measured it before release: `bbconsole` has the 8 findings predicted below,
+    at the same lines, and `bbweb`, `bbapi` and `bbavalonia` have none. The same release carries
+    Inspections #186: BNCQ3003 counts a project referencing MSTest 4's `MSTest.TestFramework` as a
+    test project. By Inspections' reading at `ac39e86`, today's `bbconsole` has 8 findings: 4 uses of Serilog's `Log` in `Program.Main`, 2 of `Console.Error` in
     `AppLog.Create`, and 1 each of `Console.Out` and `Console.In` in `LineCount`. Step 2 removes them.
 
 ### Drift from the approved plan
