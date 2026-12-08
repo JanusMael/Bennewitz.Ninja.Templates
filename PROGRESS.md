@@ -6,11 +6,15 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-04, after `2026.4.1204`.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-07, after `plans/00015` was approved.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
-1. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
+1. **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
+   case in one process, is approved** (2026-12-07, its section below). Step 1 is under way: AppKit
+   is asked for `AppMain` writing through the run's streams (decision 3), and Inspections for the new
+   CodeQuality rule (decision 7), each by a plan of its own. Steps 2 to 4 wait for both releases.
+2. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
    **[`plans/00013`](plans/00013-reference-sources.md), one way to read upstream sources, is
    complete** (its section below). It carries the kit's `reference/src` layout and long-path refusal,
    `check`'s ignore and stray rules, `check --repo`'s drift on the kit's script, the documents, the
@@ -23,7 +27,7 @@ section):
      `repo-conventions.cs`, and CodeQuality `2026.4.1126`. `check --repo
      JanusMael/Bennewitz.Ninja.Inspections` from here conforms, run 2026-11-30.
    - **DiffView adopts at its next sync**: until then `check --repo` from here fails it on
-     `reference`, `drift` and `release` (item 3, DiffView). The sync is its own.
+     `reference`, `drift` and `release` (item 4, DiffView). The sync is its own.
    - **XamlQuality** has the headless finding in `docs/avalonia-gotchas.md` (Inspections #148), and
      this repository's follow-up in its #150. **Inspections' plan 00015 made it three CodeQuality
      warnings, released in `2026.4.1202`, which every template now pins** (the CodeQuality section
@@ -37,21 +41,21 @@ section):
      key class and its helper, used by a converter on the greeting, and `PaletteTests`; plants proved
      both rules run in it. AssemblyQuality `2026.4.1126`'s BNAQ1011 fails a key nothing passes.
      Both are released in `2026.4.1204`.
-2. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
+3. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
    (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
    `2026.4.1126` carried `bbweb`, `bbapi` and `bbconsole` on Serilog and *Log lines*. `2026.4.1201`
    carries BNCQ1012, through CodeQuality `2026.4.1126`, and every run's start and exit lines, through
    AppServices `2026.4.1130`. DiffView's plan 00037, approved 2026-11-21, takes the rule in its own
    session.
-3. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
+4. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
    - **AppKit** pins XamlQuality `2026.4.1111` and adopts BNXQ1011, in its own session.
    - **DiffView** must adopt `release-target.cs` and pin both quality packages before `check` passes
      there. That is left to its own session, which has been told about the first.
    - **Not ours to sync**: ClaudeForge, on AppServices `2026.4.1001` and ScopedEditors `2026.3.924`,
      is left to its owner. TrueCourseCalculator, Geo.Core and GeoHash have no remote and push
      `artifacts/*.nupkg`, which the no-glob rule fails once they adopt the script.
-4. **[`plans/00009`](plans/00009-package-consolidation.md) is complete** (2026-11-09, its section
+5. **[`plans/00009`](plans/00009-package-consolidation.md) is complete** (2026-11-09, its section
    below).
    - **AppServices and ScopedEditors were released from AppKit** at `2026.4.1110` on 2026-11-10, on
      the maintainer's word, with all eight ids verified from nuget.org.
@@ -60,11 +64,11 @@ section):
    - **nuget.org shows images only from its list of trusted hosts**, and none from a relative path.
      `plans/00012` checks links, not images, and no family README carries an image today. A plan
      follows only when one first does (the maintainer, 2026-10-30).
-5. **xunit.v3 4.x** ([docs/xunit-v3-4.md](docs/xunit-v3-4.md)): part 1 released in `2026.4.1031`;
+6. **xunit.v3 4.x** ([docs/xunit-v3-4.md](docs/xunit-v3-4.md)): part 1 released in `2026.4.1031`;
    part 2 done in the syncs, AppKit, FileServer and JsonC on `4.0.3` since 2026-11-09, AutoVersioning
    testing with MSTest. Part 3 is not taken: Inspections and DiffView stay on `3.2.2` until Avalonia
    supports 4.x.
-6. **FileServer keeps `vYYYY.M.D` tags until its first 2027 release**, the maintainer's decision.
+7. **FileServer keeps `vYYYY.M.D` tags until its first 2027 release**, the maintainer's decision.
    - It is recorded in FileServer's PROGRESS.md and AGENTS.md by JanusMael/Bennewitz.Ninja.FileServer#17
      (`50967b2`): every `2026.Q.MMDD` sorts below its published `2026.9.23`.
    - Its exemption from `release-target` lapses on `2027-01-01`.
@@ -2128,6 +2132,30 @@ gives `PREVIOUS_TAG` `v2026.4.1026`, and for `codequality/v…` `codequality/v20
 true for both. `notes` lists, for xamlquality and for codequality, the merge's own commits
 `7e82d76`, `1701070` and `7e5236f`, and none of another family's history; for assemblyquality, that
 nothing changed since its release.
+
+## `plans/00015` — a console app runs case after case in one process
+
+[`plans/00015`](plans/00015-console-runs-in-one-process.md), approved 2026-12-07 by the maintainer,
+after `choices`. GraphVizDotNet's session (gvp.3) sent the lesson on 2026-12-07: a check that starts
+the program once per case spends its time starting processes. Its general practice went to bb-skills,
+which wrote it into its `scripts` skill as `scripts/SLOW-CHECKS.md`, at bb-skills `a3fe83e`. The
+maintainer chose to measure the family first, then to prescribe the shape: "Prescribe it, and
+document in code and docs that tests needing to verify actual exitcodes must manage their own
+processes".
+
+- **Measured first, 2026-12-07, at `9d43544`, generated apps:** a bare `CliStem.exe --version` launch
+  takes 0.23 s median of 10; `bbconsole`'s 6 per-case `CommandLineTests` on Windows sum to 3.8 s of a
+  4.1 s suite; `bbweb` and `bbapi` start one process per class, through a fixture.
+- **Decided through `choices`, 2026-12-07:**
+  - a CodeQuality rule, "if it does not have such a rule, but it is the appropriate home for one, it
+    should consider making one", covering console streams, Serilog's static logger and mutable static
+    fields;
+  - the static-field test kept beside the rule;
+  - parity through the fixed set of process tests;
+  - redirecting the console and a `repo-conventions` check kept dismissed;
+  - console apps only.
+- **Owners:** `AppMain`'s streams are AppKit's (decision 3), and the rule is Inspections' (decision 7),
+  each by a plan of its own. Step 1 sends each its part.
 
 ## `plans/00014` — one form for a log line
 
