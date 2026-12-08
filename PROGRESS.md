@@ -11,9 +11,10 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
-   case in one process, is approved** (2026-12-07, its section below). Step 1 is under way: AppKit
-   is asked for `AppMain` writing through the run's streams (decision 3), and Inspections for the new
-   CodeQuality rule (decision 7), each by a plan of its own. Steps 2 to 4 wait for both releases.
+   case in one process, is approved** (2026-12-07, its section below). Step 1 is answered: AppKit
+   takes `AppMain` writing through the run's streams (decision 3) as its plans/00011, and
+   Inspections the rule (decision 7) as its plans/00017, approved, BNCQ1013. Steps 2 to 4 wait for
+   both releases.
 2. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
    **[`plans/00013`](plans/00013-reference-sources.md), one way to read upstream sources, is
    complete** (its section below). It carries the kit's `reference/src` layout and long-path refusal,
@@ -2154,8 +2155,28 @@ processes".
   - parity through the fixed set of process tests;
   - redirecting the console and a `repo-conventions` check kept dismissed;
   - console apps only.
-- **Owners:** `AppMain`'s streams are AppKit's (decision 3), and the rule is Inspections' (decision 7),
-  each by a plan of its own. Step 1 sends each its part.
+- **Owners, step 1, 2026-12-07:** both parts are taken, each by a plan of its own.
+  - **AppKit's plans/00011** (AppServices.EntryPoint): `AppMainOptions` gains an output writer and
+    an error writer, defaulting to `Console.Out` and `Console.Error`, and `--version`'s answer and
+    every report go through them. It also settles which run reports an exception raised on another
+    thread while runs share a process. Drafting; the version follows its release.
+  - **Inspections' plans/00017**, approved 2026-12-07: CodeQuality's **BNCQ1013**, and the mark,
+    `Bennewitz.Ninja.SharedAcrossRunsAttribute(string reason)`, for fields only; an auto-property is
+    marked `[field: SharedAcrossRuns("…")]`, which puts it on the compiled field the template's
+    static-field test reads. Not released yet. By Inspections' reading at `ac39e86`, today's
+    `bbconsole` has 8 findings: 4 uses of Serilog's `Log` in `Program.Main`, 2 of `Console.Error` in
+    `AppLog.Create`, and 1 each of `Console.Out` and `Console.In` in `LineCount`. Step 2 removes them.
+
+### Drift from the approved plan
+
+- **BNCQ1013 reaches further than decision 7.** It reports every member of `System.Console` outside
+  `Main`, not only the streams and the `Write`, `Read` and `Set` methods: `OpenStandardOutput`,
+  `IsOutputRedirected`, `CancelKeyPress` and the colours act on the process too. And it reports
+  every member of Serilog's static `Log`, `Main` included, so `ForContext` and `CloseAndFlush` too.
+  Both follow from decisions 1 and 2: `Main` only passes the process's streams to the run method,
+  and nothing in the app holds a static logger. A lambda or local function inside `Main` is not
+  `Main`. The rule applies to a compilation that calls `AppMain.RunConsoleAsync` and references none
+  of xunit, xunit.v3, NUnit or MSTest.
 
 ## `plans/00014` — one form for a log line
 
