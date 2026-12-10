@@ -6,17 +6,17 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-10, after `plans/00015` steps 2 to 4 were built.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-10, after `2026.4.1210` released `plans/00015`.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
-1. **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
-   case in one process: steps 2 to 4 are built** (2026-12-10, its section below), on AppServices
-   `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections' plans/00017,
-   BNCQ1013), which every template now pins. `bbconsole`'s `Main` hands the process's streams to
-   `Program.RunAsync`, its command-line cases run in-process, and a fixed set of process tests proves
-   the in-process run gives the process's answers. Step 5, the release, waits for the maintainer's
-   word.
+1. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
+   case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
+   on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
+   plans/00017, BNCQ1013), which every template now pins. `bbconsole`'s `Main` hands the process's
+   streams to `Program.RunAsync`, its command-line cases run in-process, and a fixed set of process
+   tests proves the in-process run gives the process's answers. Each family console app takes the
+   shape at its next sync.
 2. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
    **[`plans/00013`](plans/00013-reference-sources.md), one way to read upstream sources, is
    complete** (its section below). It carries the kit's `reference/src` layout and long-path refusal,
@@ -2206,6 +2206,12 @@ processes".
     generated repositories building and passing their tests. `bbconsole`'s 25, 1 skipped on
     Windows, and its trimmed publish, warnings as errors, exiting 2 on an unknown option, 1 on a
     start-up that throws, and printing the version.
+- **Step 5, release `2026.4.1210`, 2026-12-10.** The maintainer chose "Release after merge" through
+  `choices` on 2026-12-10. JanusMael/Bennewitz.Ninja.Templates#142 merged at `89c4e97`, its
+  `verify`, `conventions` and `reference-macos` checks green, the first run of the parity tests and
+  Ctrl+C on Linux among them. Tag `v2026.4.1210` at `89c4e97`, pushed at 18:03 UTC.
+  - The release run succeeded, `reference-macos` and `publish`, at 18:19 UTC.
+  - nuget.org listed the package at about 18:31 UTC, some 28 minutes after the tag, and `verify-release --published 2026.4.1210` passes, installed from nuget.org on its second attempt: all 7 generated repositories build, pass their tests and publish for `win-x64`, `bbconsole` with 25 tests, 1 skipped on Windows.
 
 ### Drift from the approved plan
 
