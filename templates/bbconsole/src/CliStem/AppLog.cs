@@ -18,8 +18,12 @@ namespace Bennewitz.Ninja.CliStem;
 /// </para>
 /// <para>
 /// ⚠ <b>Set up before the entry point runs</b>, so a failure here would escape the entry point's
-/// report. A log that cannot be kept is off for the run instead, said once on stderr, and the tool
-/// still runs.
+/// report. A log that cannot be kept is off for the run instead, said once on the run's error
+/// stream, and the tool still runs.
+/// </para>
+/// <para>
+/// ⛔ <b>One log per run, never Serilog's static <c>Log.Logger</c>.</b> The run that creates it
+/// disposes it, through the entry point's flush, so two runs in one process each keep their own.
 /// </para>
 /// </remarks>
 internal static class AppLog
@@ -28,7 +32,10 @@ internal static class AppLog
     public static string LogsDirectory { get; } =
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CliStem", "logs");
 
-    public static Logger Create(string logsDirectory)
+    /// <summary>A run's log, writing to <paramref name="logsDirectory"/>.</summary>
+    /// <param name="logsDirectory">The folder the log's files go to.</param>
+    /// <param name="error">The run's error stream, which says when the log is off for the run.</param>
+    public static Logger Create(string logsDirectory, TextWriter error)
     {
         LoggerConfiguration configuration = new LoggerConfiguration().MinimumLevel.Information();
 
@@ -36,7 +43,7 @@ internal static class AppLog
         // whatever directory the tool was run from.
         if (!Path.IsPathRooted(logsDirectory))
         {
-            Console.Error.WriteLine($"warning: no log this run: '{logsDirectory}' is not a full path.");
+            error.WriteLine($"warning: no log this run: '{logsDirectory}' is not a full path.");
             return configuration.CreateLogger();
         }
 
@@ -46,7 +53,7 @@ internal static class AppLog
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"warning: no log this run: {exception.Message}");
+            error.WriteLine($"warning: no log this run: {exception.Message}");
             return configuration.CreateLogger();
         }
 

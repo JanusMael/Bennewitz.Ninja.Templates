@@ -508,7 +508,8 @@ logged.
 
 The shared entry point writes both, through `AppMainOptions.WriteLogLine`, from
 `Bennewitz.Ninja.AppServices.EntryPoint` `2026.4.1130`; an app writes neither itself. An app sets
-`WriteLogLine` to its logger's method, `Log.Information` where Serilog is set up in `Main`, and
+`WriteLogLine` to its logger's method, `Log.Information` where Serilog's static logger is set up in
+`Main`, the run's own logger's `Information` in a console app, and
 `AvaloniaDiagnostics.EntryPointOptions()` sets it for a desktop app. A
 log with a start line and no exit line reads as a death. A run ended by SIGTERM, by a crash or by an
 aborted host writes `signal=SIGTERM`, `reason=unhandledException` or `reason=hostAborted` in place of
@@ -561,6 +562,52 @@ warnings as errors, a repository whose lines are not yet in the form converts th
 rule, at the upgrade that brings it.
 
 BNCQ1012 judges the shape only. One line per action and nothing sensitive in a value are review's.
+
+## A console app runs case after case in one process
+
+A check that starts the program once per case spends its time starting processes: a launch of a
+generated console app costs about a quarter of a second, whatever the case does. So a family console
+app's tests run its own entry code in the test's process, case after case, and start the process
+only for what only a process shows (Templates' plans/00015).
+
+**The entry is a run method.** `Main` does nothing but hand the process's streams to it:
+
+```csharp
+public static Task<int> Main(string[] args) =>
+    RunAsync(args, Console.In, Console.Out, Console.Error, AppLog.LogsDirectory);
+```
+
+The run method takes the command line, the three streams and the log's folder, makes the run's own
+log, and passes the streams on to `AppMain.RunConsoleAsync` through `AppMainOptions.Out` and `Error`,
+from `Bennewitz.Ninja.AppServices.EntryPoint` `2026.4.1210`. `--version`'s answer and every report a
+run makes on its own path go through them. What a process-wide event raises, such as an exception on
+another thread or a task exception nobody observed, stays on the process's stderr, so an in-process
+case never sees it.
+
+**Nothing a run sets outlives it.** Nothing outside `Main` touches `Console`; nothing uses Serilog's
+static `Log`, `Main` included; and a static field is a `const`, `readonly` of an immutable type, or
+marked `[SharedAcrossRuns("why")]` with the reason runs may share it.
+`Bennewitz.Ninja.SharedAcrossRunsAttribute` is declared once in the app, `internal`, and found by its
+full name. An auto-property is marked `[field: SharedAcrossRuns("…")]`.
+
+**A test starts the process only for a claim about the process**: the exit code as the operating
+system reports it, a signal, what reaches the real stdout and stderr handles, or the log once the
+process has exited. Its class says which in its doc comment. Those tests are a fixed set, one per
+exit code (0, 1, 2, and 130 on Linux), `--version`, and the log after exit. Each run an in-process
+run can reproduce is run both ways, asserting the same exit code and the same stdout and stderr byte
+for byte. A new command or option adds in-process cases only.
+
+### What holds it
+
+| What | Held by |
+|---|---|
+| No `Console` outside `Main`, no Serilog static `Log`, no static field a second run would inherit | CodeQuality's BNCQ1013, a warning on by default from CodeQuality `2026.4.1208`, in a compilation that calls `AppMain.RunConsoleAsync` and references no test framework |
+| The same static fields, read from the compiled assembly, with what the compiler and generators add | The template's `StaticFieldTests` |
+| An in-process run gives the process's answers | The template's `ProcessTests` |
+| A process test only for a claim about the process, and a fixed set of them | Review: `check` reads files, not syntax, so it cannot see what a test starts. Add a command's cases to `CommandLineTests`, never to `ProcessTests` |
+
+`bbweb` and `bbapi` already test in-process through `WebApplicationFactory`, and `bbavalonia`
+headless; this section is the console app's.
 
 ## `.github/repository.json`
 

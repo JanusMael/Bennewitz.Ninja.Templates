@@ -14,15 +14,15 @@
     <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
     <!-- Bennewitz.Ninja.CodeQuality, every rule at its default; Directory.Build.props says why. A
          move here can bring new rules, so a raise is built before it lands. -->
-    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1203" />
+    <PackageVersion Include="Bennewitz.Ninja.CodeQuality" Version="2026.4.1208" />
   </ItemGroup>
 
   <ItemGroup Label="Family">
     <!-- The entry point: exit codes 0, 1, 2 and 130, the fatal report on stderr, Ctrl+C and
          the version flag. References nothing beyond the framework, and is trim- and AOT-safe. -->
-    <PackageVersion Include="Bennewitz.Ninja.AppServices.EntryPoint" Version="2026.4.1130" />
+    <PackageVersion Include="Bennewitz.Ninja.AppServices.EntryPoint" Version="2026.4.1210" />
     <!-- The log's rolling file, the one every family app writes; it brings Serilog.Sinks.File. -->
-    <PackageVersion Include="Bennewitz.Ninja.AppServices.Logging" Version="2026.4.1130" />
+    <PackageVersion Include="Bennewitz.Ninja.AppServices.Logging" Version="2026.4.1210" />
   </ItemGroup>
 
   <ItemGroup Label="Logging">

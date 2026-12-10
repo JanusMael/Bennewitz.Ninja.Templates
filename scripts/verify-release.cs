@@ -271,8 +271,14 @@ Case[] cases =
             .. common,
             .. app,
             .. serilogApp,
-            // The exit codes and streams, tested by running the executable.
+            // A run shares its process with the next (plans/00015): the mark for a static field runs
+            // may share, the exit codes and streams in-process, the fixed set of process tests with
+            // their parity, and the check over the compiled assembly's static fields.
+            Path.Combine("src", "{0}", "SharedAcrossRunsAttribute.cs"),
+            Path.Combine("tests", "{0}.Tests", "AppRun.cs"),
             Path.Combine("tests", "{0}.Tests", "CommandLineTests.cs"),
+            Path.Combine("tests", "{0}.Tests", "ProcessTests.cs"),
+            Path.Combine("tests", "{0}.Tests", "Architecture", "StaticFieldTests.cs"),
         ],
         Forbidden: container, Publish: PublishKind.Console, Crash: ConsoleCrash),
 ];

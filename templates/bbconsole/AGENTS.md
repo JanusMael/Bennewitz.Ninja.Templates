@@ -20,7 +20,7 @@ every family app shares. Generated from the `bbconsole` template in Bennewitz.Ni
 | Directory | What it holds |
 |---|---|
 | `src/` | The app: `src/CliStem`, its entry point and its commands |
-| `tests/` | The app run as a child process, the AssemblyQuality rules, and the packaging guard |
+| `tests/` | The app run in-process case by case, a fixed set run as a child process, the static-field check, the AssemblyQuality rules, and the packaging guard |
 | `scripts/` | `repo-conventions.cs` |
 | `docs/` | `releasing.md`, the release runbook |
 | `.github/` | The workflows, `repository.json`, and the pointer for tools that read `.github/` |
@@ -29,10 +29,12 @@ every family app shares. Generated from the `bbconsole` template in Bennewitz.Ni
 
 | Invariant | Failure if broken | Guarded by |
 |---|---|---|
-| Exit codes: 0 success, 1 an unhandled failure, 2 a usage error, 130 Ctrl+C | A calling script cannot tell a crash from a bad invocation, or either from success | `AppMain`; `CommandLineTests`; CI's `publish` job |
-| Results go to stdout; diagnostics, the usage and the fatal report to stderr | A script piping the output gets an error message as data | `CommandLineTests` |
+| Exit codes: 0 success, 1 an unhandled failure, 2 a usage error, 130 Ctrl+C | A calling script cannot tell a crash from a bad invocation, or either from success | `AppMain`; `CommandLineTests`; `ProcessTests`; CI's `publish` job |
+| Results go to stdout; diagnostics, the usage and the fatal report to stderr | A script piping the output gets an error message as data | `CommandLineTests`; `ProcessTests` |
 | `--version` prints the release version, `PublicVersion`, never `AssemblyInformationalVersion` | AutoVersioning sets the latter to "Built with ♥", so nobody can tell which build runs | `AppMain`; `CommandLineTests`; CI's `publish` job |
-| Work that waits honours the `CancellationToken` it is handed | Ctrl+C sets the exit code but the app goes on waiting | `CommandLineTests.Ctrl_C_cancels_the_work_and_exits_130`, on Linux |
+| Work that waits honours the `CancellationToken` it is handed | Ctrl+C sets the exit code but the app goes on waiting | `ProcessTests.Exit_130_Ctrl_C_cancels_the_work`, on Linux |
+| `Main` only hands the process's streams to `Program.RunAsync`, and nothing a run sets outlives it: no `Console`, no Serilog static `Log`, no static field a second run would inherit | The tests run the app case after case in one process, so a leak passes or fails a case by what ran before it | CodeQuality's BNCQ1013, warnings as errors; `StaticFieldTests` |
+| An in-process run gives the process's answers | The in-process cases would test something the process does not do | `ProcessTests`, each run both ways, byte for byte |
 | The release is trimmed, and ILLink's warnings are errors | A trimmed binary fails at runtime on a path the trimmer removed | `CliStem.csproj`; CI's `publish` job |
 | The app is not packable, and any packable project is in `packages.push` or `packages.local` | A package nobody chose is published, permanently | `PackagingTests` |
 | The release attaches binaries to a GitHub Release and pushes nothing to nuget.org | An app appears on nuget.org as a package nobody can use | `PackagingTests`; `.github/workflows/release.yml` |
@@ -60,11 +62,15 @@ dotnet run --file scripts/repo-conventions.cs -- grants
 
 ## Checklists
 
-**Adding a command or an option:** parse it in the work `Program.cs` hands to `AppMain`; throw
-`UsageException` for an unknown option or a missing argument, and add it to the usage text; write
-results to stdout; pass the `CancellationToken` to everything that waits; and add a test in
-`CommandLineTests`. Which parser to use, if any, is this app's choice: it must still leave the exit
-codes and the streams as they are.
+**Adding a command or an option:** parse it in the work `Program.RunAsync` hands to `AppMain`;
+throw `UsageException` for an unknown option or a missing argument, and add it to the usage text;
+write results to the output the run hands it, never `Console`; pass the `CancellationToken` to
+everything that waits; keep no state in a static field, or mark one runs may share
+`[SharedAcrossRuns("why")]`; and add its cases to `CommandLineTests`, which run in-process.
+`ProcessTests` is a fixed set and gains nothing: a test needs the process only for the exit code as
+the operating system reports it, a signal, the real stdout and stderr handles, or the log after the
+process exits, and then starts its own. Which parser to use, if any, is this app's choice: it must
+still leave the exit codes and the streams as they are.
 
 **Adding a dependency:** check it is trim-compatible before relying on it. A package that is not
 produces ILLink warnings in CI's `publish` job, which fail it.

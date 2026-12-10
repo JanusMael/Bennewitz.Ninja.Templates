@@ -6,7 +6,7 @@ namespace Bennewitz.Ninja.CliStem.Tests;
 /// <summary>
 /// The app's log, read where it goes: the rolling file <see cref="AppLog"/> sets up, here in a
 /// directory of the test's own. That the log writes nothing to the console is
-/// <see cref="CommandLineTests"/>': a successful run's stdout is its results and its stderr is empty.
+/// <see cref="ProcessTests"/>': a successful process's stdout is its results and its stderr is empty.
 /// </summary>
 /// <remarks>
 /// The log's text is the family's form ("Log lines", in the family's repository conventions): a tag
@@ -30,10 +30,10 @@ public sealed class LoggingTests
 
         try
         {
-            using (Logger log = AppLog.Create(logs))
+            using (Logger log = AppLog.Create(logs, TextWriter.Null))
             using (SerilogLoggerFactory loggers = new(log))
             {
-                await LineCount.RunAsync([file], loggers.CreateLogger(typeof(LineCount).FullName!), Cancel);
+                await LineCount.RunAsync([file], TextReader.Null, TextWriter.Null, loggers.CreateLogger(typeof(LineCount).FullName!), Cancel);
             }
 
             string written = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(logs)), Cancel);
@@ -49,5 +49,22 @@ public sealed class LoggingTests
                 Directory.Delete(logs, recursive: true);
             }
         }
+    }
+
+    /// <summary>
+    /// A log that cannot be kept is off for the run, said once on the run's own error stream, never
+    /// the process's, and the run goes on.
+    /// </summary>
+    [Fact]
+    public void A_log_that_cannot_be_kept_says_so_on_the_runs_error_stream()
+    {
+        using StringWriter error = new();
+
+        using (Logger log = AppLog.Create("not-a-full-path", error))
+        {
+            log.Information("[Test.Line] kept=false");
+        }
+
+        Assert.Equal($"warning: no log this run: 'not-a-full-path' is not a full path.{Environment.NewLine}", error.ToString());
     }
 }

@@ -30,8 +30,8 @@ jobs:
       - name: Build
         run: dotnet build CliStem.slnx -c Release --nologo -warnaserror
 
-      # The tests run the built executable as a child process. On Linux that includes Ctrl+C, sent
-      # as SIGINT, which is the only place it is verified.
+      # The tests run the app in-process, and a fixed set the built executable as a child process. On
+      # Linux that set includes Ctrl+C, sent as SIGINT, which is the only place it is verified.
       - name: Test
         run: dotnet test --solution CliStem.slnx --no-build -c Release
 
