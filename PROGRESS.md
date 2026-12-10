@@ -6,13 +6,14 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-08, after CodeQuality `2026.4.1208` carried BNCQ1013.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-09, after AppKit approved its plans/00011.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is approved** (2026-12-07, its section below). Step 1 is answered: AppKit
-   takes `AppMain` writing through the run's streams (decision 3) as its plans/00011, and
+   takes `AppMain` writing through the run's streams (decision 3) as its plans/00011, approved
+   2026-12-08 with process-wide reports left on stderr (the section's drift), and
    Inspections the rule (decision 7) as its plans/00017, approved, BNCQ1013, released in CodeQuality
    `2026.4.1208` on 2026-12-08. Steps 2 to 4 wait for AppKit's release; the pin moves to
    `2026.4.1208` with step 2, since before it the rule's 8 findings in `bbconsole` fail its build.
@@ -2157,10 +2158,14 @@ processes".
   - redirecting the console and a `repo-conventions` check kept dismissed;
   - console apps only.
 - **Owners, step 1, 2026-12-07:** both parts are taken, each by a plan of its own.
-  - **AppKit's plans/00011** (AppServices.EntryPoint): `AppMainOptions` gains an output writer and
-    an error writer, defaulting to `Console.Out` and `Console.Error`, and `--version`'s answer and
-    every report go through them. It also settles which run reports an exception raised on another
-    thread while runs share a process. Drafting; the version follows its release.
+  - **AppKit's plans/00011** (AppServices.EntryPoint), approved 2026-12-08: `AppMainOptions`
+    gains `Out` and `Error`, each a `TextWriter?`; null means `Console.Out` or `Console.Error`, read
+    at each write. A writer passed in is never wrapped or disposed, and is flushed after each write.
+    `--version`'s answer and every report a run makes on its own path go through them: a missing
+    version, a usage error, a failure the work lets escape and one after Ctrl+C, `OnFatal`'s throw,
+    and a callback's throw as the run begins or ends. Step 1's question is settled as AppKit's
+    plans/00001 decision 8 has it: every live run reports an exception on another thread on the
+    process's stderr, and passes it to its own `OnFatal`. Not released yet; AppKit sends the version.
   - **Inspections' plans/00017**, approved 2026-12-07: CodeQuality's **BNCQ1013**, and the mark,
     `Bennewitz.Ninja.SharedAcrossRunsAttribute(string reason)`, for fields only; an auto-property is
     marked `[field: SharedAcrossRuns("…")]`, which puts it on the compiled field the template's
@@ -2168,8 +2173,8 @@ processes".
     default. Inspections measured it before release: `bbconsole` has the 8 findings predicted below,
     at the same lines, and `bbweb`, `bbapi` and `bbavalonia` have none. The same release carries
     Inspections #186: BNCQ3003 counts a project referencing MSTest 4's `MSTest.TestFramework` as a
-    test project. By Inspections' reading at `ac39e86`, today's `bbconsole` has 8 findings: 4 uses of Serilog's `Log` in `Program.Main`, 2 of `Console.Error` in
-    `AppLog.Create`, and 1 each of `Console.Out` and `Console.In` in `LineCount`. Step 2 removes them.
+    test project. By Inspections' reading at `ac39e86`, today's `bbconsole` has 8 findings: 4 uses
+    of Serilog's `Log` in `Program.Main`, 2 of `Console.Error` in `AppLog.Create`, and 1 each of `Console.Out` and `Console.In` in `LineCount`. Step 2 removes them.
 
 ### Drift from the approved plan
 
@@ -2181,6 +2186,14 @@ processes".
   and nothing in the app holds a static logger. A lambda or local function inside `Main` is not
   `Main`. The rule applies to a compilation that calls `AppMain.RunConsoleAsync` and references none
   of xunit, xunit.v3, NUnit or MSTest.
+- **Decision 3's "every report" is narrowed to a run's own path**, as the maintainer chose in
+  AppKit on 2026-12-08. What a process-wide event raises stays on the process's `Console.Error`,
+  handled by each live run that hooks it: an exception on another thread, a task exception nobody
+  observed, the benign filter's throw, Ctrl+C's cancellation failing, and a callback's throw while
+  handling those or at SIGTERM or process exit. The runtime raises these on any thread while another
+  case's work may still run, so in a run's writers they would land in the wrong case's output. An
+  in-process case therefore never finds them in the writers it passes; a test of them is one of the
+  process tests. `OnFatal` and `OnUnobservedTaskException` still receive theirs.
 
 ## `plans/00014` — one form for a log line
 
