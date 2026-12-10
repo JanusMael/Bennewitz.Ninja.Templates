@@ -5,9 +5,10 @@ namespace Bennewitz.Ninja.CliStem;
 
 /// <summary>
 /// The example command, in the shape every command takes: it reads its arguments, throws
-/// <see cref="UsageException"/> for a bad command line, writes results to stdout and what it did to
-/// the log, honours the cancellation token, and lets any other failure escape for the entry point to
-/// report.
+/// <see cref="UsageException"/> for a bad command line, writes results to the run's output and what
+/// it did to the log, honours the cancellation token, and lets any other failure escape for the entry
+/// point to report. It reads and writes only the streams its run hands it, never
+/// <see cref="Console"/>'s, so a test runs it in-process with streams of its own.
 /// </summary>
 internal static partial class LineCount
 {
@@ -22,8 +23,13 @@ internal static partial class LineCount
         """;
 
     /// <summary>Counts the lines of each file named in <paramref name="args"/>.</summary>
+    /// <param name="args">The command line, past the program's name.</param>
+    /// <param name="input">The run's standard input, which <c>-</c> reads.</param>
+    /// <param name="output">The run's standard output, which the results go to.</param>
+    /// <param name="logger">The run's log.</param>
+    /// <param name="cancellationToken">Cancelled by Ctrl+C.</param>
     /// <returns>0. A failure is an exception, which the entry point turns into an exit code.</returns>
-    public static async Task<int> RunAsync(string[] args, ILogger logger, CancellationToken cancellationToken)
+    public static async Task<int> RunAsync(string[] args, TextReader input, TextWriter output, ILogger logger, CancellationToken cancellationToken)
     {
         if (args.Length == 0)
         {
@@ -40,10 +46,10 @@ internal static partial class LineCount
         foreach (string path in args)
         {
             long lines = path == "-"
-                ? await CountStandardInputAsync(cancellationToken)
+                ? await CountStandardInputAsync(input, cancellationToken)
                 : await CountFileAsync(path, cancellationToken);
 
-            Console.Out.WriteLine($"{lines}\t{path}");
+            output.WriteLine($"{lines}\t{path}");
             LogCounted(logger, path, lines);
         }
 
@@ -75,14 +81,15 @@ internal static partial class LineCount
     // ⛔ Standard input is read on a thread of its own, and the wait for it is what observes the token.
     // Console.In is a synchronised reader whose ReadLineAsync runs SYNCHRONOUSLY, blocking the caller
     // inside the read, so nothing after it could see Ctrl+C until a line arrived: measured on Linux, the
-    // app kept waiting 5 s after SIGINT. Abandoning the blocked read is safe, since the process exits.
-    private static Task<long> CountStandardInputAsync(CancellationToken cancellationToken) =>
+    // app kept waiting 5 s after SIGINT. Abandoning the blocked read is safe in the process, which exits;
+    // a run in a test's process leaves it blocked on the test's reader until that reader ends.
+    private static Task<long> CountStandardInputAsync(TextReader input, CancellationToken cancellationToken) =>
         Task.Run(
             () =>
             {
                 long count = 0;
 
-                while (Console.In.ReadLine() is not null)
+                while (input.ReadLine() is not null)
                 {
                     count++;
                 }

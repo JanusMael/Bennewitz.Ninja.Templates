@@ -6,17 +6,17 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-09, after AppKit approved its plans/00011.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-10, after `plans/00015` steps 2 to 4 were built.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
-   case in one process, is approved** (2026-12-07, its section below). Step 1 is answered: AppKit
-   takes `AppMain` writing through the run's streams (decision 3) as its plans/00011, approved
-   2026-12-08 with process-wide reports left on stderr (the section's drift), and
-   Inspections the rule (decision 7) as its plans/00017, approved, BNCQ1013, released in CodeQuality
-   `2026.4.1208` on 2026-12-08. Steps 2 to 4 wait for AppKit's release; the pin moves to
-   `2026.4.1208` with step 2, since before it the rule's 8 findings in `bbconsole` fail its build.
+   case in one process: steps 2 to 4 are built** (2026-12-10, its section below), on AppServices
+   `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections' plans/00017,
+   BNCQ1013), which every template now pins. `bbconsole`'s `Main` hands the process's streams to
+   `Program.RunAsync`, its command-line cases run in-process, and a fixed set of process tests proves
+   the in-process run gives the process's answers. Step 5, the release, waits for the maintainer's
+   word.
 2. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
    **[`plans/00013`](plans/00013-reference-sources.md), one way to read upstream sources, is
    complete** (its section below). It carries the kit's `reference/src` layout and long-path refusal,
@@ -2165,7 +2165,7 @@ processes".
     version, a usage error, a failure the work lets escape and one after Ctrl+C, `OnFatal`'s throw,
     and a callback's throw as the run begins or ends. Step 1's question is settled as AppKit's
     plans/00001 decision 8 has it: every live run reports an exception on another thread on the
-    process's stderr, and passes it to its own `OnFatal`. Not released yet; AppKit sends the version.
+    process's stderr, and passes it to its own `OnFatal`. Released in AppServices `2026.4.1210`.
   - **Inspections' plans/00017**, approved 2026-12-07: CodeQuality's **BNCQ1013**, and the mark,
     `Bennewitz.Ninja.SharedAcrossRunsAttribute(string reason)`, for fields only; an auto-property is
     marked `[field: SharedAcrossRuns("…")]`, which puts it on the compiled field the template's
@@ -2175,6 +2175,37 @@ processes".
     Inspections #186: BNCQ3003 counts a project referencing MSTest 4's `MSTest.TestFramework` as a
     test project. By Inspections' reading at `ac39e86`, today's `bbconsole` has 8 findings: 4 uses
     of Serilog's `Log` in `Program.Main`, 2 of `Console.Error` in `AppLog.Create`, and 1 each of `Console.Out` and `Console.In` in `LineCount`. Step 2 removes them.
+
+- **Released, 2026-12-10:** AppServices `2026.4.1210`, all five ids, carries AppKit's plans/00011,
+  as AppKit reported. Every app template now pins it, and every template CodeQuality `2026.4.1208`.
+- **Steps 2 to 4, built 2026-12-10:**
+  - **The app.** `Main` is one line, `RunAsync(args, Console.In, Console.Out, Console.Error,
+    AppLog.LogsDirectory)`. `Program.RunAsync` makes the run's own Serilog `Logger`, hands
+    `AppMainOptions` its `Out`, `Error`, `WriteLogLine = log.Information` and `FlushLog =
+    log.Dispose`, and passes the streams to `LineCount`. `AppLog.Create` says a log it cannot keep
+    on the run's error stream. `SharedAcrossRunsAttribute` is declared in the app, `internal`, and
+    marks nothing yet. The build before the change, on the new pins, failed as intended with exactly
+    the 8 BNCQ1013 findings Inspections predicted; after it, none.
+  - **The tests.** `CommandLineTests` runs every case in-process through `AppRun`, 8 of them;
+    `ProcessTests` is the fixed set: exits 0, 1 and 2 and `--version`, each also run in-process and
+    compared byte for byte, the failure's stack trace included; Ctrl+C on Linux; and the log after
+    the process exits. `StaticFieldTests` accepts a `const`; a `readonly` field of a primitive, enum,
+    `string`, `decimal`, `DateTime`, `DateTimeOffset`, `TimeSpan`, `Guid`, delegate, or a
+    `System.Collections.Immutable` or `Frozen` type; a field marked with a non-empty reason; the
+    compiler's constant data; and its cache of a lambda that captures nothing. 25 tests, 1 skipped
+    on Windows.
+  - **The plants, each meant to fail, and each did:** a mutable static field failed the build with
+    BNCQ1013, and suppressed on its line failed `StaticFieldTests` alone, 1 of 25; `LineCount`
+    writing to `Console.Out` failed the build with BNCQ1013, and suppressed failed 4 of 25 (the
+    drift below); `Console.SetOut` in `RunAsync` failed the build with BNCQ1013.
+  - **The docs.** *A console app runs case after case in one process* in
+    `docs/repository-conventions.md`, with the rule's table; `bbconsole`'s `AGENTS.md` invariants
+    and its checklist for adding a command, `src/AGENTS.md` and `tests/AGENTS.md`. `verify-release`
+    requires the attribute's file, `AppRun.cs`, `ProcessTests.cs` and `StaticFieldTests.cs`.
+  - **Verified:** Templates' 276 tests pass; `check` conforms; `verify-release` passes, all 7
+    generated repositories building and passing their tests. `bbconsole`'s 25, 1 skipped on
+    Windows, and its trimmed publish, warnings as errors, exiting 2 on an unknown option, 1 on a
+    start-up that throws, and printing the version.
 
 ### Drift from the approved plan
 
@@ -2194,6 +2225,16 @@ processes".
   case's work may still run, so in a run's writers they would land in the wrong case's output. An
   in-process case therefore never finds them in the writers it passes; a test of them is one of the
   process tests. `OnFatal` and `OnUnobservedTaskException` still receive theirs.
+- **The suppressed `Console.Out` plant fails 4 tests, not the counting case's parity test alone.**
+  The 3 in-process counting cases see an empty output too, since the line went to the test host's
+  console. Step 3 named the parity test because it is the one that compares the two runs; the
+  in-process cases catching it as well is the stronger result.
+- **The suite's time was measured against the wrong baseline.** The plan's 4.1 s for 16 tests was
+  not repeatable: the same suite at `aa168df`, staged and timed the way step 3's was, takes a median
+  of 1.93 s over 5 warm runs (3.4 s cold), and the new 25 take 1.72 s (3.3 s cold), as
+  `dotnet test` reports them on Windows. So 9 more tests cost less time, not a 4.1 s to 1.7 s
+  saving: the process tests on Windows fall only from 6 to 5, and what changed is that each new
+  command case costs milliseconds rather than a quarter-second launch.
 
 ## `plans/00014` — one form for a log line
 
