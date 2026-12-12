@@ -10,14 +10,19 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
-1. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
+1. **CodeQuality `2026.4.1211` is pinned in every template, not yet released** (2026-12-11, the
+   CodeQuality section below). It carries Inspections' plan 00018, ClaudeForge's two build guards as
+   rules: BNCQ1014, a view-model names no colour, and BNCQ1015, every string resource is read, and
+   read through its property. `bbavalonia`'s `src/AGENTS.md` states BNCQ1014; plants proved both rules
+   run in it. A release follows on the maintainer's word.
+2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
-   plans/00017, BNCQ1013), which every template now pins. `bbconsole`'s `Main` hands the process's
-   streams to `Program.RunAsync`, its command-line cases run in-process, and a fixed set of process
-   tests proves the in-process run gives the process's answers. Each family console app takes the
+   plans/00017, BNCQ1013), which every template pinned; CodeQuality has since moved to
+   `2026.4.1211` (item 1). `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
+   its command-line cases run in-process, and a fixed set of process tests proves the in-process run gives the process's answers. Each family console app takes the
    shape at its next sync.
-2. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
+3. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
    **[`plans/00013`](plans/00013-reference-sources.md), one way to read upstream sources, is
    complete** (its section below). It carries the kit's `reference/src` layout and long-path refusal,
    `check`'s ignore and stray rules, `check --repo`'s drift on the kit's script, the documents, the
@@ -30,7 +35,7 @@ section):
      `repo-conventions.cs`, and CodeQuality `2026.4.1126`. `check --repo
      JanusMael/Bennewitz.Ninja.Inspections` from here conforms, run 2026-11-30.
    - **DiffView adopts at its next sync**: until then `check --repo` from here fails it on
-     `reference`, `drift` and `release` (item 4, DiffView). The sync is its own.
+     `reference`, `drift` and `release` (item 5, DiffView). The sync is its own.
    - **XamlQuality** has the headless finding in `docs/avalonia-gotchas.md` (Inspections #148), and
      this repository's follow-up in its #150. **Inspections' plan 00015 made it three CodeQuality
      warnings, released in `2026.4.1202`, which every template now pins** (the CodeQuality section
@@ -44,21 +49,21 @@ section):
      key class and its helper, used by a converter on the greeting, and `PaletteTests`; plants proved
      both rules run in it. AssemblyQuality `2026.4.1126`'s BNAQ1011 fails a key nothing passes.
      Both are released in `2026.4.1204`.
-3. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
+4. ✅ **[`plans/00014`](plans/00014-one-log-line-form.md), one form for a log line, is complete**
    (2026-12-01, its section below). The maintainer asked on 2026-11-19 for ClaudeForge's
    `[Area.Kind] key=value` form everywhere, and approved the plan on 2026-11-23 through `choices`.
    `2026.4.1126` carried `bbweb`, `bbapi` and `bbconsole` on Serilog and *Log lines*. `2026.4.1201`
    carries BNCQ1012, through CodeQuality `2026.4.1126`, and every run's start and exit lines, through
    AppServices `2026.4.1130`. DiffView's plan 00037, approved 2026-11-21, takes the rule in its own
    session.
-4. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
+5. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
    - **AppKit** pins XamlQuality `2026.4.1111` and adopts BNXQ1011, in its own session.
    - **DiffView** must adopt `release-target.cs` and pin both quality packages before `check` passes
      there. That is left to its own session, which has been told about the first.
    - **Not ours to sync**: ClaudeForge, on AppServices `2026.4.1001` and ScopedEditors `2026.3.924`,
      is left to its owner. TrueCourseCalculator, Geo.Core and GeoHash have no remote and push
      `artifacts/*.nupkg`, which the no-glob rule fails once they adopt the script.
-5. **[`plans/00009`](plans/00009-package-consolidation.md) is complete** (2026-11-09, its section
+6. **[`plans/00009`](plans/00009-package-consolidation.md) is complete** (2026-11-09, its section
    below).
    - **AppServices and ScopedEditors were released from AppKit** at `2026.4.1110` on 2026-11-10, on
      the maintainer's word, with all eight ids verified from nuget.org.
@@ -67,11 +72,11 @@ section):
    - **nuget.org shows images only from its list of trusted hosts**, and none from a relative path.
      `plans/00012` checks links, not images, and no family README carries an image today. A plan
      follows only when one first does (the maintainer, 2026-10-30).
-6. **xunit.v3 4.x** ([docs/xunit-v3-4.md](docs/xunit-v3-4.md)): part 1 released in `2026.4.1031`;
+7. **xunit.v3 4.x** ([docs/xunit-v3-4.md](docs/xunit-v3-4.md)): part 1 released in `2026.4.1031`;
    part 2 done in the syncs, AppKit, FileServer and JsonC on `4.0.3` since 2026-11-09, AutoVersioning
    testing with MSTest. Part 3 is not taken: Inspections and DiffView stay on `3.2.2` until Avalonia
    supports 4.x.
-7. **FileServer keeps `vYYYY.M.D` tags until its first 2027 release**, the maintainer's decision.
+8. **FileServer keeps `vYYYY.M.D` tags until its first 2027 release**, the maintainer's decision.
    - It is recorded in FileServer's PROGRESS.md and AGENTS.md by JanusMael/Bennewitz.Ninja.FileServer#17
      (`50967b2`): every `2026.Q.MMDD` sorts below its published `2026.9.23`.
    - Its exemption from `release-target` lapses on `2027-01-01`.
@@ -1687,6 +1692,39 @@ with AutoVersioning `2026.4.1202` alongside.
 - The release run succeeded, and nuget.org served the package about 17 minutes after the tag.
 - `verify-release --published 2026.4.1204` passes, installed from nuget.org: all 7 generated
   repositories build, pass their tests and publish for `win-x64`.
+
+### CodeQuality `2026.4.1211`, 2026-12-11
+
+CodeQuality `2026.4.1211` is on nuget.org with Inspections' plan 00018, which Inspections reported:
+ClaudeForge's two build guards, `GuardRawHexInViewModels` and `GuardUnusedResxKeys`, made rules, as
+this repository asked on 2026-12-08. This repository and every template now pin it, raised from
+`2026.4.1208`. Its two warnings are on by default:
+- **BNCQ1014**: a view-model names no colour, neither a hex string constant nor a colour built or
+  named through Avalonia's, WPF's or MAUI's colour types. A view-model is a type named `…ViewModel`,
+  one in a `*ViewModel.cs` file or a `ViewModels` folder, or one whose base chain reaches a
+  `…ViewModel`, CommunityToolkit.Mvvm's `ObservableObject` or ReactiveUI's `ReactiveObject`.
+- **BNCQ1015**: every key of a strongly-typed resource class, one a resource generator wrote, is read
+  through its property in the project's C# or markup, and nothing reads the class's
+  `ResourceManager` by name.
+
+`bbavalonia` already has the shape BNCQ1014 asks for: the view model states `HasGreeted`, and
+`GreetedToBrushConverter` maps it to a brush `App.axaml` declares. Its `src/AGENTS.md` now states the
+rule. No template has a resource class, so BNCQ1015 registers nothing in any of them until an app
+adds one.
+
+- **A generated `bbavalonia` builds with warnings as errors** on `2026.4.1211`, and passes 23 of 23
+  tests.
+- **Planted, in a generated `bbavalonia`, each meant to fail and each failing its build:**
+  - the view model given `"#2E8B57"` fails with BNCQ1014 at `MainWindowViewModel.cs(35,37)`;
+  - the view model given `Brushes.SeaGreen` fails with BNCQ1014 at `MainWindowViewModel.cs(35,51)`;
+  - a resource class with two keys, one read through its property, fails with BNCQ1015 at the other
+    key alone, in `Strings.Designer.cs`;
+  - both keys read through their properties and one also through `Strings.ResourceManager`, by name,
+    fails with BNCQ1015 at the read by name alone.
+- **`verify-release` passes:** all 7 generated repositories build with warnings as errors, pass their
+  tests and publish for `win-x64`: `bbpkg` 16, `bbpkg --analyzer` 23, `bbavalonia` 23, `bbweb` 19,
+  `bbweb --blazor` 22, `bbapi` 20, `bbconsole` 24 of 25 with Ctrl+C skipped on Windows. All 276 root
+  tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 
