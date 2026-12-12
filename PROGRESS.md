@@ -20,8 +20,8 @@ section):
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
    plans/00017, BNCQ1013), which every template pinned; CodeQuality has since moved to
    `2026.4.1211` (item 1). `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
-   its command-line cases run in-process, and a fixed set of process tests proves the in-process run gives the process's answers. Each family console app takes the
-   shape at its next sync.
+   its command-line cases run in-process, and a fixed set of process tests proves the in-process run
+   gives the process's answers. Each family console app takes the shape at its next sync.
 3. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
    **[`plans/00013`](plans/00013-reference-sources.md), one way to read upstream sources, is
    complete** (its section below). It carries the kit's `reference/src` layout and long-path refusal,
