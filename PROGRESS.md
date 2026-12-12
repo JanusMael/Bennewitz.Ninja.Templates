@@ -10,11 +10,11 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
-1. **CodeQuality `2026.4.1211` is pinned in every template, not yet released** (2026-12-11, the
-   CodeQuality section below). It carries Inspections' plan 00018, ClaudeForge's two build guards as
-   rules: BNCQ1014, a view-model names no colour, and BNCQ1015, every string resource is read, and
-   read through its property. `bbavalonia`'s `src/AGENTS.md` states BNCQ1014; plants proved both rules
-   run in it. A release follows on the maintainer's word.
+1. ✅ **CodeQuality `2026.4.1211` is pinned in every template, released in `2026.4.1212`**
+   (2026-12-12, the CodeQuality section below). It carries Inspections' plan 00018, ClaudeForge's two
+   build guards as rules: BNCQ1014, a view-model names no colour, and BNCQ1015, every string resource
+   is read, and read through its property. `bbavalonia`'s `src/AGENTS.md` states BNCQ1014; plants
+   proved both rules run in it.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -1725,6 +1725,22 @@ adds one.
   tests and publish for `win-x64`: `bbpkg` 16, `bbpkg --analyzer` 23, `bbavalonia` 23, `bbweb` 19,
   `bbweb --blazor` 22, `bbapi` 20, `bbconsole` 24 of 25 with Ctrl+C skipped on Windows. All 276 root
   tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
+### Release `2026.4.1212`, 2026-12-12
+
+The maintainer said yes to releasing it as `2026.4.1211`. By the time #144 had merged the UTC day had
+turned, so, asked again, the maintainer chose `2026.4.1212`, keeping a release named for its UTC day.
+Tag `v2026.4.1212` at `b16b18b` carries the section above: CodeQuality `2026.4.1211` with BNCQ1014
+and BNCQ1015.
+- `verify-release` passed on the merged tree before the tag (the section above); `main`'s tree at
+  `b16b18b` is the tree it passed on.
+- **The tag was pushed at 00:23:48 UTC.** The push printed `Cannot create ref due to creations being
+  restricted`, yet the tag was created and the release run started at once. Most likely a tag rule
+  that the pusher's admin rights bypass; the repository's rulesets were not read to confirm it.
+- The release run succeeded, its `reference-macos` and `publish` jobs both, and nuget.org listed the
+  package about 14 minutes after the tag.
+- `verify-release --published 2026.4.1212` passes, installed from nuget.org: all 7 generated
+  repositories build, pass their tests and publish for `win-x64`.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 
