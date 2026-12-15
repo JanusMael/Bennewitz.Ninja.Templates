@@ -15,6 +15,8 @@ section):
    build guards as rules: BNCQ1014, a view-model names no colour, and BNCQ1015, every string resource
    is read, and read through its property. `bbavalonia`'s `src/AGENTS.md` states BNCQ1014; plants
    proved both rules run in it.
+   CodeQuality `2026.4.1212`, which completes BNCQ1014, has been pinned since
+   (2026-12-15) and goes out with the next release, on the maintainer's word.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -1741,6 +1743,24 @@ and BNCQ1015.
   package about 14 minutes after the tag.
 - `verify-release --published 2026.4.1212` passes, installed from nuget.org: all 7 generated
   repositories build, pass their tests and publish for `win-x64`.
+
+### CodeQuality `2026.4.1212`, 2026-12-15
+
+CodeQuality `2026.4.1212` is on nuget.org, which Inspections reported: no new rule, and the three
+cases BNCQ1014 left out in `2026.4.1211`. This repository and every template now pin it. Not yet
+released: this repository's own `2026.4.1212` carries CodeQuality `2026.4.1211`.
+- A hex string handed straight to a colour call, `Color.Parse("#2E8B57")`, is reported once, at the
+  call.
+- Avalonia's `SolidColorBrush` and `ImmutableSolidColorBrush` made from a `uint` are reported.
+- MAUI's `Color` converted from a `Vector4` is reported. No template uses MAUI, so it is not tested
+  here.
+
+- **A generated `bbavalonia` builds with warnings as errors** and passes 23 of 23 tests.
+- **Planted in its view model, each meant to fail and each failing its build** with one BNCQ1014 and
+  nothing else: `Color.Parse("#2E8B57")`, `new SolidColorBrush(0xFF2E8B57)` and
+  `new ImmutableSolidColorBrush(0xFF2E8B57)`.
+- **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
+  `win-x64`. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 
