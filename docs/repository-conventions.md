@@ -331,7 +331,7 @@ an analyzer project.
 
 | Rule | Every project | Libraries and tools |
 |---|---|---|
-| `TargetFramework` | `net10.0` among its targets; an analyzer, `netstandard2.0` | |
+| `TargetFramework` | `net11.0`, and no other version of .NET beside it; an analyzer, `netstandard2.0` ([one version of .NET](#one-version-of-net)) | |
 | `Nullable`, `ImplicitUsings` | `enable` | |
 | `TreatWarningsAsErrors`, `ManagePackageVersionsCentrally` | `true` | |
 | `AssemblyCompany` | `Bennewitz.Ninja` | |
@@ -366,6 +366,60 @@ rule names are the ones in the table above, plus `Trimming` and `TrimmablePackag
 the project no longer needs is reported, so it is removed rather than left to hide a later
 regression; a `Trimming` or `TrimmablePackages` exemption in a repository that does not trim is one
 of those.
+
+### One version of .NET
+
+Every app, library, tool and test project targets `net11.0` and no other version of .NET, not even
+while it moves. A library may ship `netstandard2.0` beside it: .NET Standard is not a version of
+.NET. An analyzer stays on `netstandard2.0`, because Visual Studio loads it into a .NET Framework
+process, and its tests target `net11.0`.
+
+| A project targets | `check` |
+|---|---|
+| `net11.0`, with or without `netstandard2.0` | passes |
+| `net10.0` alone, with or without `netstandard2.0` | passes, with a NOTE naming it, until the family's move to .NET 11 is over |
+| two versions of .NET, such as `net10.0;net11.0` | fails |
+| any other version | fails |
+
+**Whatever uses a library moves before the library does.** A `net11.0` project can use a `net10.0`
+library; a `net10.0` project cannot use a `net11.0` one. So the apps move first, then the shared
+libraries, and last the libraries that tests use. In that order nothing in the family is ever cut
+off, and no library needs two targets.
+
+**A repository moves when three things are true**, and stays on `net10.0` until they are:
+
+1. Everything in the family that uses its packages is on .NET 11, read from each repository's
+   project files on the day.
+2. Its third-party dependencies restore and run on .NET 11.
+3. Its own tests, publish and CI pass on .NET 11.
+
+**Before an app that runs on an x64 server moves, confirm the server's processor is `x86-64-v2`.**
+.NET 11 does not start on an older one, and a virtual machine can present an older processor than
+the one it runs on. On Linux, `/proc/cpuinfo` lists `cx16`, `lahf_lm`, `popcnt`, `pni`, `sse4_1`,
+`sse4_2` and `ssse3`. An app whose server lacks one stays on `net10.0`.
+
+**What moves together**, in one change:
+
+- The target, and `global.json`'s SDK to `11.0.100`, rolling forward within 11.0.
+- The packages tied to the framework, to their 11.0 line: `Microsoft.AspNetCore.*`,
+  `Microsoft.Extensions.*` and the Serilog bridges. `Serilog.Extensions.Hosting` and
+  `Serilog.Extensions.Logging` `11.0.1` need Serilog `4.4.2`; an older pin fails the restore with
+  NU1109.
+- A `Dockerfile`'s images. The .NET 11 images on Ubuntu are 26.04, `resolute`: an image named with
+  `noble` has no 11.0 version.
+
+**What behaves differently on .NET 11**, beyond what the compiler reports:
+
+| Change | What to check |
+|---|---|
+| A script started by `dotnet run` gets the console's own code page on Windows, where SDK 10 gave it UTF-8 | A script that reads another program's output names the encoding: `git` and `gh` write UTF-8. The shared scripts do |
+| A host whose `BackgroundService` fails throws from `RunAsync` | The app now exits with a failure code where it exited 0 |
+| The OpenAPI document is version 3.2 by default | Whatever reads it accepts 3.2 |
+| Nine `Microsoft.Extensions` packages are part of the framework, and a direct reference to one warns (NU1510) | Remove the reference |
+| Kestrel is stricter about the HTTP protocol | A client that breaks the protocol may be refused |
+
+**A library's first `net11.0` release** names, in its release notes, the last version built for
+`net10.0`. Someone outside the family who stays on .NET 10 keeps that version.
 
 ## Friend grants
 

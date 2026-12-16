@@ -146,7 +146,7 @@ internal static partial class Scan
     }
 
     // ⚠ An analyzer must reference a Roslyn NO NEWER than the compiler that loads it, or it is
-    // silently skipped (CS8032). 4.14 is old enough for every .NET 10 SDK.
+    // silently skipped (CS8032). 4.14 is old enough for every .NET 10 and 11 SDK.
     public const string AnalyzerProject = """
         <Project Sdk="Microsoft.NET.Sdk">
           <PropertyGroup>

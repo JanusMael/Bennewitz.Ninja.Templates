@@ -207,7 +207,7 @@ const string DesktopCrash = """
 const string ConsumerProject = """
     <Project Sdk="Microsoft.NET.Sdk">
       <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <Nullable>enable</Nullable>
       </PropertyGroup>
       <ItemGroup>
@@ -1394,6 +1394,10 @@ static bool Git(string[] arguments, string workingDirectory, out string log)
         WorkingDirectory = workingDirectory,
         RedirectStandardOutput = true,
         RedirectStandardError = true,
+        // ⛔ Named, never left to the console: git writes UTF-8 whatever its code page is, and the
+        // .NET 11 SDK starts this script on the console's own.
+        StandardOutputEncoding = Encoding.UTF8,
+        StandardErrorEncoding = Encoding.UTF8,
         UseShellExecute = false,
     };
 

@@ -690,12 +690,12 @@ public sealed class ReleaseTargetTests
                     ? "  <ItemGroup><ProjectReference Include=\"../Shared/Shared.csproj\" /></ItemGroup>\n"
                     : "";
                 Write($"src/{project}/{project}.csproj",
-                    $"<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup><TargetFramework>net10.0</TargetFramework>{properties}</PropertyGroup>\n{references}</Project>\n");
+                    $"<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup><TargetFramework>net11.0</TargetFramework>{properties}</PropertyGroup>\n{references}</Project>\n");
             }
             if (widgetReferencesShared)
             {
                 Write("src/Shared/Shared.csproj",
-                    "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup><TargetFramework>net10.0</TargetFramework><IsPackable>false</IsPackable></PropertyGroup>\n</Project>\n");
+                    "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <PropertyGroup><TargetFramework>net11.0</TargetFramework><IsPackable>false</IsPackable></PropertyGroup>\n</Project>\n");
             }
         }
 

@@ -8,7 +8,7 @@
 # TLS belongs to whatever is in front of it. Behind a proxy that is not on loopback, add its network
 # to ForwardedHeadersOptions in Program.cs, or every request looks like plain HTTP from the proxy.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 # ⚠ The repository's build files first, then the project, then restore: Directory.Build.props
@@ -25,7 +25,7 @@ ARG COMMIT_SHA=""
 RUN dotnet publish "src/SiteStem/SiteStem.csproj" -c Release --no-restore -o /app/publish \
     -p:UseAppHost=false -p:CommitSha=${COMMIT_SHA}
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 USER app
 EXPOSE 8080

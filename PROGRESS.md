@@ -6,22 +6,21 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-10, after `2026.4.1210` released `plans/00015`.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-16, with `plans/00016` step 1 and `2026.4.1216`.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
-1. ✅ **CodeQuality `2026.4.1211` is pinned in every template, released in `2026.4.1212`**
-   (2026-12-12, the CodeQuality section below). It carries Inspections' plan 00018, ClaudeForge's two
-   build guards as rules: BNCQ1014, a view-model names no colour, and BNCQ1015, every string resource
-   is read, and read through its property. `bbavalonia`'s `src/AGENTS.md` states BNCQ1014; plants
-   proved both rules run in it.
-   CodeQuality `2026.4.1212`, which completes BNCQ1014, has been pinned since
-   (2026-12-15) and goes out with the next release, on the maintainer's word.
+1. **[`plans/00016`](plans/00016-everything-on-net-11.md), everything on .NET 11**, approved
+   2026-12-16 (its section below). Step 1, this repository and the templates, is done.
+   - **Next is step 2, the first .NET 11 release, on the maintainer's word.** The last .NET 10 release
+     is `2026.4.1216`, of 2026-12-16, so the first on .NET 11 is 2026-12-17 at the earliest: one
+     release a UTC day.
+   - Then step 3, telling each family session. Every other repository moves in its own session.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
    plans/00017, BNCQ1013), which every template pinned; CodeQuality has since moved to
-   `2026.4.1211` (item 1). `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
+   `2026.4.1212`. `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
    its command-line cases run in-process, and a fixed set of process tests proves the in-process run
    gives the process's answers. Each family console app takes the shape at its next sync.
 3. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
@@ -227,6 +226,10 @@ TrueCourseCalculator's long project names: clone it under a short `%TEMP%` path 
 - Decided 2026-11-16, through `choices`: jmui gets the headless UIThread finding from XamlQuality's
   `docs/avalonia-gotchas.md` once it lands, not by a message now; it has no GitHub repository and its
   only session is offline.
+- Decided 2026-12-16, through `choices`, for `plans/00016`: `netstandard2.0` beside `net11.0` is not a
+  second version; .NET 11's `x86-64-v2` requirement is accepted, with each server's processor checked
+  before its app moves; the plan approved; and the templates released once more on .NET 10 first,
+  taken over sending CodeQuality `2026.4.1212` out with the first .NET 11 release.
 
 ## Status
 
@@ -1747,8 +1750,8 @@ and BNCQ1015.
 ### CodeQuality `2026.4.1212`, 2026-12-15
 
 CodeQuality `2026.4.1212` is on nuget.org, which Inspections reported: no new rule, and the three
-cases BNCQ1014 left out in `2026.4.1211`. This repository and every template now pin it. Not yet
-released: this repository's own `2026.4.1212` carries CodeQuality `2026.4.1211`.
+cases BNCQ1014 left out in `2026.4.1211`. This repository and every template now pin it.
+Released in `2026.4.1216`; this repository's own `2026.4.1212` carries CodeQuality `2026.4.1211`.
 - A hex string handed straight to a colour call, `Color.Parse("#2E8B57")`, is reported once, at the
   call.
 - Avalonia's `SolidColorBrush` and `ImmutableSolidColorBrush` made from a `uint` are reported.
@@ -2209,6 +2212,60 @@ gives `PREVIOUS_TAG` `v2026.4.1026`, and for `codequality/v…` `codequality/v20
 true for both. `notes` lists, for xamlquality and for codequality, the merge's own commits
 `7e82d76`, `1701070` and `7e5236f`, and none of another family's history; for assemblyquality, that
 nothing changed since its release.
+
+## `plans/00016` — everything on .NET 11
+
+Approved 2026-12-16: one target, `net11.0`, for every app, library, tool and test project, and
+whatever uses a library moves before the library does. Support for .NET 10 and .NET 11 ends on the
+same day, 2028-11-14.
+
+| Step | State |
+|---|---|
+| 1 · This repository and the templates | **done**, 2026-12-16 |
+| 2 · Release the templates | waits for the maintainer's word; 2026-12-17 at the earliest |
+| 3 · Tell each family session | after step 2 |
+| 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session |
+| 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | |
+| 6 · AssemblyQuality and XamlQuality | |
+| 7 · Close: `check` fails a project on `net10.0` | |
+
+### Step 1, 2026-12-16
+
+- **Every target is `net11.0`, every `global.json` SDK `11.0.100`**, here and in every template.
+  `Microsoft.AspNetCore.OpenApi`, `.Mvc.Testing` and the Serilog bridges are at `11.0.1`, and Serilog
+  at `4.4.2`, which the bridges need (NU1109 below it). No app's, library's or test's own code changed.
+- **`check` holds a project to one version of .NET.** Two fail, even when one is `net11.0`;
+  `netstandard2.0` beside the one is not a second. `net10.0` alone passes, with one NOTE naming every
+  project still on it.
+- **`repo-conventions.cs`, `release-target.cs` and `verify-release.cs` name UTF-8** for what they read
+  from `git` and `gh`. SDK 11's `dotnet run` leaves a script on the console's own code page, where
+  SDK 10 gave it UTF-8.
+- **`docs/repository-conventions.md` gains *One version of .NET***: the rule, the order, when a
+  repository moves, the check of a server's processor, what moves together, and what behaves
+  differently on .NET 11.
+
+**Verified**, on Windows with SDK `11.0.101`:
+- `verify-release` passes, 7 of 7: `bbpkg` 16, `bbpkg --analyzer` 23, `bbavalonia` 23, `bbweb` 19,
+  `bbweb --blazor` 22, `bbapi` 20, `bbconsole` 24 of 25 with Ctrl+C skipped, the counts of .NET 10.
+  `bbavalonia`'s trimmed publish gives its baseline's 7 warnings and no other.
+- The root tests, 283 of 283, seven of them new.
+- `check` conforms here from a console on code page 437 with its output redirected, where it failed
+  on the em dash of GitHub's description before.
+- Three generated `bbpkg` repositories through `check`: as generated, no property finding; on
+  `net10.0;net11.0`, meant to fail, one FAIL for each of its 2 projects; on `net10.0` alone under SDK
+  `10.0.405`, the NOTE and no FAIL.
+- Both container images build, run as `app` and answer `/healthz` and `/version`. `bbapi`'s OpenAPI
+  document says `3.2.0`.
+
+### Drift from `plans/00016`
+
+- **The plan missed the Dockerfiles.** `bbapi`'s and `bbweb`'s took .NET 10 images, which cannot build
+  a `net11.0` project, and no gate here builds an image, so `verify-release` passed with them in the
+  trial. .NET 11's Ubuntu images are 26.04, `resolute`, with no `noble` one. `TemplateCopiesTests` now
+  holds each template's SDK and images to its target framework; with `bbweb`'s final image planted
+  back on `aspnet:10.0` it failed, naming it.
+- **The NOTE for `net10.0` is one for a repository, not one for each project**, as the plan's words
+  allow: AppKit and Inspections would print 14 and 30.
 
 ## `plans/00015` — a console app runs case after case in one process
 
@@ -3302,6 +3359,20 @@ what was added on 2026-11-12 and 13, released as `2026.4.1113` on 2026-11-13 (it
   `bbweb` 14, `bbweb --blazor` 17, `bbapi` 15, `bbconsole` 14 with SIGINT skipped on Windows, every app
   published for win-x64 and run. Its `resolve` step read nuget.org itself for `Bennewitz.Ninja.Widget`
   and `Bennewitz.Ninja.Linter`, which it has never seen, and resolved both.
+
+## Release `2026.4.1216`
+
+Released on the maintainer's word on 2026-12-16, through `choices`: **the last release whose templates
+target .NET 10**. It carries CodeQuality `2026.4.1212`, which completes BNCQ1014 (the CodeQuality
+section above), and the approved `plans/00016`, which ships in no package.
+
+- `verify-release` passed, 7 of 7, on the tree tagged: #147's, which `main` has at `43a1f77`.
+- The tag was pushed at 17:45 UTC, and bypassed the tag rule as `v2026.4.1212`'s did: `Cannot create
+  ref due to creations being restricted`, with the tag created all the same. Its run,
+  [49863174793](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/49863174793),
+  succeeded, and nuget.org listed the package by 17:57.
+- `verify-release --published 2026.4.1216` passes, installed from nuget.org: all 7 generated
+  repositories build, pass their tests and publish for `win-x64`.
 
 ## Release `2026.4.1119`
 
