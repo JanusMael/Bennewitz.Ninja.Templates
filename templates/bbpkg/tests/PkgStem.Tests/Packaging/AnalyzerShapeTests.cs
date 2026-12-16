@@ -12,7 +12,7 @@ namespace PkgStem.Tests.Packaging;
 /// <remarks>
 /// <para>
 /// ⛔ <b>An analyzer built for the wrong framework fails silently.</b> The dotnet CLI's compiler
-/// loads a net10.0 analyzer without complaint; Visual Studio's .NET Framework MSBuild cannot, and
+/// loads a net11.0 analyzer without complaint; Visual Studio's .NET Framework MSBuild cannot, and
 /// reports it as a warning most builds never show. netstandard2.0 is the one target both load,
 /// and the mark is compiled into the assembly, so it is read from there.
 /// </para>

@@ -9,7 +9,7 @@
 # to ForwardedHeadersOptions in Program.cs, or every request looks like plain HTTP from the proxy.
 
 # The SDK's AOT image carries the native toolchain, clang and the linker, that PublishAot needs.
-FROM mcr.microsoft.com/dotnet/sdk:10.0-noble-aot AS build
+FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute-aot AS build
 WORKDIR /src
 
 # ⚠ The repository's build files first, then the project, then restore: Directory.Build.props
@@ -27,7 +27,7 @@ RUN dotnet publish "src/ApiStem/ApiStem.csproj" -c Release -r linux-x64 --no-res
     -p:CommitSha=${COMMIT_SHA}
 
 # No ICU in a chiseled image, which is why the project sets InvariantGlobalization.
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-noble-chiseled AS final
+FROM mcr.microsoft.com/dotnet/runtime-deps:11.0-resolute-chiseled AS final
 WORKDIR /app
 USER app
 EXPOSE 8080

@@ -25,12 +25,11 @@
   </ItemGroup>
 
   <ItemGroup Label="Logging">
-    <!-- tests/Templates.Tests/Logging/, plans/00014 step 1. Serilog and its Trace sink at the
-         versions AppServices pins, so the measurement is of what the family's apps run;
-         Serilog.Extensions.Logging is the bridge from Microsoft.Extensions.Logging that decision 2a
-         puts in every app. -->
-    <PackageVersion Include="Serilog" Version="4.3.1" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+    <!-- tests/Templates.Tests/Logging/, plans/00014 step 1. Serilog and the bridge from
+         Microsoft.Extensions.Logging at the versions the templates pin, so the measurement is of
+         what the family's apps run; its Trace sink is the one AppServices uses. -->
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
     <PackageVersion Include="Serilog.Sinks.Trace" Version="4.0.0" />
   </ItemGroup>
 

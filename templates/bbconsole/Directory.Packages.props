@@ -27,10 +27,11 @@
 
   <ItemGroup Label="Logging">
     <!-- Serilog renders every log line, and its bridge renders what is written through ILogger;
-         src/CliStem/AppLog.cs says where it goes. Serilog moves with AppServices.Logging's pin, and
-         the bridge stays on the 10.0 line, Microsoft.Extensions 10: its 11.0 line takes 11. -->
-    <PackageVersion Include="Serilog" Version="4.3.1" />
-    <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
+         src/CliStem/AppLog.cs says where it goes. The bridge stays on the 11.0 line, with the target
+         framework, and Serilog at or above what the bridge needs: 11.0.1 needs 4.4.2, and an older
+         pin fails the restore (NU1109). -->
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Extensions.Logging" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">

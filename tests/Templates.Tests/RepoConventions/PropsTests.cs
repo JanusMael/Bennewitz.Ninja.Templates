@@ -8,11 +8,12 @@ namespace Templates.Tests.RepoConventions;
 /// </summary>
 /// <remarks>
 /// <para>
-/// ⭐ <b>Nine runs, several projects each.</b> A restore is the slow part, so each run carries several
+/// ⭐ <b>Ten runs, several projects each.</b> A restore is the slow part, so each run carries several
 /// projects, each conforming or broken in exactly one way, and every test reads the run it needs. Three
 /// of them trim through nothing but the project the run is about (plans/00008), one declares
-/// two package families (plans/00009), each with its README and product (plans/00011), and two take
-/// the same family packages from nuget.org, one trimming and one not (plans/00008 step 3).
+/// two package families (plans/00009), each with its README and product (plans/00011), two take
+/// the same family packages from nuget.org, one trimming and one not (plans/00008 step 3), and one
+/// targets each combination of frameworks (plans/00016).
 /// </para>
 /// <para>
 /// ⛔ <b>The cases the check exists for:</b> a csproj overriding a correct <c>Directory.Build.props</c>;
@@ -23,7 +24,7 @@ namespace Templates.Tests.RepoConventions;
 /// </para>
 /// <para>
 /// ⓘ The script is built once and launched as a program (<see cref="ConventionsScript"/>), so this
-/// class runs in parallel with the other conventions classes, and its nine runs with each other.
+/// class runs in parallel with the other conventions classes, and its ten runs with each other.
 /// </para>
 /// </remarks>
 public sealed class PropsTests : IClassFixture<PropsTests.Runs>
@@ -282,9 +283,48 @@ public sealed class PropsTests : IClassFixture<PropsTests.Runs>
             links);
     }
 
+    /// <summary>
+    /// A project targets one version of .NET (plans/00016 decision 5), so one that targets the
+    /// family's beside the version it is leaving fails, though the family's is there.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ SharedTarget declares both over a <c>Directory.Build.props</c> that sets
+    /// <c>TargetFramework</c>, so it builds only one of them: the second is declared and never
+    /// compiled, which is how ClaudeForge once carried one.
+    /// </remarks>
+    [Theory]
+    [InlineData("TwoVersions")]
+    [InlineData("SharedTarget")]
+    public void Two_versions_of_dotnet_fail(string project)
+    {
+        Assert.Contains("NOTE props: 7 projects evaluated after a restore", _runs.Frameworks, StringComparison.Ordinal);
+        Assert.Contains($"FAIL props: {project} (library): targets [net10.0;net11.0], 2 versions of .NET; a project targets one, net11.0.", _runs.Frameworks, StringComparison.Ordinal);
+    }
+
+    /// <remarks>A library waits for everything that uses it, so this stays green, and visible, until the move is over.</remarks>
+    [Fact]
+    public void The_version_the_family_is_leaving_is_noted_and_passes()
+    {
+        Assert.Contains("NOTE props: 2 of 7 projects still target net10.0 and have to move to net11.0: Leaving, LeavingBesideStandard.", _runs.Frameworks, StringComparison.Ordinal);
+        Assert.DoesNotContain(Lines(_runs.Frameworks), l => l.StartsWith("FAIL props: Leaving", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Dotnet_Standard_beside_the_one_version_is_not_a_second() =>
+        Assert.DoesNotContain(Lines(_runs.Frameworks), l => l.StartsWith("FAIL props: BesideStandard", StringComparison.Ordinal));
+
+    [Fact]
+    public void Any_other_version_fails() =>
+        Assert.Contains("FAIL props: Older (library): targets [net9.0]; the family targets net11.0.", _runs.Frameworks, StringComparison.Ordinal);
+
+    /// <remarks>The vacuity guard for the NOTE: it is absent where every project has moved.</remarks>
+    [Fact]
+    public void A_repository_that_has_moved_has_no_note_about_it() =>
+        Assert.DoesNotContain("still target", _runs.Conforming, StringComparison.Ordinal);
+
     private static IEnumerable<string> Lines(string text) => ConventionsScript.Lines(text);
 
-    /// <summary>The nine runs, each over its own repository, shared by every test in the class.</summary>
+    /// <summary>The ten runs, each over its own repository, shared by every test in the class.</summary>
     /// <remarks>Each run's output is assigned once, from its own thread, before any test reads it.</remarks>
     public sealed class Runs
     {
@@ -334,7 +374,10 @@ public sealed class PropsTests : IClassFixture<PropsTests.Runs>
                 // and 2026.3.924 does; AppServices 2026.3.923 takes the first. The same graphs twice,
                 // in a repository that trims and in one that does not.
                 () => Packages = Run(PackageTakers, PackageExemption),
-                () => UntrimmedPackages = Run(PackageTakers, PackageExemption, trims: false));
+                () => UntrimmedPackages = Run(PackageTakers, PackageExemption, trims: false),
+
+                // Untrimmed, because netstandard2.0 cannot be trimmed.
+                () => Frameworks = Run(["Good", "TwoVersions", "SharedTarget", "Leaving", "LeavingBesideStandard", "BesideStandard", "Older"], new JsonObject(), trims: false));
 
         private static readonly string[] PackageTakers = ["Good", "TakesOld", "TakesNew", "AppTakesOld", "TestsTakeOld", "ExemptTakesOld"];
 
@@ -361,6 +404,8 @@ public sealed class PropsTests : IClassFixture<PropsTests.Runs>
 
         public string UntrimmedPackages { get; private set; } = "";
 
+        public string Frameworks { get; private set; } = "";
+
         private static string Family(string readme, string product) =>
             $"<FamilyReadme>{readme}</FamilyReadme><AssemblyProduct>{product}</AssemblyProduct>";
 
@@ -385,7 +430,7 @@ public sealed class PropsTests : IClassFixture<PropsTests.Runs>
                     $$"""
                     <Project>
                       <PropertyGroup>
-                        <TargetFramework>net10.0</TargetFramework>
+                        <TargetFramework>net11.0</TargetFramework>
                         <Nullable>enable</Nullable>
                         <ImplicitUsings>enable</ImplicitUsings>
                         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -496,6 +541,14 @@ public sealed class PropsTests : IClassFixture<PropsTests.Runs>
                 "<ItemGroup><PackageReference Include=\"Bennewitz.Ninja.AppServices\" /></ItemGroup>"),
             "TestsTakeOld" => Sdk("<IsPackable>false</IsPackable><IsTestProject>true</IsTestProject><OutputType>Exe</OutputType>",
                 "<ItemGroup><PackageReference Include=\"Bennewitz.Ninja.AppServices.Abstractions\" /></ItemGroup>"),
+            // Each clears the shared TargetFramework, so that both its targets build.
+            "TwoVersions" => Sdk("<IsPackable>true</IsPackable><TargetFramework></TargetFramework><TargetFrameworks>net10.0;net11.0</TargetFrameworks>"),
+            "LeavingBesideStandard" => Sdk("<IsPackable>true</IsPackable><TargetFramework></TargetFramework><TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>"),
+            "BesideStandard" => Sdk("<IsPackable>true</IsPackable><TargetFramework></TargetFramework><TargetFrameworks>netstandard2.0;net11.0</TargetFrameworks>"),
+            // Leaves it, so that only the shared target builds.
+            "SharedTarget" => Sdk("<IsPackable>true</IsPackable><TargetFrameworks>net10.0;net11.0</TargetFrameworks>"),
+            "Leaving" => Sdk("<IsPackable>true</IsPackable><TargetFramework>net10.0</TargetFramework>"),
+            "Older" => Sdk("<IsPackable>true</IsPackable><TargetFramework>net9.0</TargetFramework>"),
             _ => Sdk("<IsPackable>true</IsPackable>"),
         };
 

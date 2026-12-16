@@ -1,3 +1,5 @@
+using System.Text.RegularExpressions;
+
 namespace Templates.Tests;
 
 /// <summary>
@@ -94,6 +96,52 @@ public sealed class TemplateCopiesTests
         Assert.NotEmpty(templates);
         string[] missing = [.. templates.Where(template => !content.Contains(template))];
         Assert.True(missing.Length == 0, "Add to \"content\" in .github/repository.json: " + string.Join(", ", missing));
+    }
+
+    /// <summary>
+    /// A template's SDK and container images are its target framework's version. <c>verify-release</c>
+    /// builds no image, so a Dockerfile left on the version before passes everything here and fails
+    /// first in a generated repository's CI (plans/00016).
+    /// </summary>
+    [Fact]
+    public void Every_template_s_SDK_and_images_are_its_target_framework_s_version()
+    {
+        string root = RepoRoot();
+        List<string> differing = [];
+        int images = 0;
+
+        foreach (string template in Directory.GetDirectories(Path.Combine(root, "templates"))
+            .Where(directory => Directory.Exists(Path.Combine(directory, ".template.config"))))
+        {
+            string name = Path.GetFileName(template);
+            string props = File.ReadAllText(Path.Combine(template, "Directory.Build.props"));
+            string version = Regex.Match(props, @"<TargetFramework>net(\d+\.\d+)</TargetFramework>").Groups[1].Value;
+            Assert.True(version.Length > 0, name + "'s Directory.Build.props sets no TargetFramework this test can read.");
+
+            string sdk = Regex.Match(File.ReadAllText(Path.Combine(template, "global.json")), @"""version"":\s*""(\d+\.\d+)\.").Groups[1].Value;
+            if (sdk != version)
+            {
+                differing.Add($"{name}'s global.json is on SDK {sdk}, its projects on {version}");
+            }
+
+            string dockerfile = Path.Combine(template, "Dockerfile");
+            if (!File.Exists(dockerfile))
+            {
+                continue;
+            }
+            foreach (Match image in Regex.Matches(File.ReadAllText(dockerfile), @"^FROM mcr\.microsoft\.com/dotnet/([\w-]+):(\d+\.\d+)", RegexOptions.Multiline))
+            {
+                images++;
+                if (image.Groups[2].Value != version)
+                {
+                    differing.Add($"{name}'s Dockerfile takes {image.Groups[1].Value}:{image.Groups[2].Value}, its projects are on {version}");
+                }
+            }
+        }
+
+        // bbapi and bbweb, each a build image and a final one: fewer, and the pattern stopped matching.
+        Assert.True(images >= 4, $"Expected at least 4 .NET images in the templates' Dockerfiles, read {images}.");
+        Assert.True(differing.Count == 0, string.Join("; ", differing));
     }
 
     /// <summary>

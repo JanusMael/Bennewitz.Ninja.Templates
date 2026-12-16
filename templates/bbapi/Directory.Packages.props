@@ -19,8 +19,8 @@
 
   <ItemGroup Label="API">
     <!-- The OpenAPI document at /openapi/v1.json, generated at build time and AOT-safe. Keep it on
-         the same 10.0 servicing line as the ASP.NET Core runtime. -->
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
+         the same 11.0 servicing line as the ASP.NET Core runtime. -->
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup Label="Family">
@@ -32,18 +32,18 @@
 
   <ItemGroup Label="Logging">
     <!-- Serilog renders every log line, plugged into Microsoft.Extensions.Logging by its hosting
-         bridge; src/ApiStem/AppLog.cs says how. Serilog moves with AppServices.Logging's pin, and the
-         bridge stays on the 10.0 line, the Microsoft.Extensions version the ASP.NET Core runtime
-         brings: its 11.0 line takes Microsoft.Extensions 11. -->
-    <PackageVersion Include="Serilog" Version="4.3.1" />
-    <PackageVersion Include="Serilog.Extensions.Hosting" Version="10.0.0" />
+         bridge; src/ApiStem/AppLog.cs says how. The bridge stays on the 11.0 line, the
+         Microsoft.Extensions version the ASP.NET Core runtime brings, and Serilog at or above what
+         the bridge needs: 11.0.1 needs 4.4.2, and an older pin fails the restore (NU1109). -->
+    <PackageVersion Include="Serilog" Version="4.4.2" />
+    <PackageVersion Include="Serilog.Extensions.Hosting" Version="11.0.1" />
     <PackageVersion Include="Serilog.Sinks.Console" Version="6.1.1" />
   </ItemGroup>
 
   <ItemGroup Label="Testing">
-    <!-- The in-memory host that runs the real Program for the tests. Keep it on the same 10.0
+    <!-- The in-memory host that runs the real Program for the tests. Keep it on the same 11.0
          servicing line as the ASP.NET Core runtime the SDK in global.json brings. -->
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.12" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
     <!-- xunit.v3 on Microsoft.Testing.Platform — see global.json. The VSTest bridge packages are
          deliberately absent, and so is TrxReport: nothing asks for a .trx, and it would have to
          match the platform version xunit takes on every bump. -->

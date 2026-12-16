@@ -3,7 +3,7 @@
        DoNotParallelize collection. xunit.v3 brings xUnit's analyzers, and every warning is an error,
        as in a family repository. -->
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>

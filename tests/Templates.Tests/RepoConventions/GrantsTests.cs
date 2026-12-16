@@ -263,7 +263,7 @@ public sealed class GrantsTests : IClassFixture<GrantsTests.Runs>
                 """
                 <Project>
                   <PropertyGroup>
-                    <TargetFramework>net10.0</TargetFramework>
+                    <TargetFramework>net11.0</TargetFramework>
                     <Nullable>enable</Nullable>
                     <ImplicitUsings>enable</ImplicitUsings>
                     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
@@ -357,8 +357,8 @@ public sealed class GrantsTests : IClassFixture<GrantsTests.Runs>
             // The same opt-out, capitalised as MSBuild accepts it.
             "OptedOutCaps" => Sdk("<SolutionFriendGrants>False</SolutionFriendGrants>", "<ItemGroup><InternalsVisibleTo Include=\"Special\" /></ItemGroup>"),
             // Multi-targeted: its own items exist only in each framework's evaluation.
-            "Multi" => Sdk("<TargetFramework></TargetFramework><TargetFrameworks>netstandard2.0;net10.0</TargetFrameworks>",
-                "<ItemGroup Condition=\"'$(TargetFramework)' == 'net10.0'\"><InternalsVisibleTo Include=\"PerFramework\" /></ItemGroup>"),
+            "Multi" => Sdk("<TargetFramework></TargetFramework><TargetFrameworks>netstandard2.0;net11.0</TargetFrameworks>",
+                "<ItemGroup Condition=\"'$(TargetFramework)' == 'net11.0'\"><InternalsVisibleTo Include=\"PerFramework\" /></ItemGroup>"),
             "Stray" => Sdk("", "<ItemGroup><InternalsVisibleTo Include=\"Somewhere\" /></ItemGroup>"),
             "Attribute" => Sdk("",
                 "<ItemGroup><AssemblyAttribute Include=\"System.Runtime.CompilerServices.InternalsVisibleTo\"><_Parameter1>Elsewhere</_Parameter1></AssemblyAttribute></ItemGroup>"),
