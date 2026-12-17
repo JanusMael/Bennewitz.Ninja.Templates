@@ -6,16 +6,16 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-16, with `plans/00016` step 1 and `2026.4.1216`.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-17, after `2026.4.1217` released `plans/00016` step 1.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00016`](plans/00016-everything-on-net-11.md), everything on .NET 11**, approved
-   2026-12-16 (its section below). Step 1, this repository and the templates, is done.
-   - **Next is step 2, the first .NET 11 release, on the maintainer's word.** The last .NET 10 release
-     is `2026.4.1216`, of 2026-12-16, so the first on .NET 11 is 2026-12-17 at the earliest: one
-     release a UTC day.
-   - Then step 3, telling each family session. Every other repository moves in its own session.
+   2026-12-16 (its section below). This repository and the templates are on .NET 11, released in
+   `2026.4.1217`; `2026.4.1216` is the last release on .NET 10.
+   - **Next is step 3, telling each family session.** Every other repository moves in its own
+     session. `check --repo` from here fails each on `drift` until it takes the new
+     `repo-conventions.cs`, which it can do while still on .NET 10.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -2222,8 +2222,8 @@ same day, 2028-11-14.
 | Step | State |
 |---|---|
 | 1 · This repository and the templates | **done**, 2026-12-16 |
-| 2 · Release the templates | waits for the maintainer's word; 2026-12-17 at the earliest |
-| 3 · Tell each family session | after step 2 |
+| 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
+| 3 · Tell each family session | next |
 | 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session |
 | 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | |
 | 6 · AssemblyQuality and XamlQuality | |
@@ -3359,6 +3359,23 @@ what was added on 2026-11-12 and 13, released as `2026.4.1113` on 2026-11-13 (it
   `bbweb` 14, `bbweb --blazor` 17, `bbapi` 15, `bbconsole` 14 with SIGINT skipped on Windows, every app
   published for win-x64 and run. Its `resolve` step read nuget.org itself for `Bennewitz.Ninja.Widget`
   and `Bennewitz.Ninja.Linter`, which it has never seen, and resolved both.
+
+## Release `2026.4.1217`
+
+**The first release whose templates target .NET 11**, `plans/00016` step 2, on the maintainer's word of
+2026-12-16 for the next UTC day. Tag `v2026.4.1217` at `137124f`, #148 as merged, pushed at 00:07 UTC.
+
+- `verify-release` passed before the tag, on Windows for the same templates and in #148's CI on Linux
+  for the same tree.
+- **`main`'s own CI run on `137124f` is red, and no test failed**: `reference-macos` got no runner in
+  15 minutes, GitHub's notice on it naming capacity constraints on macOS arm64. The same job had
+  passed on that tree in #148. GitHub's status page had reported Actions as operational that evening.
+- The release run,
+  [49938266017](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/49938266017),
+  succeeded, its macOS job after waiting about 5 minutes for a runner, and nuget.org listed the
+  package at 00:24 UTC.
+- `verify-release --published 2026.4.1217` passes, installed from nuget.org: all 7 generated
+  repositories build, pass their tests and publish for `win-x64`.
 
 ## Release `2026.4.1216`
 
