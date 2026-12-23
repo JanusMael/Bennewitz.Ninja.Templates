@@ -6,14 +6,16 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-17, after `2026.4.1217` released `plans/00016` step 1.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-23, when `plans/00016` step 3 began.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00016`](plans/00016-everything-on-net-11.md), everything on .NET 11**, approved
    2026-12-16 (its section below). This repository and the templates are on .NET 11, released in
    `2026.4.1217`; `2026.4.1216` is the last release on .NET 10.
-   - **Next is step 3, telling each family session.** Every other repository moves in its own
+   - **Step 3, telling each family session, has begun**: AppKit and Inspections were told and
+     answered on 2026-12-23. The maintainer says when the others are told; ClaudeForge and
+     DiffView come first, since AppKit waits for both. Every other repository moves in its own
      session. `check --repo` from here fails each on `drift` until it takes the new
      `repo-conventions.cs`, which it can do while still on .NET 10.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
@@ -2223,9 +2225,9 @@ same day, 2028-11-14.
 |---|---|
 | 1 · This repository and the templates | **done**, 2026-12-16 |
 | 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
-| 3 · Tell each family session | next |
+| 3 · Tell each family session | **begun** 2026-12-23: AppKit and Inspections have answered; the others are not told yet |
 | 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session |
-| 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | |
+| 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | AppServices waits for DiffView too: the drift below |
 | 6 · AssemblyQuality and XamlQuality | |
 | 7 · Close: `check` fails a project on `net10.0` | |
 
@@ -2257,8 +2259,42 @@ same day, 2028-11-14.
 - Both container images build, run as `app` and answer `/healthz` and `/version`. `bbapi`'s OpenAPI
   document says `3.2.0`.
 
+### Step 3, begun 2026-12-23
+
+The maintainer's word on 2026-12-23: AppKit and Inspections first, the others later. **Not told yet:**
+ClaudeForge, DiffView, bleedink.com, JsonC, FileServer, AutoVersioning, chisel and ObexNet.
+
+What the two sessions answered, each from a throwaway copy on `net11.0` with SDK `11.0.101` on
+Windows. Neither tried Linux, macOS or its workflows, and nothing below was run again from here.
+
+| | AppKit, at `c675c09` | Inspections, at `823bdbf` |
+|---|---|---|
+| The order | Works: `net10.0` until its users have moved, then on the maintainer's word | Works: `net10.0` until step 6 |
+| Build and tests | No warning; 2,444 tests pass and 16 are skipped, as on .NET 10 | Warnings as errors; all 2,166 tests pass |
+| Beyond the tests | The trim baseline is unchanged; the native publish and the pack pass | It packs; the real-code comparison and the headless probe's verdicts match .NET 10's; the three families' tests also pass with runtime async on; a `net11.0` project compiles the source files in `XamlQuality.ThemeRuntime` `2026.4.1221` |
+| A dependency that will not run on 11 | None known. Serilog can stay at `4.3.1`, since AppKit uses none of the bridges | None known |
+| Today's `repo-conventions.cs` | Conforms in the copy; arrives with its next sync | Passes on its `net10.0` checkout, with the one NOTE |
+
+**Who uses them**, as each session read it on 2026-12-23, to be read again on the day of the move:
+- **AppServices:** ClaudeForge, at `2026.4.1203`; DiffView's `AgentBaseline`, which is not packed, uses
+  `AppServices.Avalonia` `2026.4.1210`; the app templates here.
+- **ScopedEditors:** ClaudeForge, at `2026.4.1116`.
+- **AssemblyQuality and XamlQuality:** AppKit, ClaudeForge, DiffView and `bbavalonia`.
+- **AssemblyQuality alone:** AutoVersioning's tests, FileServer, JsonC, and `bbapi`, `bbconsole`, `bbpkg`
+  and `bbweb`.
+- The archived ScopedEditors repository pins both and need not move.
+
+**What AppKit found different on .NET 11:** an app under `AppMain.RunHostAsync` whose
+`BackgroundService` fails exits 1 with the fatal report, where on .NET 10 it exits 0 and reports
+nothing. The entry point needs no change.
+
+ScopedEditors' next release is planned on `net10.0`, before AppKit moves.
+
 ### Drift from `plans/00016`
 
+- **AppServices waits for DiffView as well as ClaudeForge.** Step 5 names ClaudeForge alone, but
+  DiffView's `AgentBaseline` uses `AppServices.Avalonia`. DiffView moves in step 4 already, so no
+  step changes place.
 - **The plan missed the Dockerfiles.** `bbapi`'s and `bbweb`'s took .NET 10 images, which cannot build
   a `net11.0` project, and no gate here builds an image, so `verify-release` passed with them in the
   trial. .NET 11's Ubuntu images are 26.04, `resolute`, with no `noble` one. `TemplateCopiesTests` now
