@@ -361,6 +361,15 @@ the assemblies' metadata. A package that adds no assembly, an analyzer or an MSB
 nothing to trim, and a test's, a tool's or an analyzer's graph owes nothing: none of them is
 trimmed. The fix is a version of the package that is trimmable.
 
+**A repository that publishes packages leaves `CentralPackageTransitivePinningEnabled` off**, as
+`bbpkg` generates it. With it on, `dotnet pack` lists every centrally pinned package that a project
+only reaches through another as a direct dependency, and a published version's dependencies can never
+be corrected. With it off, a central version applies only to a project that references the package, so
+a version that overrides what another package brings, a security fix for example, needs a
+`PackageReference` in the project it is for. Look for such versions before turning it off: a restore
+reports one that is missed only when what it replaced has a known vulnerability. The app templates
+publish no package and keep it on. `check` does not read this setting.
+
 **A rule can be exempted for one project**, under `props` in `repository.json`, with its reason. The
 rule names are the ones in the table above, plus `Trimming` and `TrimmablePackages`. An exemption
 the project no longer needs is reported, so it is removed rather than left to hide a later
