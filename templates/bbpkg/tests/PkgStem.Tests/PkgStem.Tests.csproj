@@ -18,6 +18,9 @@
          which is the oldest compiler the package claims to support. The testing package itself
          floors Workspaces at 1.0.1 and leaves the version to the test project. -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <!-- ⚠ Used by nothing here: named so that the patched version pinned in Directory.Packages.props
+         replaces the vulnerable one the testing package brings, which fails the restore. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
   </ItemGroup>
 <!--#endif -->
 </Project>

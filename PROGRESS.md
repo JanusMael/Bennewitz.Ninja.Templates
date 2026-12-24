@@ -19,10 +19,8 @@ section):
      bleedink.com and the rest are told. Every other repository moves in its own
      session. `check --repo` from here fails each on `drift` until it takes the new
      `repo-conventions.cs`, which it can do while still on .NET 10.
-   - **Open, the maintainer's call: `CentralPackageTransitivePinningEnabled` in `bbpkg`.** With it
-     on, `dotnet pack` lists a pinned transitive package as a direct dependency. ClaudeForge's
-     session measured it on AgentForge, generated from `2026.4.1217`: three of its six packages gained
-     entries their projects do not reference. The maintainer turned it off there. Not measured here.
+   - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
+     not released yet. AppKit, Inspections, JsonC and DiffView still have it on.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -1771,6 +1769,34 @@ Released in `2026.4.1216`; this repository's own `2026.4.1212` carries CodeQuali
   `new ImmutableSolidColorBrush(0xFF2E8B57)`.
 - **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
   `win-x64`. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
+## Transitive pinning off in `bbpkg` — outside the plans
+
+2026-12-24, on the maintainer's word. ClaudeForge's session had found that three of AgentForge's six
+packages, generated from `2026.4.1217`, declared dependencies their projects do not reference, and the
+maintainer had turned `CentralPackageTransitivePinningEnabled` off there.
+
+**Reproduced here** on a library generated from `bbpkg`, SDK `11.0.101`, with `Serilog` and
+`Serilog.Sinks.File` pinned and three projects added. What each package declares:
+
+| Project references | Setting on | Setting off |
+|---|---|---|
+| `Serilog` | `Serilog` | `Serilog` |
+| `Serilog.Sinks.File` | `Serilog.Sinks.File`, **`Serilog`** | `Serilog.Sinks.File` |
+| the first project | its package, **`Serilog`** | its package |
+
+**`bbpkg --analyzer` relied on the setting** for one pin: the patched
+`System.Security.Cryptography.Pkcs` that `Analyzer.Testing` does not bring. With the setting off and
+nothing else changed, its restore fails with NU1902 and NU1903, as it was meant to. Its test project now
+references the package, resolves `10.0.14`, and passes 23 of 23 tests.
+
+- **The app templates and this repository keep it on**: none of them publishes a package that carries
+  dependencies.
+- **AppKit, Inspections, JsonC and DiffView still have it on**, read from their `main` on 2026-12-24.
+  Whether their published packages declare a dependency too many is not measured.
+
+**Verified** on Windows, SDK `11.0.101`: `verify-release` passes for all 7 generated repositories, all
+283 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 
