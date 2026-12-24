@@ -2299,16 +2299,25 @@ ScopedEditors' next release is planned on `net10.0`, before AppKit moves.
 
 | | ClaudeForge | DiffView |
 |---|---|---|
-| Can it move | Nothing known stops it. Only the trial build of 2026-12-15 has been made: its tests, its publish and its start on 11 are open | Yes, as far as reading shows; its own tests, publish and CI on 11 are what its branch will prove |
-| When | After step 12 of its plans/00011, when it uses AgentForge from nuget.org; it is on step 5 of that plan. No date | Under way: the maintainer said go on 2026-12-24. Branch `build/everything-on-net-11`, cut from `5bec3ab` |
-| A dependency that will not run on 11 | Not measured | Not known yet. It watches NU1510 on `Microsoft.Extensions.Logging.Abstractions`, new analyzer warnings, and the trim check |
+| Can it move | Nothing known stops it. Only the trial build of 2026-12-15 has been made: its tests, its publish and its start on 11 are open | Yes. On SDK `11.0.101`, on Windows: 1,242 of 1,242 tests in each of two languages, the trimmed `linux-x64` publish without a warning, and `check` conforms |
+| When | After step 12 of its plans/00011, when it uses AgentForge from nuget.org; it is on step 5 of that plan. No date | Under way: the maintainer said go on 2026-12-24. JanusMael/Bennewitz.Ninja.DiffView#76, not merged yet |
+| A dependency that will not run on 11 | Not measured | None |
 
 **A `net10.0` written into a path is seen by no build.** DiffView found one in
 `scripts/gen-locale-review.cs`. ClaudeForge has three in its publish scripts, read from here and sent to
 it: `Analyze-XamlClosures.ps1`, `publish.ps1` and `Smoke-PublishedBinary.ps1`. Such a script can also pass
 on an old output, so `bin` and `obj` are cleared before the first publish on 11. This repository and the
-templates have none. DiffView also has four scripts that read a process's output without naming UTF-8.
-Both belong in what the sessions not told yet are sent.
+templates have none.
+
+**What DiffView's move corrected**, by its own measurements, and now in `docs/repository-conventions.md`:
+- **NU1510 fired on `Microsoft.Extensions.Logging.Abstractions`**, and moving it to the 11.0 line does
+  not help: the reference and its pin go. The nine packages, read here from the 11.0.1 reference pack's
+  `PackageOverrides.txt`, are now named.
+- **The console's code page reaches a script only when `dotnet run` has nothing to build.** A run that
+  rebuilds it gives it UTF-8, so the fault shows on the second run after an edit and not the first.
+- **Naming UTF-8 is right for `git`, and wrong for `pwsh`**, which writes in the console's code page.
+
+The sessions not told yet are sent the document as it now stands, with the paths above.
 
 ### Drift from `plans/00016`
 
