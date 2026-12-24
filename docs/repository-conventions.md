@@ -404,7 +404,13 @@ the one it runs on. On Linux, `/proc/cpuinfo` lists `cx16`, `lahf_lm`, `popcnt`,
 - The packages tied to the framework, to their 11.0 line: `Microsoft.AspNetCore.*`,
   `Microsoft.Extensions.*` and the Serilog bridges. `Serilog.Extensions.Hosting` and
   `Serilog.Extensions.Logging` `11.0.1` need Serilog `4.4.2`; an older pin fails the restore with
-  NU1109.
+  NU1109, and with no pin they bring it themselves.
+- Nine packages leave instead, reference and pin, because the framework now contains them and a
+  direct reference to one warns with NU1510: under `Microsoft.Extensions`, `Options`, `Primitives`,
+  and the `.Abstractions` of `Caching`, `Configuration`, `DependencyInjection`, `Diagnostics`,
+  `FileProviders`, `Hosting` and `Logging`.
+- A path that names the target, such as `bin/Release/net10.0` in a script. No build reports it, and
+  it can pass on an old output, so `bin` and `obj` are cleared before the first run on 11.
 - A `Dockerfile`'s images. The .NET 11 images on Ubuntu are 26.04, `resolute`: an image named with
   `noble` has no 11.0 version.
 
@@ -412,10 +418,9 @@ the one it runs on. On Linux, `/proc/cpuinfo` lists `cx16`, `lahf_lm`, `popcnt`,
 
 | Change | What to check |
 |---|---|
-| A script started by `dotnet run` gets the console's own code page on Windows, where SDK 10 gave it UTF-8 | A script that reads another program's output names the encoding: `git` and `gh` write UTF-8. The shared scripts do |
+| On Windows, a script started by `dotnet run` with its output redirected gets the console's own code page, or UTF-8 when that run had to build it first. SDK 10 always gave it UTF-8 | A script that reads `git` or `gh` names UTF-8, which is what they write; the shared scripts do. One that reads `pwsh` names nothing, because `pwsh` writes in the console's code page. Test on a console that is not UTF-8, and twice: the first run after an edit hides the fault |
 | A host whose `BackgroundService` fails throws from `RunAsync` | The app now exits with a failure code where it exited 0 |
 | The OpenAPI document is version 3.2 by default | Whatever reads it accepts 3.2 |
-| Nine `Microsoft.Extensions` packages are part of the framework, and a direct reference to one warns (NU1510) | Remove the reference |
 | Kestrel is stricter about the HTTP protocol | A client that breaks the protocol may be refused |
 
 **A library's first `net11.0` release** names, in its release notes, the last version built for
