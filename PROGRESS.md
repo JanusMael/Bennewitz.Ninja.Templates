@@ -6,18 +6,23 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-23, when `plans/00016` step 3 began.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when ClaudeForge and DiffView answered on `plans/00016` step 3.*
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00016`](plans/00016-everything-on-net-11.md), everything on .NET 11**, approved
    2026-12-16 (its section below). This repository and the templates are on .NET 11, released in
    `2026.4.1217`; `2026.4.1216` is the last release on .NET 10.
-   - **Step 3, telling each family session, has begun**: AppKit and Inspections were told and
-     answered on 2026-12-23. The maintainer says when the others are told; ClaudeForge and
-     DiffView come first, since AppKit waits for both. Every other repository moves in its own
+   - **Step 3, telling each family session, is under way**: AppKit, Inspections, ClaudeForge and
+     DiffView have answered. DiffView is moving now; ClaudeForge moves after AgentForge has its
+     own repository, and AppKit and JsonC wait for both of those. The maintainer says when
+     bleedink.com and the rest are told. Every other repository moves in its own
      session. `check --repo` from here fails each on `drift` until it takes the new
      `repo-conventions.cs`, which it can do while still on .NET 10.
+   - **Open, the maintainer's call: `CentralPackageTransitivePinningEnabled` in `bbpkg`.** With it
+     on, `dotnet pack` lists a pinned transitive package as a direct dependency. ClaudeForge's
+     session measured it on AgentForge, generated from `2026.4.1217`: three of its six packages gained
+     entries their projects do not reference. The maintainer turned it off there. Not measured here.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -2225,9 +2230,9 @@ same day, 2028-11-14.
 |---|---|
 | 1 · This repository and the templates | **done**, 2026-12-16 |
 | 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
-| 3 · Tell each family session | **begun** 2026-12-23: AppKit and Inspections have answered; the others are not told yet |
-| 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session |
-| 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | AppServices waits for DiffView too: the drift below |
+| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; the others are not told yet |
+| 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; DiffView's is under way |
+| 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | They wait for AgentForge too, and AppServices for DiffView: the drift below |
 | 6 · AssemblyQuality and XamlQuality | |
 | 7 · Close: `check` fails a project on `net10.0` | |
 
@@ -2262,9 +2267,9 @@ same day, 2028-11-14.
 ### Step 3, begun 2026-12-23
 
 The maintainer's word on 2026-12-23: AppKit and Inspections first, the others later. **Not told yet:**
-ClaudeForge, DiffView, bleedink.com, JsonC, FileServer, AutoVersioning, chisel and ObexNet.
+bleedink.com, JsonC, FileServer, AutoVersioning, chisel and ObexNet.
 
-What the two sessions answered, each from a throwaway copy on `net11.0` with SDK `11.0.101` on
+What AppKit and Inspections answered, each from a throwaway copy on `net11.0` with SDK `11.0.101` on
 Windows. Neither tried Linux, macOS or its workflows, and nothing below was run again from here.
 
 | | AppKit, at `c675c09` | Inspections, at `823bdbf` |
@@ -2290,8 +2295,27 @@ nothing. The entry point needs no change.
 
 ScopedEditors' next release is planned on `net10.0`, before AppKit moves.
 
+**ClaudeForge and DiffView, told on 2026-12-24 on the maintainer's word:**
+
+| | ClaudeForge | DiffView |
+|---|---|---|
+| Can it move | Nothing known stops it. Only the trial build of 2026-12-15 has been made: its tests, its publish and its start on 11 are open | Yes, as far as reading shows; its own tests, publish and CI on 11 are what its branch will prove |
+| When | After step 12 of its plans/00011, when it uses AgentForge from nuget.org; it is on step 5 of that plan. No date | Under way: the maintainer said go on 2026-12-24. Branch `build/everything-on-net-11`, cut from `5bec3ab` |
+| A dependency that will not run on 11 | Not measured | Not known yet. It watches NU1510 on `Microsoft.Extensions.Logging.Abstractions`, new analyzer warnings, and the trim check |
+
+**A `net10.0` written into a path is seen by no build.** DiffView found one in
+`scripts/gen-locale-review.cs`. ClaudeForge has three in its publish scripts, read from here and sent to
+it: `Analyze-XamlClosures.ps1`, `publish.ps1` and `Smoke-PublishedBinary.ps1`. Such a script can also pass
+on an old output, so `bin` and `obj` are cleared before the first publish on 11. This repository and the
+templates have none. DiffView also has four scripts that read a process's output without naming UTF-8.
+Both belong in what the sessions not told yet are sent.
+
 ### Drift from `plans/00016`
 
+- **AgentForge becomes a repository of its own, which the plan does not know.** ClaudeForge's
+  plans/00011 takes six packages out into `Bennewitz.Ninja.AgentForge`, which starts on `net10.0` because
+  ClaudeForge uses them, and moves after ClaudeForge does. Those packages use JsonC, AppServices and
+  ScopedEditors, so by decision 3 the order is ClaudeForge, then AgentForge, then AppKit and JsonC.
 - **AppServices waits for DiffView as well as ClaudeForge.** Step 5 names ClaudeForge alone, but
   DiffView's `AgentBaseline` uses `AppServices.Avalonia`. DiffView moves in step 4 already, so no
   step changes place.
