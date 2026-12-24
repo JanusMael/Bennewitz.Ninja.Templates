@@ -1793,7 +1793,11 @@ references the package, resolves `10.0.14`, and passes 23 of 23 tests.
 - **The app templates and this repository keep it on**: none of them publishes a package that carries
   dependencies.
 - **AppKit, Inspections, JsonC and DiffView still have it on**, read from their `main` on 2026-12-24.
-  Whether their published packages declare a dependency too many is not measured.
+- **One published package declares a dependency too many**: `Bennewitz.Ninja.AppServices.Avalonia`
+  `2026.4.1210` lists `Serilog.Sinks.File` `7.0.0`, which its project does not reference. It installs
+  nothing extra, because `AppServices.Logging`, which it does reference, brings the same package. The
+  latest version of each published id of AppKit, Inspections and JsonC was compared with its project at
+  the commit the package names, 14 in all, on 2026-12-24. DiffView has published nothing on nuget.org.
 
 **Verified** on Windows, SDK `11.0.101`: `verify-release` passes for all 7 generated repositories, all
 283 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
