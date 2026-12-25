@@ -308,7 +308,13 @@ here, or, from a repository that is not public, keep a line in its own work stat
 session looks for the lesson in its list, then passes it to the list's owner, who checks each claim before it lands
 and replies with the outcome. Where a check can hold a lesson, write the check too, and name it in the entry.
 
-Each repository's root `AGENTS.md` says where a lesson goes.
+**Say so where the work is.** Each repository's root `AGENTS.md` says where a lesson goes. An application's documents
+also say which lists to open before the work, in the `AGENTS.md` of the folder it is in, or in the root file where
+that folder has none: the gotchas before changing a view or a binding, the resilience list before changing code that
+handles events, timers, tasks, files or Rx, and the guide before changing a test that drives the UI. Each says it with
+the list's link and a command that prints its entries from GitHub, by the search above, and saves nothing. An agent
+told to fetch the file asks a tool that reads web pages, which cuts a long file short. One told to download it may
+leave the list unread, since a download needs leave. The app templates carry the words.
 
 ## Settings
 

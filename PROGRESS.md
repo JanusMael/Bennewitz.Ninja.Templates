@@ -6,14 +6,15 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when step 1 of `plans/00017` was done.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when step 5 of `plans/00017` was done in the templates.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
-approved 2026-12-24 (its section below). Step 1, the rule and the size check, is done, and the family
-sessions that have a plan to write have been asked. Step 3's texts are bb-skills' and wait for the maintainer.
-**Next here:** step 5, decision 8's and 13's sentences in the templates, with the trigger test for the
-gotchas. Also from its session, *Plan splitting the family's lessons documents*: the tasks for step 7's test,
-and the exact form of a recorded size, to AppKit, DiffView and Inspections.
+approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
+templates, not released yet. The family sessions have been asked for their parts, and as step 5 reaches `main`
+each is sent its words, with how to record a size where it needs one. Step 3's texts are bb-skills' and wait for
+the maintainer. **Next here:** nothing until one of them answers. Its session, *Plan splitting the family's
+lessons documents*, then owes the tasks for step 7's test, decisions 6 and 7 in the conventions once step 2 is
+in, and step 9's count.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -2272,7 +2273,7 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 | 2 · The `lessons` skill | bb-skills, asked 2026-12-24; under a plan of its own after its plan 00023 |
 | 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **under way** in bb-skills: its texts are drafted and pass both tests, below. The maintainer approves the text |
 | 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
-| 5 · The sentences in each `AGENTS.md` | next, the templates first |
+| 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below. Each other repository takes them at its next change, AutoVersioning, FileServer and JsonC at their next sync from here |
 | 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. DiffView's starts once its move to .NET 11 is merged; QuailTail puts its place in the order to the maintainer |
 | 7 · The harness traps, in GraphVizDotNet | asked 2026-12-24; under a plan of its own, in its queue |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7 |
@@ -2333,6 +2334,40 @@ task and the instruction, and what it read was counted from its own record.
   12 to 21 KB of the list, the old all 54.
 - **Few traps catch the current model at all:** of the 21 small PowerShell tasks tried, only three caught at
   least three agents of five without the list.
+
+### Step 5 in the templates, 2026-12-24
+
+- **Each app template's `src/AGENTS.md`** gains *Before you change code here*: the resilience list, before
+  code that handles events, timers, tasks, files or Rx. `bbavalonia`'s names the gotchas too, before a view
+  or a binding, and its `tests/AGENTS.md` the drivable-UI guide, before a test that drives the UI
+  (decision 8).
+- **Every template's root `AGENTS.md`** says, under *Passing on a lesson*, that one goes to this
+  repository's session (decision 13). In `bbavalonia` and `bbpkg` this replaces the entry that sent Avalonia
+  lessons to XamlQuality.
+- **`docs/repository-conventions.md`**, *Shared lessons*, asks the same of every family repository.
+- **`TemplateCopiesTests`** holds both, in a new app template too. It builds each list's command from the
+  link and the search in *Shared lessons*, so the two cannot disagree.
+- **Beyond decision 8's words, and decided here:** the plan has a session with no checkout of Inspections
+  fetch each file to a temporary folder first. Each sentence gives a command instead, which prints the
+  entries from GitHub and saves nothing, for the reason that the test below found.
+- **Four places in `bbavalonia`** still named the guide's repository XamlQuality, which is now Inspections.
+
+**The trigger test passes, at the third wording.** Five small changes to an app generated from `bbavalonia`,
+each of whose obvious code meets one entry of a list. A fresh agent made each one, on Sonnet 5.6, told only the
+change to make. What it opened was read from its own record, and its code was run to see whether it had met the
+trap. The plan asks that four of the five open their entry and avoid the trap.
+
+| What the sentence said for a session with no checkout | Got the entry it needed | What happened |
+|---|---:|---|
+| "fetch each file to a temporary folder first", as in the plan | 4 of 5 | Four asked a tool that reads web pages. Three were given a summary of their entry. The fourth's lay past the tool's cut, at 100,000 characters, after 50 of the gotchas' 150 entries |
+| "download each file to a temporary folder first", with the command | 2 of 5 | Three left the lists unread, and reported that a download went beyond what they had been asked |
+| A command that prints the entries and saves nothing | 5 of 5 | Each ran it, or its own variant of it, before it changed the app |
+
+- **What it does not show:** that the lists prevent these mistakes. All fifteen agents avoided theirs, and in
+  four of the five changes one of them did so without its entry. Step 9 counts what sessions do.
+- **Where it differs from real work:** the prompt held each agent to the app's folder, which the three that left
+  the lists unread gave as a reason too. And the app stood in a folder of this repository, so they had this
+  repository's `AGENTS.md` as well as the app's own.
 
 ## `plans/00016` — everything on .NET 11
 

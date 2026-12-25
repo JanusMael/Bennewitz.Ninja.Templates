@@ -15,6 +15,18 @@ executable that is never packed.
 | `AppStem.Tests/Architecture/` | AssemblyQuality's BNAQ1001, BNAQ1002 (over Serilog), BNAQ1004 and BNAQ1011 over the compiled app, each asserting it skipped nothing; BNAQ1011 fails a `Palette` key nothing passes. BNAQ1005: every compiled grant names an assembly the two grant files at the root allow; and only `AppStem.Headless.Tests` references `Avalonia.Headless` |
 | `AppStem.Tests/Packaging/` | The app is never packed, and any library added later is declared |
 
+## Before you change a test here
+
+**Before changing a test that drives the UI,** list the sections of the
+[drivable-UI guide](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/ai-drivable-ui.md),
+then read the ones that bear on it:
+`curl -fsSL https://raw.githubusercontent.com/JanusMael/Bennewitz.Ninja.Inspections/main/docs/ai-drivable-ui.md | grep -n '^## '`
+
+The command prints from GitHub and saves nothing. With `sed -n '<first>,<last>p'` in place of the
+`grep`, it prints a section. A checkout of
+[Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well; a tool that
+reads web pages does not, since it cuts a long file short.
+
 ## Rules
 
 | Rule | Why | Guarded by |
@@ -28,5 +40,7 @@ executable that is never packed.
 | A rule test asserts how much it inspected, not only that it found nothing | A rule that inspected nothing finds nothing | each rule test |
 
 ⛔ **Never weaken a test to make it pass.** When `PackagingTests` or a rule test fails, the project or
-the markup is wrong, not the test. The shared lessons behind these rules are XamlQuality's
-`docs/avalonia-gotchas.md` and `docs/ai-drivable-ui.md`.
+the markup is wrong, not the test. The shared lessons behind these rules are that guide and the
+entries on testing in the
+[Avalonia gotchas](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/avalonia-gotchas.md),
+which `src/AGENTS.md` says how to list.

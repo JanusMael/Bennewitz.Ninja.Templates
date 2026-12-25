@@ -7,7 +7,7 @@ namespace Bennewitz.Ninja.AppStem.Tests.Accessibility;
 /// <summary>
 /// XamlQuality's naming rules over the app's markup: what an automation client, a screen reader or
 /// an agent driving the app reads out must be there. See docs/ai-drivable-ui.md in
-/// Bennewitz.Ninja.XamlQuality.
+/// Bennewitz.Ninja.Inspections.
 /// </summary>
 /// <remarks>
 /// ⛔ Each test asserts how much it inspected as well as what it found. A rule that inspected

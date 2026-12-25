@@ -11,6 +11,18 @@ The app. `src/CliStem` is a console app, published trimmed as one self-contained
 | `CliStem/LineCount.cs` | The example command, in the shape every command takes: usage errors thrown, results on the run's output, what it did in the log, the token honoured |
 | `CliStem/SharedAcrossRunsAttribute.cs` | The mark for a static field runs may share by design, with the reason; CodeQuality finds it by its full name |
 
+## Before you change code here
+
+**Before changing code that handles events, timers, tasks, files or Rx,** list the entries of the
+[resilience list](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/exception-resilience.md),
+then read the ones that bear on it:
+`curl -fsSL https://raw.githubusercontent.com/JanusMael/Bennewitz.Ninja.Inspections/main/docs/exception-resilience.md | grep -n '^### '`
+
+Much of what they hold builds, passes its tests and fails without a word. The command prints from
+GitHub and saves nothing. With `sed -n '<first>,<last>p'` in place of the `grep`, it prints an entry. A
+checkout of [Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well; a
+tool that reads web pages does not, since it cuts a long file short.
+
 ## Rules
 
 | Rule | Why | Guarded by |
