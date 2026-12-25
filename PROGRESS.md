@@ -6,7 +6,11 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when ClaudeForge and DiffView answered on `plans/00016` step 3.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when `plans/00017` was approved.*
+
+**[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
+approved 2026-12-24 (its section below). Its session, *Plan splitting the family's lessons documents*, has
+step 1 in hand here: the text in `docs/repository-conventions.md` and the size check in `repo-conventions.cs`.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -112,6 +116,8 @@ TrueCourseCalculator's long project names: clone it under a short `%TEMP%` path 
   AI-facing content is in `AGENTS.md` with tool pointers; a `README.md` at the root only; Dependabot
   security updates on; one script copy per repository, drift-checked from here.
 - Avalonia and drivable-UI lessons go to XamlQuality, family-wide.
+- DiffView sends everything it learns to this repository's session, which passes each lesson on to its
+  list's owner (2026-12-24). The other repositories follow with `plans/00017`.
 - Enforce the standard `Directory.Build.props`; trimming is a goal that may roll out slowly.
 - A library or tool packs a README under any name.
 - The `nuget` topic is required only where `packages.push` names an id.
@@ -2249,6 +2255,27 @@ gives `PREVIOUS_TAG` `v2026.4.1026`, and for `codequality/v…` `codequality/v20
 true for both. `notes` lists, for xamlquality and for codequality, the merge's own commits
 `7e82d76`, `1701070` and `7e5236f`, and none of another family's history; for assemblyquality, that
 nothing changed since its release.
+
+## `plans/00017` — lessons are read by entry, not whole
+
+Approved 2026-12-24, through `choices`, after two reviews of its draft: an agent lists a document's
+entries and opens the ones it needs, lessons leave the files every session loads, and `check` holds the
+size of the instruction files. What the maintainer settled is marked *(chosen)* in the plan.
+
+| Step | State |
+|---|---|
+| 1 · The rule and the size check | **under way** here |
+| 2 · The `lessons` skill | bb-skills, under a plan of its own after its plan 00023 |
+| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | bb-skills, first; the maintainer approves the text |
+| 4 · The gotchas are divided | Inspections, after step 2 |
+| 5 · The sentences in each `AGENTS.md` | after step 1 |
+| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | each in its own session, under a plan of its own |
+| 7 · The harness traps, in GraphVizDotNet | its own session, under a plan of its own |
+| 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7 |
+| 9 · Count again | a month after steps 3, 5 and 6, and a month after step 8 |
+
+The scripts that counted, the trial's 29 files and the first cut of the harness traps are with this
+plan's session, which sends each to the session that needs it.
 
 ## `plans/00016` — everything on .NET 11
 
