@@ -82,12 +82,14 @@ one of the two is done.
 
 **Releasing:** `docs/publishing.md`.
 
-**Avalonia and drivable-UI lessons go to XamlQuality.** `docs/avalonia-gotchas.md` and
-`docs/ai-drivable-ui.md` in
-[JanusMael/Bennewitz.Ninja.Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections)
-are the one living copy of each. Send a new finding or a correction to the XamlQuality session by
-message, with the versions and the measurement or source behind it, or open an issue there when no
-session is running. Keep no copy here.
+**Passing on a lesson:** a gotcha, a trap or a correction that another repository could use goes to the
+session of [Bennewitz.Ninja.Templates](https://github.com/JanusMael/Bennewitz.Ninja.Templates) by
+message, with the versions and the measurement or source behind it. That session passes it on to its
+list, one of the family's
+[shared lessons](https://github.com/JanusMael/Bennewitz.Ninja.Templates/blob/main/docs/repository-conventions.md#shared-lessons).
+When no session can be reached, open an issue there, or, if this repository is not public, keep a line
+in `PROGRESS.md` until one can. Keep no copy here; what only this repository needs goes in its own
+documents.
 
 **Reading an upstream library's source:** read a checkout, not single files fetched through
 `gh api`. Copy `reference/` from

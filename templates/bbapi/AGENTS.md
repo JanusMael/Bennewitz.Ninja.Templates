@@ -97,6 +97,15 @@ one of the two is done.
 
 **Releasing:** `docs/releasing.md`.
 
+**Passing on a lesson:** a gotcha, a trap or a correction that another repository could use goes to the
+session of [Bennewitz.Ninja.Templates](https://github.com/JanusMael/Bennewitz.Ninja.Templates) by
+message, with the versions and the measurement or source behind it. That session passes it on to its
+list, one of the family's
+[shared lessons](https://github.com/JanusMael/Bennewitz.Ninja.Templates/blob/main/docs/repository-conventions.md#shared-lessons).
+When no session can be reached, open an issue there, or, if this repository is not public, keep a line
+in `PROGRESS.md` until one can. Keep no copy here; what only this repository needs goes in its own
+documents.
+
 **Reading an upstream library's source:** read a checkout, not single files fetched through
 `gh api`. Copy `reference/` from
 [Bennewitz.Ninja.Templates](https://github.com/JanusMael/Bennewitz.Ninja.Templates/tree/main/reference),
