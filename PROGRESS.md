@@ -20,12 +20,15 @@ section):
      session. `check --repo` from here fails each on `drift` until it takes the new
      `repo-conventions.cs`, which it can do while still on .NET 10.
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
-     not released yet. AppKit, Inspections, JsonC and DiffView still have it on.
+     not released yet. AppKit, Inspections, JsonC and DiffView still have it on, and were told on
+     2026-12-24 to turn it off at their next change of packages.
+   - **CodeQuality and XamlQuality are at `2026.4.1224`** (2026-12-24, their section below), not
+     released yet.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
    plans/00017, BNCQ1013), which every template pinned; CodeQuality has since moved to
-   `2026.4.1212`. `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
+   `2026.4.1224`. `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
    its command-line cases run in-process, and a fixed set of process tests proves the in-process run
    gives the process's answers. Each family console app takes the shape at its next sync.
 3. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
@@ -1769,6 +1772,27 @@ Released in `2026.4.1216`; this repository's own `2026.4.1212` carries CodeQuali
   `new ImmutableSolidColorBrush(0xFF2E8B57)`.
 - **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
   `win-x64`. All 276 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
+### CodeQuality and XamlQuality `2026.4.1224`, 2026-12-24
+
+On the maintainer's word, after Inspections reported both releases. This repository and every template
+pin CodeQuality `2026.4.1224`, raised from `2026.4.1212`, and `bbavalonia` pins XamlQuality
+`2026.4.1224`, raised from `2026.4.1111`. No code of ours changed for either.
+
+| New rule, on by default | Where it can report in what we generate |
+|---|---|
+| BNCQ1016, a parsed number is range-checked and NaN gets through | every template |
+| BNCQ1017, a stream is moved to its end after the `StreamWriter` over it is made | every template |
+| BNCQ3007, a window's bounds are saved with nothing checking them against the screen | `bbavalonia` |
+| BNCQ3008, a test ends on the headless session's thread | nowhere: `bbavalonia` tests without `Avalonia.Headless.XUnit` |
+| BNCQ1019, `RetryWhen` limits its retries with `Take` | nowhere: no template uses System.Reactive |
+
+- **Planted in a generated `bbavalonia`, one defect for each of the first three, meant to fail its
+  build:** it failed with exactly those three, one each. Without the plant it builds clean.
+- **`bbavalonia` runs the same four XamlQuality rules as before**, BNXQ1001, BNXQ1002, BNXQ1007 and
+  BNXQ1011. BNXQ1012 to BNXQ1022 are new since its old pin, and none runs until a test names it.
+- **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
+  `win-x64`. All 283 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
 ## Transitive pinning off in `bbpkg` — outside the plans
 
