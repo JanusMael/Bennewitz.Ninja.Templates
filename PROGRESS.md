@@ -6,7 +6,7 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when step 1 of `plans/00017` was done.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-25, when DiffView had moved to .NET 11.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Step 1, the rule and the size check, is done, and the family
@@ -20,12 +20,12 @@ section):
 1. **[`plans/00016`](plans/00016-everything-on-net-11.md), everything on .NET 11**, approved
    2026-12-16 (its section below). This repository and the templates are on .NET 11, released in
    `2026.4.1217`; `2026.4.1216` is the last release on .NET 10.
+   - **DiffView has moved**, 2026-12-25, the first of step 4.
    - **Step 3, telling each family session, is under way**: AppKit, Inspections, ClaudeForge and
-     DiffView have answered. DiffView is moving now; ClaudeForge moves after AgentForge has its
-     own repository, and AppKit and JsonC wait for both of those. The maintainer says when
-     bleedink.com and the rest are told. Every other repository moves in its own
-     session. `check --repo` from here fails each on `drift` until it takes the new
-     `repo-conventions.cs`, which it can do while still on .NET 10.
+     DiffView have answered. ClaudeForge moves after AgentForge has its own repository, and AppKit
+     and JsonC wait for both of those. The maintainer says when bleedink.com and the rest are told.
+     Every other repository moves in its own session. `check --repo` from here fails each on `drift`
+     until it takes the new `repo-conventions.cs`, which it can do while still on .NET 10.
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
      not released yet. AppKit, Inspections, JsonC and DiffView still have it on, and were told on
      2026-12-24 to turn it off at their next change of packages.
@@ -50,8 +50,9 @@ section):
      JanusMael/Bennewitz.Ninja.Inspections#161 (`13d6460`). That brought the reference kit,
      `repo-conventions.cs`, and CodeQuality `2026.4.1126`. `check --repo
      JanusMael/Bennewitz.Ninja.Inspections` from here conforms, run 2026-11-30.
-   - **DiffView adopts at its next sync**: until then `check --repo` from here fails it on
-     `reference`, `drift` and `release` (item 5, DiffView). The sync is its own.
+   - **DiffView has adopted it**: `check --repo JanusMael/Bennewitz.Ninja.DiffView` from here, run
+     2026-12-25, has no finding on `reference` or `release` any more (what is left is in the .NET 11
+     section, step 4).
    - **XamlQuality** has the headless finding in `docs/avalonia-gotchas.md` (Inspections #148), and
      this repository's follow-up in its #150. **Inspections' plan 00015 made it three CodeQuality
      warnings, released in `2026.4.1202`, which every template now pins** (the CodeQuality section
@@ -74,8 +75,8 @@ section):
    session.
 5. **From the maintainer's decisions of 2026-11-13** (the locked decisions):
    - **AppKit** pins XamlQuality `2026.4.1111` and adopts BNXQ1011, in its own session.
-   - **DiffView** must adopt `release-target.cs` and pin both quality packages before `check` passes
-     there. That is left to its own session, which has been told about the first.
+   - **DiffView** has adopted `release-target.cs` and pins the quality packages, seen from here on
+     2026-12-25.
    - **Not ours to sync**: ClaudeForge, on AppServices `2026.4.1001` and ScopedEditors `2026.3.924`,
      is left to its owner. TrueCourseCalculator, Geo.Core and GeoHash have no remote and push
      `artifacts/*.nupkg`, which the no-glob rule fails once they adopt the script.
@@ -2369,8 +2370,8 @@ same day, 2028-11-14.
 | 1 · This repository and the templates | **done**, 2026-12-16 |
 | 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
 | 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; the others are not told yet |
-| 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; DiffView's is under way |
-| 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | They wait for AgentForge too, and AppServices for DiffView: the drift below |
+| 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; **DiffView's is done**, 2026-12-25, below |
+| 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | They wait for AgentForge too: the drift below. AppServices' wait for DiffView is over |
 | 6 · AssemblyQuality and XamlQuality | |
 | 7 · Close: `check` fails a project on `net10.0` | |
 
@@ -2438,7 +2439,7 @@ ScopedEditors' next release is planned on `net10.0`, before AppKit moves.
 | | ClaudeForge | DiffView |
 |---|---|---|
 | Can it move | Nothing known stops it. Only the trial build of 2026-12-15 has been made: its tests, its publish and its start on 11 are open | Yes. On SDK `11.0.101`, on Windows: 1,242 of 1,242 tests in each of two languages, the trimmed `linux-x64` publish without a warning, and `check` conforms |
-| When | After step 12 of its plans/00011, when it uses AgentForge from nuget.org; it is on step 5 of that plan. No date | Under way: the maintainer said go on 2026-12-24. JanusMael/Bennewitz.Ninja.DiffView#76, not merged yet |
+| When | After step 12 of its plans/00011, when it uses AgentForge from nuget.org; it is on step 5 of that plan. No date | Under way: the maintainer said go on 2026-12-24. JanusMael/Bennewitz.Ninja.DiffView#76, merged 2026-12-25: step 4, below |
 | A dependency that will not run on 11 | Not measured | None |
 
 **A `net10.0` written into a path is seen by no build.** DiffView found one in
@@ -2456,6 +2457,23 @@ templates have none.
 - **Naming UTF-8 is right for `git`, and wrong for `pwsh`**, which writes in the console's code page.
 
 The sessions not told yet are sent the document as it now stands, with the paths above.
+
+### Step 4, begun 2026-12-25
+
+**DiffView moved in JanusMael/Bennewitz.Ninja.DiffView#76**, merged 2026-12-25 as `882f3b6`.
+
+- **Read from here on its `main`:** `net11.0` alone, SDK `11.0.100` with `latestFeature`, and
+  `repo-conventions.cs` and `release-target.cs` the same blobs as this repository's at `76fb919`. All 12
+  checks of the pull request passed, on Windows, Linux and macOS.
+- **By its session's own account:** 1,242 tests on Windows and macOS and 1,308 on Linux and in German; its
+  full gate run, 154 of 154; and its 40 behaviour sets, 914 mutations, on SDK `11.0.101`.
+- **`check --repo` from here has two findings, both of `plans/00017`'s step 1**, which landed here after
+  DiffView took its copy: `drift` on `repo-conventions.cs`, and `instructions`, its root instructions being
+  188,185 bytes against a limit of 40 KB. `drift` ends when DiffView takes the script again, and that change
+  records the size it finds. The size itself comes down under DiffView's own plan, step 6 there, which
+  waited for this move.
+- **Still open there:** turning off `CentralPackageTransitivePinningEnabled`, which waits for the maintainer.
+- **For AppKit:** its wait for DiffView is over. It still waits for ClaudeForge and AgentForge.
 
 ### Drift from `plans/00016`
 
