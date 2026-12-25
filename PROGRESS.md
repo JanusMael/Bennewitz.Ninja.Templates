@@ -2351,6 +2351,9 @@ task and the instruction, and what it read was counted from its own record.
   fetch each file to a temporary folder first. Each sentence gives a command instead, which prints the
   entries from GitHub and saves nothing, for the reason that the test below found.
 - **Four places in `bbavalonia`** still named the guide's repository XamlQuality, which is now Inspections.
+- **`docs/repository-conventions.md`**, *How much a session loads*, now says what a recorded size does not lift:
+  Claude Code gives a session only the start of a folder's file past a limit of its own, 40,000 characters on a
+  200K context window, by its documentation. AppKit's `src/AGENTS.md` and `tests/AGENTS.md` are past it.
 
 **The trigger test passes, at the third wording.** Five small changes to an app generated from `bbavalonia`,
 each of whose obvious code meets one entry of a list. A fresh agent made each one, on Sonnet 5.6, told only the

@@ -260,6 +260,12 @@ being 1,000 bytes ([plans/00017](../plans/00017-lessons-are-read-by-entry.md), d
 - **Files that were larger when the check came** are held to a size recorded under `instructions` in
   `repository.json`, with the reason. The change that brings the check to a repository records the sizes it finds.
   After that only the maintainer records or raises one.
+- **A recorded size lifts this check's limit, not Claude Code's.** Of a folder's file, or a file it imports, that
+  passes 40,000 characters, a session with a 200K context window is given only the start, with a note to read the
+  rest itself. With a 1M window the limit is 150,000 on the current models. The root's files, which load at the
+  start, come whole
+  ([its documentation](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md),
+  since 2.1.309).
 - **A change that shrinks such files lowers the record with them.** `check` notes a record more than a tenth above
   its files, and one that 40 KB would cover.
 
