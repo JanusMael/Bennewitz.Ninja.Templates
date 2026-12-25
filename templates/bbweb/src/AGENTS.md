@@ -22,10 +22,10 @@ static assets through `MapStaticAssets`, and `/healthz` and `/version`.
 then read the ones that bear on it:
 `curl -fsSL https://raw.githubusercontent.com/JanusMael/Bennewitz.Ninja.Inspections/main/docs/exception-resilience.md | grep -n '^### '`
 
-Much of what they hold builds, passes its tests and fails without a word. The command prints from
-GitHub and saves nothing. With `sed -n '<first>,<last>p'` in place of the `grep`, it prints an entry. A
-checkout of [Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well; a
-tool that reads web pages does not, since it cuts a long file short.
+Much of what they hold builds, passes its tests and fails without a word. Run in Bash, the command
+prints from GitHub and saves nothing. With `sed -n '<first>,<last>p'` in place of the `grep`, it prints
+an entry. A checkout of [Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves
+as well. A tool that reads web pages does not: it answers with a summary, and cuts a long file short.
 
 ## Rules
 
