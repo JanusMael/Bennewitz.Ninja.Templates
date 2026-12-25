@@ -303,9 +303,11 @@ do, in words its reader would search for. An entry that passes about 4 KB is usu
 heading that is cited keeps its words, and a cited entry that moves to another list leaves a line saying where to.
 
 **Divide a list only when its first lines are too many to list,** into a root and files. The root keeps the list's
-path. It is a table that says when to open each file, and holds no entry. Each file opens with one line that links
-to its root, and holds no rules of its own. The Avalonia gotchas and the harness traps are to be divided. When
-another list's first lines pass 15 KB, ask the maintainer.
+path. It is a table that says when to open each file, and holds no entry, nor any line that the list's search would
+print, since a search that prints nothing is how an agent knows that the list is divided. A heading there that other
+pages link to becomes an `<a id>`. Each file opens with one line that links to its root, and holds no rules of its
+own. The Avalonia gotchas and the harness traps are to be divided. When another list's first lines pass 15 KB, ask
+the maintainer.
 
 **Send a new lesson to the narrowest list that covers it, through this repository.** A session files into its own
 repository's lists itself. Anything else that another repository could use goes to this repository's session, by
@@ -319,8 +321,9 @@ also say which lists to open before the work, in the `AGENTS.md` of the folder i
 that folder has none: the gotchas before changing a view or a binding, the resilience list before changing code that
 handles events, timers, tasks, files or Rx, and the guide before changing a test that drives the UI. Each says it with
 the list's link and a command that prints its entries from GitHub, by the search above, and saves nothing. An agent
-told to fetch the file asks a tool that reads web pages, which cuts a long file short. One told to download it may
-leave the list unread, since a download needs leave. The app templates carry the words.
+told to fetch the file asks a tool that reads web pages, which answers with a summary, and cuts a long file short.
+One told to download it may leave the list unread, as beyond what it was asked to do. The app templates carry the
+words.
 
 ## Settings
 

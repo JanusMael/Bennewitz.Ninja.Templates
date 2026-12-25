@@ -22,10 +22,10 @@ executable that is never packed.
 then read the ones that bear on it:
 `curl -fsSL https://raw.githubusercontent.com/JanusMael/Bennewitz.Ninja.Inspections/main/docs/ai-drivable-ui.md | grep -n '^## '`
 
-The command prints from GitHub and saves nothing. With `sed -n '<first>,<last>p'` in place of the
-`grep`, it prints a section. A checkout of
-[Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well; a tool that
-reads web pages does not, since it cuts a long file short.
+Run in Bash, the command prints from GitHub and saves nothing. With `sed -n '<first>,<last>p'` in
+place of the `grep`, it prints a section. A checkout of
+[Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well. A tool that
+reads web pages does not: it answers with a summary, and cuts a long file short.
 
 ## Rules
 

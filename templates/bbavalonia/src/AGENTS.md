@@ -29,11 +29,11 @@ they hold builds, passes its tests and fails without a word.
   [resilience list](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/exception-resilience.md):
   `curl -fsSL https://raw.githubusercontent.com/JanusMael/Bennewitz.Ninja.Inspections/main/docs/exception-resilience.md | grep -n '^### '`
 
-Each command prints from GitHub and saves nothing. With `sed -n '<first>,<last>p'` in place of the
-`grep`, it prints an entry. Where the `grep` prints nothing, the file is a table of files: list the
-entries of those it names for what you are changing. A checkout of
-[Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well; a tool that
-reads web pages does not, since it cuts a long file short.
+Run in Bash, each command prints from GitHub and saves nothing. With `sed -n '<first>,<last>p'` in
+place of the `grep`, it prints an entry. Where the `grep` prints nothing, the file is a table of files:
+list the entries of those it names for what you are changing. A checkout of
+[Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) serves as well. A tool that
+reads web pages does not: it answers with a summary, and cuts a long file short.
 
 ## Rules
 

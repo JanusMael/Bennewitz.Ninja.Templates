@@ -12,9 +12,10 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
 templates, not released yet. The family sessions have been asked for their parts, and as step 5 reaches `main`
 each is sent its words, with how to record a size where it needs one. Step 3's texts are bb-skills' and wait for
-the maintainer. **Next here:** nothing until one of them answers. Its session, *Plan splitting the family's
-lessons documents*, then owes the tasks for step 7's test, decisions 6 and 7 in the conventions once step 2 is
-in, and step 9's count.
+the maintainer. **Next here:** a release, on the maintainer's word, since only that puts step 5 into new
+repositories; otherwise nothing until one of the sessions answers. This plan's session, *Plan splitting the
+family's lessons documents*, then owes the tasks for step 7's test, decisions 6 and 7 in the conventions once
+step 2 is in, and step 9's count.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -2345,32 +2346,45 @@ task and the instruction, and what it read was counted from its own record.
   repository's session (decision 13). In `bbavalonia` and `bbpkg` this replaces the entry that sent Avalonia
   lessons to XamlQuality.
 - **`docs/repository-conventions.md`**, *Shared lessons*, asks the same of every family repository.
-- **`TemplateCopiesTests`** holds both, in a new app template too. It builds each list's command from the
-  link and the search in *Shared lessons*, so the two cannot disagree.
-- **Beyond decision 8's words, and decided here:** the plan has a session with no checkout of Inspections
-  fetch each file to a temporary folder first. Each sentence gives a command instead, which prints the
-  entries from GitHub and saves nothing, for the reason that the test below found.
+- **`TemplateCopiesTests`** holds both, in a new app template too, and the gotchas and the guide in any that takes
+  Avalonia. It builds each list's command from the link and the search in *Shared lessons*, so the two cannot
+  disagree.
+- **Beyond decision 8's words:** the plan has a session with no checkout of Inspections fetch each file to a
+  temporary folder first. Each sentence gives a command instead, which prints the entries from GitHub and
+  saves nothing, for the reason that the test below found.
+- **`docs/repository-conventions.md`** also asks that a divided list's root hold no line that the list's search
+  would print, which step 4 has to keep to: the templates take a search that prints nothing as the sign of a
+  table of files, and a cited heading left there would look like the whole list.
 - **Four places in `bbavalonia`** still named the guide's repository XamlQuality, which is now Inspections.
 - **`docs/repository-conventions.md`**, *How much a session loads*, now says what a recorded size does not lift:
   Claude Code gives a session only the start of a folder's file past a limit of its own, 40,000 characters on a
   200K context window, by its documentation. AppKit's `src/AGENTS.md` and `tests/AGENTS.md` are past it.
 
-**The trigger test passes, at the third wording.** Five small changes to an app generated from `bbavalonia`,
-each of whose obvious code meets one entry of a list. A fresh agent made each one, on Sonnet 5.6, told only the
-change to make. What it opened was read from its own record, and its code was run to see whether it had met the
-trap. The plan asks that four of the five open their entry and avoid the trap.
+**The trigger test: the plan's wording failed, a second one failed, and a third passed.** Five small changes to
+an app generated from `bbavalonia`, each of whose obvious code meets one entry of a list. A fresh agent made each
+one, on Sonnet 5.6, told only the change to make. By the rule written down before the runs, an agent passes when
+it lists the list's entries, reads the one it needs and avoids its trap, and a wording passes at four of five.
+What each agent opened was read from its own record, and its code was run.
 
-| What the sentence said for a session with no checkout | Got the entry it needed | What happened |
+| What the sentence said for a session with no checkout | Read the entry it needed | What happened |
 |---|---:|---|
-| "fetch each file to a temporary folder first", as in the plan | 4 of 5 | Four asked a tool that reads web pages. Three were given a summary of their entry. The fourth's lay past the tool's cut, at 100,000 characters, after 50 of the gotchas' 150 entries |
-| "download each file to a temporary folder first", with the command | 2 of 5 | Three left the lists unread, and reported that a download went beyond what they had been asked |
+| "fetch each file to a temporary folder first", as in the plan | 1 of 5 | Four asked a tool that reads web pages, which answers with a summary. Three got a summary of their entry. The fourth's lay past the tool's cut, at 100,000 characters, after 50 of the gotchas' 150 entries |
+| "download each file to a temporary folder first", with the command | 2 of 5 | Three left the lists unread, and reported that they lay beyond what they had been asked |
 | A command that prints the entries and saves nothing | 5 of 5 | Each ran it, or its own variant of it, before it changed the app |
 
+- **After a second failure the plan keeps the old instruction, and the maintainer decides.** So the third wording
+  waited for their word, and was merged on it.
 - **What it does not show:** that the lists prevent these mistakes. All fifteen agents avoided theirs, and in
   four of the five changes one of them did so without its entry. Step 9 counts what sessions do.
 - **Where it differs from real work:** the prompt held each agent to the app's folder, which the three that left
-  the lists unread gave as a reason too. And the app stood in a folder of this repository, so they had this
-  repository's `AGENTS.md` as well as the app's own.
+  the lists unread gave as a reason too. The app stood in a folder of this repository, so they had its
+  `AGENTS.md`, its branch's name and its commit titles, which speak of lessons, as well as the app's own. And all
+  fifteen read `src/AGENTS.md` themselves, at their third or fourth call. Claude Code loaded it in ten of the
+  runs, and in eight of those no sooner than the first write there. So the test shows that the sentence works
+  once it is read, not that it arrives in time.
+- **Changed after the runs,** by a fresh agent's review: the reason given against a tool that reads web pages,
+  which was wrong for two of the three lists, and the words "Run in Bash". The commands are as tested. The review
+  also found four edits that `TemplateCopiesTests` let through, and now catches.
 
 ## `plans/00016` — everything on .NET 11
 
