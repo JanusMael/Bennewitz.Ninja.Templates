@@ -193,6 +193,285 @@ public sealed class RepoConventionsTests
         Assert.Contains("FAIL docs: src/CLAUDE.md must be exactly `@AGENTS.md`", result.Output, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// What a session loads, from the root when it starts and from a folder once it opens a file there, is
+    /// held to 40 KB of 1,000 bytes (plans/00017 decision 11), and the last byte passes: in the root, in a
+    /// folder, in a nested one without a <c>CLAUDE.md</c>, and in a checkout with CRLF line endings, which
+    /// measures what every other checkout does.
+    /// </summary>
+    [Fact]
+    public void Instructions_of_40_KB_pass()
+    {
+        Fixture fixture = Conforming();
+        fixture.Files["AGENTS.md"] = OfSize(40_000 - "@AGENTS.md\n".Length);
+        fixture.Files["src/AGENTS.md"] = OfSize(40_000 - "@AGENTS.md\n".Length);
+        fixture.Files["src/Core/AGENTS.md"] = OfSize(40_000);
+        fixture.Files["src/CrLf/AGENTS.md"] = string.Concat(Enumerable.Repeat("rule\r\n", 8_000));
+
+        Result result = fixture.Run("check", "--admin");
+
+        Assert.True(result.ExitCode == 0, result.Output);
+    }
+
+    /// <remarks>Each file opens with a three-byte ⛔, so a check that counted characters would pass them.</remarks>
+    [Fact]
+    public void Instructions_one_byte_past_40_KB_fail()
+    {
+        Fixture fixture = Conforming();
+        fixture.Files["AGENTS.md"] = OfSize(40_001 - "@AGENTS.md\n".Length);
+        fixture.Files["src/AGENTS.md"] = OfSize(40_001 - "@AGENTS.md\n".Length);
+        fixture.Files["src/Core/AGENTS.md"] = OfSize(40_001);
+
+        Result result = fixture.Run("check", "--admin");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Collection(Failures(result),
+            root => Assert.StartsWith("FAIL instructions: The root CLAUDE.md and what it imports are 40,001 bytes, 1 past the 40 KB limit. Every session carries them", root, StringComparison.Ordinal),
+            folder => Assert.StartsWith("FAIL instructions: src/CLAUDE.md and what it imports are 40,001 bytes, 1 past the 40 KB limit. A session carries them from the first file it opens there.", folder, StringComparison.Ordinal),
+            nested => Assert.StartsWith("FAIL instructions: src/Core/AGENTS.md and what it imports are 40,001 bytes, 1 past the 40 KB limit.", nested, StringComparison.Ordinal));
+        Assert.All(Failures(result), failure => Assert.EndsWith(
+            "The change that brings this check to a repository records the sizes it finds; after that, only the maintainer records one.", failure, StringComparison.Ordinal));
+    }
+
+    /// <summary>Everything imported counts with the file that imports it, once each, and a cycle ends.</summary>
+    [Fact]
+    public void What_the_instructions_import_counts_with_them_once()
+    {
+        Fixture fixture = Conforming();
+        fixture.Files["AGENTS.md"] = "# Fixture\n\n@src/rules.md\n@src/more.md\n" + OfSize(20_000);
+        fixture.Files["src/rules.md"] = "@more.md and @../AGENTS.md\n" + OfSize(15_000);
+        fixture.Files["src/more.md"] = "@rules.md\n" + OfSize(10_000);
+        int bytes = new[] { "CLAUDE.md", "AGENTS.md", "src/rules.md", "src/more.md" }.Sum(f => System.Text.Encoding.UTF8.GetByteCount(fixture.Files[f]));
+
+        Result result = fixture.Run("check", "--admin");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.StartsWith(
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"FAIL instructions: The root CLAUDE.md and what it imports are {bytes:N0} bytes, {bytes - 40_000:N0} past the 40 KB limit."),
+            Assert.Single(Failures(result)), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// What Claude Code imports, up to four files deep and into every folder that names it, and what only
+    /// looks like an import: linked, shown in code, written another way, or naming no file of this repository.
+    /// </summary>
+    /// <remarks>Each case is a folder of its own beside a 40 KB file, so its line loads that file exactly when the folder fails.</remarks>
+    [Fact]
+    public void Only_what_Claude_Code_imports_is_loaded()
+    {
+        (string Folder, string Text, bool Loaded)[] cases =
+        [
+            ("Alone", @"@the\ rules.md", true),
+            ("InAList", @"- First @./the\ rules.md and then the rest.", true),
+            ("RoundAbout", @"@../RoundAbout/the\ rules.md", true),
+            ("AfterAFence", "```\nshown\n```\n@the\\ rules.md", true),
+            ("AfterABashFence", "```bash\nshown\n```\n@the\\ rules.md", true),
+            ("SharedByOne", "@../shared.md", true),
+            ("SharedByTwo", "@../shared.md", true),
+            ("FourDeep", "@1.md", true),
+            ("FiveDeep", "@1.md", false),
+            ("FiveDeepAndTwo", "@1.md and @4.md", true),
+            ("Linked", "See [the rules](the%20rules.md).", false),
+            ("InACodeSpan", @"Write `See @the\ rules.md for the rest.` to import it.", false),
+            ("InAFence", "```\n@the\\ rules.md\n```", false),
+            ("InABashFence", "```bash\n@the\\ rules.md\n```", false),
+            ("InAListsFence", "1. Run:\n\n     ```bash\n     @the\\ rules.md\n     ```", false),
+            ("InALongerFence", "~~~~\n~~~\n@the\\ rules.md\n~~~~", false),
+            ("WithAComma", @"First @the\ rules.md, then the rest.", false),
+            ("AfterAWord", @"someone@the\ rules.md", false),
+            ("WithABackslash", @"@..\WithABackslash\the\ rules.md", false),
+            ("FromTheDiskRoot", @"@/the\ rules.md", false),
+            ("FromHome", @"@~/the\ rules.md", false),
+            ("FromOutside", @"@../../../src/FromOutside/the\ rules.md", false),
+        ];
+        Fixture fixture = Conforming();
+        fixture.Files["src/shared.md"] = OfSize(40_000);
+        foreach ((string folder, string text, _) in cases)
+        {
+            fixture.Files[$"src/{folder}/AGENTS.md"] = $"# {folder}\n\n{text}\n";
+            fixture.Files[$"src/{folder}/the rules.md"] = OfSize(40_000);
+        }
+        // A home of its own, so that a check that dropped the ~ would find the file.
+        fixture.Files["src/FromHome/~/the rules.md"] = OfSize(40_000);
+        foreach ((string folder, int depth) in ((string, int)[])[("FourDeep", 4), ("FiveDeep", 5), ("FiveDeepAndTwo", 5)])
+        {
+            for (int hop = 1; hop < depth; hop++)
+            {
+                fixture.Files[$"src/{folder}/{hop}.md"] = hop == depth - 1 ? "@the\\ rules.md\n" : $"@{hop + 1}.md\n";
+            }
+        }
+
+        Result result = fixture.Run("check", "--admin");
+
+        string[] failures = Failures(result);
+        Assert.All(failures, failure => Assert.StartsWith("FAIL instructions: src/", failure, StringComparison.Ordinal));
+        Assert.Equal(
+            cases.Where(c => c.Loaded).Select(c => c.Folder).Order(StringComparer.Ordinal),
+            failures.Select(failure => failure.Split('/')[1]));
+    }
+
+    /// <summary>
+    /// Below a root <c>CLAUDE.md</c>, Claude Code reads no <c>AGENTS.md</c> by name, so rules moved into a nested
+    /// one that no <c>CLAUDE.md</c> imports would reach no session. That is a note, and a large one that is only
+    /// linked fails nothing.
+    /// </summary>
+    [Fact]
+    public void A_nested_AGENTS_md_that_nothing_imports_is_a_note()
+    {
+        Fixture fixture = Conforming();
+        fixture.Files["src/Alone/AGENTS.md"] = "# Alone\n";
+        fixture.Files["src/Linked/CLAUDE.md"] = "See [the rules](AGENTS.md).\n";
+        fixture.Files["src/Linked/AGENTS.md"] = OfSize(50_000);
+        fixture.Files["src/Imported/CLAUDE.md"] = "@AGENTS.md\n";
+        fixture.Files["src/Imported/AGENTS.md"] = "# Imported\n";
+
+        Result result = fixture.Run("check", "--admin");
+
+        Assert.True(result.ExitCode == 0, result.Output);
+        Assert.Collection(ConventionsScript.Lines(result.Output).Where(l => l.StartsWith("NOTE instructions: Claude Code does not load", StringComparison.Ordinal)),
+            alone => Assert.StartsWith("NOTE instructions: Claude Code does not load src/Alone/AGENTS.md: no CLAUDE.md beside it imports it", alone, StringComparison.Ordinal),
+            linked => Assert.EndsWith("Make src/Linked/CLAUDE.md the single line `@AGENTS.md`.", linked, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// A file that could not be read is not one of 0 bytes. What its folder loads is not known, which
+    /// <c>--admin</c> fails, and nothing says that the folder's record is too high.
+    /// </summary>
+    [Fact]
+    public void Instructions_that_cannot_be_read_do_not_count_as_empty()
+    {
+        Fixture fixture = Conforming();
+        fixture.Files["src/Core/CLAUDE.md"] = "@AGENTS.md\n";
+        fixture.Files["src/Core/AGENTS.md"] = OfSize(81_000);
+        fixture.Config["instructions"] = new JsonObject { ["src/Core"] = Recorded(82) };
+        fixture.Unreadable.Add("src/Core/AGENTS.md");
+
+        Result result = fixture.RunRemote("check", "--admin");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Equal(
+            ["UNVERIFIED instructions: src/Core/AGENTS.md could not be read, so what a session loads from src/Core is not known."],
+            ConventionsScript.Lines(result.Output).Where(l => l.Contains("src/Core", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// A size repository.json records, with its reason, is the limit for its own folder and no other, the root
+    /// recorded as <c>"."</c>. One that has become more than a tenth too high is a note to lower it, one the
+    /// family's limit covers a note to remove it, and so is one for a folder without instructions.
+    /// </summary>
+    [Fact]
+    public void A_recorded_size_is_the_limit_for_its_folder()
+    {
+        Fixture fixture = Conforming();
+        (string Folder, int Bytes, int? Recorded)[] folders =
+        [
+            ("src/AtIt", 45_000, 45),
+            ("src/PastIt", 45_001, 45),
+            ("src/WithoutOne", 45_000, null),
+            ("src/ATenthBelow", 44_000, 48),
+            ("src/MoreThanATenthBelow", 44_000, 49),
+            ("src/WithinTheLimit", 40_000, 41),
+        ];
+        JsonObject records = new() { ["."] = Recorded(188), ["src/Gone"] = Recorded(45) };
+        fixture.Files["AGENTS.md"] = OfSize(188_000);
+        foreach ((string folder, int bytes, int? recorded) in folders)
+        {
+            fixture.Files[folder + "/AGENTS.md"] = OfSize(bytes);
+            if (recorded is { } kilobytes)
+            {
+                records[folder] = Recorded(kilobytes);
+            }
+        }
+        fixture.Config["instructions"] = records;
+
+        Result result = fixture.Run("check", "--admin");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Collection(Failures(result),
+            root => Assert.StartsWith("FAIL instructions: The root CLAUDE.md and what it imports are 188,011 bytes, 11 past the 188 KB that repository.json records.", root, StringComparison.Ordinal),
+            past => Assert.StartsWith("FAIL instructions: src/PastIt/AGENTS.md and what it imports are 45,001 bytes, 1 past the 45 KB that repository.json records.", past, StringComparison.Ordinal),
+            without => Assert.StartsWith("FAIL instructions: src/WithoutOne/AGENTS.md and what it imports are 45,000 bytes, 5,000 past the 40 KB limit.", without, StringComparison.Ordinal));
+        Assert.EndsWith("Only the maintainer raises a recorded size.", Failures(result)[0], StringComparison.Ordinal);
+        Assert.Equal(
+            [
+                "NOTE repository.json: \"instructions\" records 49 KB for src/MoreThanATenthBelow, which is down to 44. Lower the record to 44.",
+                "NOTE repository.json: \"instructions\" records 41 KB for src/WithinTheLimit, which is down to 40, within the family's 40. Remove the record.",
+                "NOTE repository.json: \"instructions\" records a size for \"src/Gone\", which has no CLAUDE.md or AGENTS.md here. Remove the record.",
+            ],
+            ConventionsScript.Lines(result.Output).Where(l => l.StartsWith("NOTE repository.json:", StringComparison.Ordinal)));
+    }
+
+    /// <summary>
+    /// A record without a reason fails, one that is no whole number of KB above the family's limit, and
+    /// records that are not kept by folder.
+    /// </summary>
+    [Fact]
+    public void A_malformed_record_fails()
+    {
+        Fixture fixture = Conforming();
+        fixture.Config["instructions"] = new JsonObject
+        {
+            ["NoReason"] = new JsonObject { ["kb"] = 45, ["reason"] = " " },
+            ["NotAbove"] = new JsonObject { ["kb"] = 40, ["reason"] = "Within the limit already." },
+            ["NotWhole"] = new JsonObject { ["kb"] = 44.5, ["reason"] = "Not a whole number." },
+            ["NotANumber"] = new JsonObject { ["kb"] = "45", ["reason"] = "Not a number." },
+            ["NoSize"] = new JsonObject { ["reason"] = "No size." },
+            ["NotARecord"] = 45,
+        };
+
+        Result result = fixture.Run("check", "--admin");
+        fixture.Config["instructions"] = new JsonArray { Recorded(45) };
+        Result list = fixture.Run("check", "--admin");
+
+        Assert.Equal(1, result.ExitCode);
+        Assert.Collection(Failures(result),
+            failure => Assert.Equal("FAIL repository.json: \"instructions\" records 45 KB for \"NoReason\" without a reason.", failure),
+            failure => Assert.StartsWith("FAIL repository.json: \"instructions\" needs a size above 40 for \"NotAbove\", in whole KB", failure, StringComparison.Ordinal),
+            failure => Assert.StartsWith("FAIL repository.json: \"instructions\" needs a size above 40 for \"NotWhole\", in whole KB", failure, StringComparison.Ordinal),
+            failure => Assert.StartsWith("FAIL repository.json: \"instructions\" needs a size above 40 for \"NotANumber\", in whole KB", failure, StringComparison.Ordinal),
+            failure => Assert.StartsWith("FAIL repository.json: \"instructions\" needs a size above 40 for \"NoSize\", in whole KB", failure, StringComparison.Ordinal),
+            failure => Assert.StartsWith("FAIL repository.json: \"instructions\" needs a size above 40 for \"NotARecord\", in whole KB", failure, StringComparison.Ordinal));
+        Assert.Equal(1, list.ExitCode);
+        Assert.StartsWith("FAIL repository.json: \"instructions\" must name each folder with its record", Assert.Single(Failures(list)), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Every check but a release's lists what each folder loads, CI's plain one among them, so
+    /// <c>check --repo</c> shows a family repository's sizes and records from here. Shipped content is
+    /// neither listed nor held.
+    /// </summary>
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("--offline", false)]
+    [InlineData("--admin", false)]
+    [InlineData("--admin", true)]
+    public void Check_lists_what_each_folder_loads(string depth, bool remote)
+    {
+        Fixture fixture = Conforming();
+        fixture.Files["src/AGENTS.md"] = OfSize(44_100);
+        fixture.Files["templates/bbpkg/AGENTS.md"] += OfSize(50_000);
+        fixture.Config["instructions"] = new JsonObject { ["src"] = Recorded(46) };
+        string[] arguments = depth.Length == 0 ? ["check"] : ["check", depth];
+
+        Result result = remote ? fixture.RunRemote(arguments) : fixture.Run(arguments);
+
+        Assert.True(result.ExitCode == 0, result.Output);
+        string line = Assert.Single(ConventionsScript.Lines(result.Output), l => l.StartsWith("NOTE instructions:", StringComparison.Ordinal));
+        Assert.EndsWith("each held to 40: the root 1, .github 1, scripts 1, src 45 (recorded: 46), templates 1.", line, StringComparison.Ordinal);
+    }
+
+    /// <summary>A publish is not stopped for what a session loads, as it is not for any other drift.</summary>
+    [Fact]
+    public void Release_depth_does_not_stop_a_publish_for_long_instructions()
+    {
+        Fixture fixture = Conforming();
+        fixture.Files["AGENTS.md"] = OfSize(50_000);
+
+        Result result = fixture.Run("check", "--release");
+
+        Assert.True(result.ExitCode == 0, result.Output);
+    }
+
     [Fact]
     public void A_required_check_that_no_job_reports_fails()
     {
@@ -1040,6 +1319,16 @@ public sealed class RepoConventionsTests
         Assert.Contains("FAIL release: scripts/release-target.cs is missing.", result.Output, StringComparison.Ordinal);
     }
 
+    /// <summary>The findings that fail, as a person reads them.</summary>
+    private static string[] Failures(Result result) =>
+        [.. ConventionsScript.Lines(result.Output).Where(l => l.StartsWith("FAIL ", StringComparison.Ordinal))];
+
+    /// <summary>Text of exactly <paramref name="bytes"/> bytes in UTF-8, its first character three of them.</summary>
+    private static string OfSize(int bytes) => "⛔" + new string('x', bytes - 4) + "\n";
+
+    /// <summary>A folder's record under <c>"instructions"</c> in repository.json.</summary>
+    private static JsonObject Recorded(int kilobytes) => new() { ["kb"] = kilobytes, ["reason"] = "Its size when the check came." };
+
     private static IEnumerable<string> Lines(string text) =>
         text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(l => l.Trim());
 
@@ -1223,6 +1512,9 @@ public sealed class RepoConventionsTests
         /// <summary>False leaves .github/repository.json out of the tree.</summary>
         public bool WriteConfig { get; set; } = true;
 
+        /// <summary>Files that <see cref="RunRemote"/>'s tree lists and whose contents no request returns.</summary>
+        public HashSet<string> Unreadable { get; } = new(StringComparer.Ordinal);
+
         /// <summary>Runs the script over the tree as a checkout, with <c>--root</c>.</summary>
         public Result Run(params string[] arguments) => Execute(remote: false, arguments);
 
@@ -1266,6 +1558,10 @@ public sealed class RepoConventionsTests
                     foreach ((string path, string text) in written)
                     {
                         entries.Add(new JsonObject { ["path"] = path, ["type"] = "blob" });
+                        if (Unreadable.Contains(path))
+                        {
+                            continue;
+                        }
                         JsonObject content = new() { ["content"] = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(text)) };
                         File.WriteAllText(Path.Combine(answers, "contents-" + path.Replace('/', '-') + ".json"), content.ToJsonString());
                     }
