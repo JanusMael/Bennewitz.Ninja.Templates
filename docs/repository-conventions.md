@@ -18,7 +18,7 @@ not generated from the template adopts the same files by hand; see
 |---|---|---|---|
 | `README.md` | root | For humans. In a package repository without families it is packed, so it is also each package's page on nuget.org: what the package does, how to install and use it, and its licence, linked absolutely. A maintainer's instructions go in `docs/publishing.md` and `AGENTS.md` | `check`; `assert-packages`, for its links |
 | `PROGRESS.md` | root | The work state: what is published, what is on `main` and not released, what is next. Updated in the same change as the work it describes | `check` |
-| `AGENTS.md` | root **and every top-level directory** | For agents: the invariants a change must not break, the commands, and the checklists for recurring work | `check` |
+| `AGENTS.md` | root **and every top-level directory** | For agents: the invariants a change must not break, the commands, and the checklists for recurring work, within [what a session may load](#how-much-a-session-loads) | `check` |
 | `CLAUDE.md` | beside every `AGENTS.md` | The single line `@AGENTS.md` | `check` |
 | `.github/copilot-instructions.md` | `.github/` | A pointer to the root `AGENTS.md` | `check` |
 | `.github/repository.json` | `.github/` | What varies per repository: description, topics, required checks, exemptions | `check` |
@@ -242,19 +242,73 @@ counts: all three go stale without anything noticing.
 `PROGRESS.md` is the one document that is about time rather than structure. It is updated in the
 same change as the work, and what has stopped changing moves out of it.
 
+### How much a session loads
+
+A session carries the root `CLAUDE.md`, and what it imports, in every request from its start, and a folder's own
+from the first file it opens there. Nothing made these files stop growing, so `check` holds each to **40 KB**, a KB
+being 1,000 bytes ([plans/00017](../plans/00017-lessons-are-read-by-entry.md), decision 11):
+
+- **What counts** is the folder's `CLAUDE.md` and every file it imports with `@path`, by Claude Code's rules:
+  relative to the file that imports, up to four imports deep, and not where the path stands in a code span or a
+  fence. Shipped content, `content` in [`repository.json`](#githubrepositoryjson), does not count.
+- **An `AGENTS.md` loads through the `CLAUDE.md` beside it,** the single line `@AGENTS.md`. With a `CLAUDE.md` at
+  the root, Claude Code reads no `AGENTS.md` by name, so the rules in a folder that has an `AGENTS.md` alone reach
+  none of its sessions. `check` notes each `AGENTS.md` that no `CLAUDE.md` beside it imports, and holds one that
+  stands alone to the limit too, since other tools read it.
+- **A change that would pass the limit moves as much out with it,** to a narrower folder's `AGENTS.md`, or to the
+  list a [lesson](#shared-lessons) belongs in. It names each rule it moved, and leaves a ⛔ rule where it is.
+- **Files that were larger when the check came** are held to a size recorded under `instructions` in
+  `repository.json`, with the reason. The change that brings the check to a repository records the sizes it finds.
+  After that only the maintainer records or raises one.
+- **A change that shrinks such files lowers the record with them.** `check` notes a record more than a tenth above
+  its files, and one that 40 KB would cover.
+
+`check` cannot see who raised a record, or whether a change left each ⛔ rule in place and named what it moved.
+Whoever makes the change does that, and whoever merges it looks. Every `check` but the release's lists what each
+folder loads, so `check --repo`, run from this repository, shows a family repository's sizes and records.
+`check --release` measures none of this.
+
 ### Shared lessons
 
-Some knowledge has one home in the family. Every repository sends what it learns there instead of
-keeping a copy, because two copies of a lesson drift and the reader cannot tell which is current.
+A gotcha, a trap or a lesson that another repository could use has one home in the family, a list. Nobody else keeps
+a copy, because two copies of a lesson drift and the reader cannot tell which is current.
 
-| Topic | The one living copy | How to send to it |
-|---|---|---|
-| Avalonia foot-guns: symptom, cause and fix | `docs/avalonia-gotchas.md` in [JanusMael/Bennewitz.Ninja.Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections) | A message to the XamlQuality session, with the versions and the measurement or source behind it; an issue in that repository when no session is running |
-| Making a desktop UI an agent can drive and verify | `docs/ai-drivable-ui.md` in the same repository | The same |
+| List | What it holds | Where | Search for its entries |
+|---|---|---|---|
+| Avalonia gotchas | What only Avalonia does | [`docs/avalonia-gotchas.md`](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/avalonia-gotchas.md) in Inspections | `^### ` |
+| Exception resilience | What C# or a .NET library does unexpectedly in an application's own code, an exception or not | [`docs/exception-resilience.md`](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/exception-resilience.md) in Inspections | `^### ` |
+| Drivable-UI guide | How to make a desktop UI that an agent can drive and verify | [`docs/ai-drivable-ui.md`](https://github.com/JanusMael/Bennewitz.Ninja.Inspections/blob/main/docs/ai-drivable-ui.md) in Inspections | `^## `, its sections |
+| PowerShell traps | What only PowerShell does | `~/.claude/skills/scripts/POWERSHELL-TRAPS.md`, installed from bb-skills | `^[0-9]+[.] ` |
+| Mermaid lessons | What makes a Mermaid chart draw wrong | `~/.claude/skills/mermaid-charts/LESSONS.md`, installed from bb-skills | `^[0-9]+[.] ` |
+| Annotation method | How a Windows binary is annotated | The `annotate-binary` skill, installed from bb-skills | None: a method, followed whole |
+| Harness traps | Whatever else is met while working: a tool, a shell or a machine that misleads, a check that proves nothing | `docs/HARNESS-TRAPS.md` in GraphVizDotNet, until a skill of bb-skills, `harness-traps`, has them | `^- `, as they have no headings yet |
 
-XamlQuality checks each claim before it lands and replies with the outcome. Each repository's root
-`AGENTS.md` states the rule, and the template's root `AGENTS.md` ships it to every new repository.
-`check` cannot enforce prose, so this is a prescription, not a check.
+bb-skills and GraphVizDotNet are the maintainer's own and not on GitHub. `check` cannot see how a list is read or
+written, so what follows is for whoever does it.
+
+**Read a list by entry, never whole.** List its entries by the search in the last column, then read, by their line
+numbers, the ones that bear on the work. An instruction that sends a session to a list says exactly this, with the
+search, and never "read it": told that, most sessions read the whole list, and carry it from then on.
+
+**Write an entry to be found by its first line,** which is all that the search shows. It says the symptom, or what to
+do, in words its reader would search for. An entry that passes about 4 KB is usually two.
+
+**Let an entry keep its name,** since other repositories cite it by number or heading. A number is never reused, a
+heading that is cited keeps its words, and a cited entry that moves to another list leaves a line saying where to.
+
+**Divide a list only when its first lines are too many to list,** into a root and files. The root keeps the list's
+path. It is a table that says when to open each file, and holds no entry. Each file opens with one line that links
+to its root, and holds no rules of its own. The Avalonia gotchas and the harness traps are to be divided. When
+another list's first lines pass 15 KB, ask the maintainer.
+
+**Send a new lesson to the narrowest list that covers it, through this repository.** A session files into its own
+repository's lists itself. Anything else that another repository could use goes to this repository's session, by
+message, with the versions and the measurement or source behind it. When no session can be reached, open an issue
+here, or, from a repository that is not public, keep a line in its own work state until one can. This repository's
+session looks for the lesson in its list, then passes it to the list's owner, who checks each claim before it lands
+and replies with the outcome. Where a check can hold a lesson, write the check too, and name it in the entry.
+
+Each repository's root `AGENTS.md` says where a lesson goes.
 
 ## Settings
 
@@ -704,6 +758,7 @@ Only what varies from one repository to the next:
 | `families` | Only in a repository that releases several [package families](#package-families): `{ "<stem>": ["<id>", …] }`. The ids together must be exactly `packages.push`'s |
 | `bareTags` | Only with `families`: the stem of the family whose releases the repository's bare `v…` tags were, before it had families. That family's notes then start from the newest of them. A stem that is not a declared family fails |
 | `exempt` | Whole rules set aside for this repository: `{ "<rule>": { "reason": "…", "until": "YYYY-MM-DD" } }`, for `release-target` and `quality-pins` ([what a sync cannot bring in](#what-a-sync-cannot-bring-in)). `until` is optional: the first day the rule applies again. While it holds, what the rule would fail is a NOTE carrying the reason. An empty reason, another rule's name or a malformed date fails; an exemption from a rule the repository meets is a NOTE to remove it. This repository is exempt from both, as the templates' source; FileServer from `release-target` until `2027-01-01` |
+| `instructions` | Folders whose instructions may come to more than [40 KB](#how-much-a-session-loads): `{ "<folder>": { "kb": 188, "reason": "…" } }`, in whole KB, with `"."` for the root. The change that brings the check in records what it finds; after that only the maintainer records or raises one. A size of 40 or less, or an empty reason, fails; a record more than a tenth too high, or no longer needed, is a NOTE |
 | `trimming` | Retired: no longer read, and a NOTE while present. Whether a repository trims follows from its projects ([build properties](#build-properties)) |
 
 ## Commands
@@ -718,15 +773,15 @@ dotnet run --file scripts/repo-conventions.cs -- grants
 
 | Command | Run by | What it does |
 |---|---|---|
-| `check` | CI, on every push and pull request | Documentation, markers, package globs, `release-target.cs`, the quality pin, families, description, topics, homepage, feature toggles, rulesets, required checks, markdown line endings, the reference kit |
+| `check` | CI, on every push and pull request | Documentation, markers, what a session loads, package globs, `release-target.cs`, the quality pin, families, description, topics, homepage, feature toggles, rulesets, required checks, markdown line endings, the reference kit |
 | `check --release` | the release workflow | Only what is prescribed: the documents, the markers, the package globs, `release-target.cs`, the quality pin, a non-empty description, the friend grants and, where there are families, the families' rules. A drifted setting does not stop a publish |
 | `check --admin` | the maintainer | Everything, including the merge options and security toggles; fails on anything unreadable |
-| `check --offline` | `verify-release`, a maintainer without network access to GitHub | Only what the checkout shows: the documents, the package globs, `release-target.cs`, the quality pin, the families, the required checks against the workflows, the build properties, the friend grants, the script copy, the markdown line endings, and the reference kit |
+| `check --offline` | `verify-release`, a maintainer without network access to GitHub | Only what the checkout shows: the documents, what a session loads, the package globs, `release-target.cs`, the quality pin, the families, the required checks against the workflows, the build properties, the friend grants, the script copy, the markdown line endings, and the reference kit |
 | `grants` | anyone, after adding, removing or renaming a project | Writes `AssemblyInfo.InternalsVisibleTo.cs` from the projects' assembly names, and an empty External file when there is none. Asks nothing of GitHub |
 | `apply --dry-run` | the maintainer | Prints every request `apply` would send |
 | `apply` | the maintainer | Writes the description, homepage, topics, baseline settings, security toggles and both rulesets |
 | `apply --replace-branch-protection` | the maintainer, once | Also deletes classic branch protection, after the `main` ruleset exists |
-| `--repo OWNER/NAME` | any of the above | Acts on another repository, reading its files through the API. From this repository, it also reports a `scripts/repo-conventions.cs` that differs from the template's, and a `reference/fetch-reference.cs` that differs from this repository's |
+| `--repo OWNER/NAME` | any of the above | Acts on another repository, reading its files through the API, and lists what each of its folders loads. From this repository, it also reports a `scripts/repo-conventions.cs` that differs from the template's, and a `reference/fetch-reference.cs` that differs from this repository's |
 
 `dotnet run --file` rather than `dotnet run`: in a directory with a `.csproj`, `dotnet run <file>`
 binds to the project instead.
@@ -775,7 +830,8 @@ What generation does is marked ✅; the rest is yours.
 4. Write the documents. A directory that holds nothing written by hand, such as committed build
    output, goes in `undocumented` with its reason. The root `AGENTS.md` carries the
    [shared lessons](#shared-lessons) rule, as the template's does; `check` cannot see whether it
-   is there.
+   is there. Where the documents a session loads come to more than
+   [40 KB](#how-much-a-session-loads), record their size in `repository.json`.
 5. Adopt the [friend grants](#friend-grants): add the link to the root `Directory.Build.targets`,
    as the template's has, and run `grants`. Delete every grant a project declares of its own; a
    project not yet converted sets `SolutionFriendGrants` to `false` and keeps its grants for now.

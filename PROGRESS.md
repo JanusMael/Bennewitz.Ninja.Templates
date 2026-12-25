@@ -6,11 +6,14 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when `plans/00017` was approved.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-24, when step 1 of `plans/00017` was done.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
-approved 2026-12-24 (its section below). Its session, *Plan splitting the family's lessons documents*, has
-step 1 in hand here: the text in `docs/repository-conventions.md` and the size check in `repo-conventions.cs`.
+approved 2026-12-24 (its section below). Step 1, the rule and the size check, is done, and the family
+sessions that have a plan to write have been asked. Step 3's texts are bb-skills' and wait for the maintainer.
+**Next here:** step 5, decision 8's and 13's sentences in the templates, with the trigger test for the
+gotchas. Also from its session, *Plan splitting the family's lessons documents*: the tasks for step 7's test,
+and the exact form of a recorded size, to AppKit, DiffView and Inspections.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -115,7 +118,8 @@ TrueCourseCalculator's long project names: clone it under a short `%TEMP%` path 
   script; `main` is gated by pull requests with 0 approvals and an admin bypass in mode `always`;
   AI-facing content is in `AGENTS.md` with tool pointers; a `README.md` at the root only; Dependabot
   security updates on; one script copy per repository, drift-checked from here.
-- Avalonia and drivable-UI lessons go to XamlQuality, family-wide.
+- A lesson goes to the narrowest list that covers it, through this repository's session (`plans/00017`,
+  decision 13). The Avalonia and drivable-UI lists are XamlQuality's.
 - DiffView sends everything it learns to this repository's session, which passes each lesson on to its
   list's owner (2026-12-24). The other repositories follow with `plans/00017`.
 - Enforce the standard `Directory.Build.props`; trimming is a goal that may roll out slowly.
@@ -2264,18 +2268,71 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 
 | Step | State |
 |---|---|
-| 1 · The rule and the size check | **under way** here |
-| 2 · The `lessons` skill | bb-skills, under a plan of its own after its plan 00023 |
-| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | bb-skills, first; the maintainer approves the text |
-| 4 · The gotchas are divided | Inspections, after step 2 |
-| 5 · The sentences in each `AGENTS.md` | after step 1 |
-| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | each in its own session, under a plan of its own |
-| 7 · The harness traps, in GraphVizDotNet | its own session, under a plan of its own |
+| 1 · The rule and the size check | **done**, 2026-12-24, below |
+| 2 · The `lessons` skill | bb-skills, asked 2026-12-24; under a plan of its own after its plan 00023 |
+| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **under way** in bb-skills: its texts are drafted and pass both tests, below. The maintainer approves the text |
+| 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
+| 5 · The sentences in each `AGENTS.md` | next, the templates first |
+| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. DiffView's starts once its move to .NET 11 is merged; QuailTail puts its place in the order to the maintainer |
+| 7 · The harness traps, in GraphVizDotNet | asked 2026-12-24; under a plan of its own, in its queue |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7 |
 | 9 · Count again | a month after steps 3, 5 and 6, and a month after step 8 |
 
 The scripts that counted, the trial's 29 files and the first cut of the harness traps are with this
-plan's session, which sends each to the session that needs it.
+plan's session, which has told bb-skills, DiffView and GraphVizDotNet where to copy them from. Inspections
+gets the 29 files with step 4.
+
+### Step 1, 2026-12-24
+
+- **`check` holds what a session loads to 40 KB,** the root `CLAUDE.md` with what it imports, and each
+  folder's own, or to the larger size `repository.json` records under `instructions`. Past it, it fails and
+  says how much to move. The change that brings the check to a repository records the sizes it finds, and
+  after that only the maintainer records or raises one.
+- **`docs/repository-conventions.md`** gains *How much a session loads*, and *Shared lessons* is written
+  anew: every list with the search that lists its entries, and how to read, write, divide and send one.
+- **Beyond decision 11, and decided here:** every `check` but a release's lists each folder's size, and a
+  release is not held to any. A record more than a tenth too high, or no longer needed, is a NOTE. So is an
+  `AGENTS.md` that no `CLAUDE.md` beside it imports, since Claude Code would never load it: rules moved out
+  of a root file into one like that would reach nobody.
+- **`check --repo` asks GitHub for each file once,** where several checks had each asked for it: over the six
+  repositories, side by side, 24 to 96 s where it took 71 to 169.
+- **The waiting lessons:** eight went to Inspections' session, five for the gotchas and three for the
+  resilience list. The harness ones wait for step 8. AutoVersioning already documents the one on its
+  timestamp.
+
+What the check says of the six, in KB, read through the API on 2026-12-24. Those over 40 record their
+sizes when they next copy the script:
+
+| Repository | The root | Its largest folders | Over 40 |
+|---|---:|---|---|
+| AppKit | 54 | `src/` 82, `tests/` 43 | all three |
+| AutoVersioning | 19 | `Abstractions/Versioning/` 10 | |
+| DiffView | 189 | `.github/` 6 | the root |
+| FileServer | 9 | `.github/` 4 | |
+| Inspections | 161 | `tests/` 35, `src/` 28 | the root |
+| JsonC | 8 | `scripts/` 3 | |
+
+**Verified:**
+- The check's 13 cases, against 32 copies of the script that each had one thing broken: every broken copy
+  fails at least one, and the unbroken one passes all.
+- The whole suite, 296 of 296; `verify-release`, all seven generated repositories.
+- `check` here conforms, and `check --repo` over the six reports the sizes above, and beside them only the
+  drift expected until they copy the script.
+- A fresh agent reviewed the change before it was committed. Its nine findings are fixed, the worst of them a
+  file that could not be read and so counted as 0 bytes, which would have passed files past the limit.
+
+### Step 3's tests, 2026-12-24
+
+Run from here on bb-skills' drafts, which are not installed yet. Every run was a fresh agent that had only its
+task and the instruction, and what it read was counted from its own record.
+
+- **Lookup passes.** Ten incidents, five for the PowerShell traps and five for the Mermaid lessons: every
+  agent named the right entry, having read 10.7 to 11.9 KB of the one list and 6.2 to 11.1 KB of the other.
+- **Prevention passes.** Of five agents with no list, five fell into the first task's trap and four into the
+  second's. None of the ten with the new instruction did, and none of the ten with the old one. The new way read
+  12 to 21 KB of the list, the old all 54.
+- **Few traps catch the current model at all:** of the 21 small PowerShell tasks tried, only three caught at
+  least three agents of five without the list.
 
 ## `plans/00016` — everything on .NET 11
 

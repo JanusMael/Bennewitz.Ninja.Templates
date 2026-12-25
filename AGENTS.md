@@ -82,11 +82,11 @@ carry goes on `verify-release`'s required list in the same change. Then run the 
 **Releasing:** `verify-release` green, then tag `vYYYY.Q.MMDD` and push; the version is the tag.
 After the run, `verify-release --published <version>` checks the package people will actually get.
 
-**Avalonia and drivable-UI lessons go to XamlQuality.** `docs/avalonia-gotchas.md` and
-`docs/ai-drivable-ui.md` in
-[JanusMael/Bennewitz.Ninja.Inspections](https://github.com/JanusMael/Bennewitz.Ninja.Inspections)
-are the one living copy of each. Send a new finding or a correction to the XamlQuality session by
-message, with the versions and the measurement or source behind it, or open an issue there when no
-session is running. Keep no copy here.
+**Passing on a lesson:** the family's sessions send this repository's session each gotcha, trap or correction that
+another repository could use. Look for it in its list, by the search that
+[Shared lessons](docs/repository-conventions.md#shared-lessons) gives, then send it whole to the list's owner by
+message, with the versions and the measurement or source behind it, and tell the sender where it went. One whose
+list is not ready stays in this session's notes until it is. What this repository learns goes the same way. Keep no
+copy here.
 
 **Every change:** update `PROGRESS.md` in the same commit. Commits are Conventional Commits.
