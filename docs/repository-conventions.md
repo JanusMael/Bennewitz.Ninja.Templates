@@ -260,6 +260,12 @@ being 1,000 bytes ([plans/00017](../plans/00017-lessons-are-read-by-entry.md), d
 - **Files that were larger when the check came** are held to a size recorded under `instructions` in
   `repository.json`, with the reason. The change that brings the check to a repository records the sizes it finds.
   After that only the maintainer records or raises one.
+- **A recorded size lifts this check's limit, not Claude Code's.** Of a folder's file, or a file it imports, that
+  passes 40,000 characters, a session with a 200K context window is given only the start, with a note to read the
+  rest itself. With a 1M window the limit is 150,000 on the current models. The root's files, which load at the
+  start, come whole
+  ([its documentation](https://code.claude.com/docs/en/memory#claude-ignores-the-end-of-my-subdirectory-claude-md),
+  since 2.1.309).
 - **A change that shrinks such files lowers the record with them.** `check` notes a record more than a tenth above
   its files, and one that 40 KB would cover.
 
@@ -297,9 +303,11 @@ do, in words its reader would search for. An entry that passes about 4 KB is usu
 heading that is cited keeps its words, and a cited entry that moves to another list leaves a line saying where to.
 
 **Divide a list only when its first lines are too many to list,** into a root and files. The root keeps the list's
-path. It is a table that says when to open each file, and holds no entry. Each file opens with one line that links
-to its root, and holds no rules of its own. The Avalonia gotchas and the harness traps are to be divided. When
-another list's first lines pass 15 KB, ask the maintainer.
+path. It is a table that says when to open each file, and holds no entry, nor any line that the list's search would
+print, since a search that prints nothing is how an agent knows that the list is divided. A heading there that other
+pages link to becomes an `<a id>`. Each file opens with one line that links to its root, and holds no rules of its
+own. The Avalonia gotchas and the harness traps are to be divided. When another list's first lines pass 15 KB, ask
+the maintainer.
 
 **Send a new lesson to the narrowest list that covers it, through this repository.** A session files into its own
 repository's lists itself. Anything else that another repository could use goes to this repository's session, by
@@ -308,7 +316,14 @@ here, or, from a repository that is not public, keep a line in its own work stat
 session looks for the lesson in its list, then passes it to the list's owner, who checks each claim before it lands
 and replies with the outcome. Where a check can hold a lesson, write the check too, and name it in the entry.
 
-Each repository's root `AGENTS.md` says where a lesson goes.
+**Say so where the work is.** Each repository's root `AGENTS.md` says where a lesson goes. An application's documents
+also say which lists to open before the work, in the `AGENTS.md` of the folder it is in, or in the root file where
+that folder has none: the gotchas before changing a view or a binding, the resilience list before changing code that
+handles events, timers, tasks, files or Rx, and the guide before changing a test that drives the UI. Each says it with
+the list's link and a command that prints its entries from GitHub, by the search above, and saves nothing. An agent
+told to fetch the file asks a tool that reads web pages, which answers with a summary, and cuts a long file short.
+One told to download it may leave the list unread, as beyond what it was asked to do. The app templates carry the
+words.
 
 ## Settings
 

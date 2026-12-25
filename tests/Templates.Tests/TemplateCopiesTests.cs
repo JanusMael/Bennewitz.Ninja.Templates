@@ -55,10 +55,25 @@ public sealed class TemplateCopiesTests
     /// by absolute URL: the generated repository has no <c>reference/</c> for a relative link to reach.
     /// </summary>
     [Fact]
-    public void Every_template_points_its_root_AGENTS_md_at_the_reference_kit()
+    public void Every_template_points_its_root_AGENTS_md_at_the_reference_kit() =>
+        EveryRootPointsAt(
+            "**Reading an upstream library's source:**",
+            "(https://github.com/JanusMael/Bennewitz.Ninja.Templates/tree/main/reference)");
+
+    /// <summary>
+    /// A lesson that another repository could use goes to its list through this repository's session
+    /// (plans/00017 decision 13), and a session in a generated repository learns that nowhere but in its
+    /// root <c>AGENTS.md</c>.
+    /// </summary>
+    [Fact]
+    public void Every_template_says_in_its_root_AGENTS_md_where_a_lesson_goes() =>
+        EveryRootPointsAt(
+            "**Passing on a lesson:** a gotcha, a trap or a correction that another repository could use goes to the "
+            + "session of [Bennewitz.Ninja.Templates](https://github.com/JanusMael/Bennewitz.Ninja.Templates) by message",
+            "(https://github.com/JanusMael/Bennewitz.Ninja.Templates/blob/main/docs/repository-conventions.md#shared-lessons)");
+
+    private static void EveryRootPointsAt(string entry, string link)
     {
-        const string Entry = "**Reading an upstream library's source:**";
-        const string Link = "(https://github.com/JanusMael/Bennewitz.Ninja.Templates/tree/main/reference)";
         string root = RepoRoot();
 
         string[] templates = [.. Directory.GetDirectories(Path.Combine(root, "templates"))
@@ -67,10 +82,86 @@ public sealed class TemplateCopiesTests
 
         string[] lacking = [.. templates
             .Select(template => Path.Combine(template, "AGENTS.md"))
-            .Where(path => !File.Exists(path) || File.ReadAllText(path) is var text && !(text.Contains(Entry, StringComparison.Ordinal) && text.Contains(Link, StringComparison.Ordinal)))
+            .Where(path => !File.Exists(path) || OnOneLine(File.ReadAllText(path)) is var text && !(text.Contains(entry, StringComparison.Ordinal) && text.Contains(link, StringComparison.Ordinal)))
             .Select(path => Path.GetRelativePath(root, path))];
 
-        Assert.True(lacking.Length == 0, $"Each needs the checklist entry {Entry} with the link {Link}: {string.Join(", ", lacking)}");
+        Assert.True(lacking.Length == 0, $"Each needs the checklist entry {entry} with the link {link}: {string.Join(", ", lacking)}");
+    }
+
+    /// <summary>A text as a reader takes it, wherever its lines were wrapped.</summary>
+    private static string OnOneLine(string text) => Regex.Replace(text, @"\s+", " ");
+
+    /// <summary>
+    /// Nothing but the <c>AGENTS.md</c> of the folder it works in sends a session to a list of lessons
+    /// (plans/00017 decision 8). Every app template's <c>src/AGENTS.md</c> names the resilience list, and
+    /// that of one with views the gotchas too, with the drivable-UI guide in <c>tests/AGENTS.md</c>: each
+    /// before the work it is for, and with the command that prints its entries from GitHub, by the search
+    /// that <i>Shared lessons</i> gives. A session sent to a list without a search reads it whole. Told to
+    /// fetch a list, four agents of five asked a tool that reads web pages, which answers with a summary,
+    /// and cut the gotchas off in the 51st of their 150 entries. Told to download it, three of five left it
+    /// unread.
+    /// </summary>
+    [Fact]
+    public void Every_app_template_names_the_lists_to_open_before_the_work()
+    {
+        string root = RepoRoot();
+        string conventions = File.ReadAllText(Path.Combine(root, "docs", "repository-conventions.md")).ReplaceLineEndings("\n");
+        Assert.Contains("\n### Shared lessons\n", conventions, StringComparison.Ordinal);
+
+        // Shared lessons' rows for the lists that stand on GitHub: a list's file, its link, its search.
+        Dictionary<string, (string Link, string Search)> lists = Regex
+            .Matches(conventions, @"^\|[^|]+\|[^|]+\| \[`docs/([\w-]+\.md)`\]\(([^)]+)\)[^|]*\| `([^`]+)`", RegexOptions.Multiline)
+            .ToDictionary(row => row.Groups[1].Value, row => (row.Groups[2].Value, row.Groups[3].Value));
+
+        // bbpkg generates a package, not an app.
+        string[] apps = [.. Directory.GetDirectories(Path.Combine(root, "templates"))
+            .Where(directory => Directory.Exists(Path.Combine(directory, ".template.config")))
+            .Select(directory => Path.GetFileName(directory))
+            .Where(template => template != "bbpkg")];
+
+        // An app has views when it takes Avalonia.
+        string[] withViews = [.. apps
+            .Where(app => File.ReadAllText(Path.Combine(root, "templates", app, "Directory.Packages.props"))
+                .Contains("Include=\"Avalonia\"", StringComparison.Ordinal))];
+        Assert.Contains("bbavalonia", withViews);
+
+        (string File, string List, string Work)[] needed =
+        [
+            .. apps.Select(app => ($"templates/{app}/src/AGENTS.md", "exception-resilience.md", "code that handles events, timers, tasks, files or Rx")),
+            .. withViews.Select(app => ($"templates/{app}/src/AGENTS.md", "avalonia-gotchas.md", "a view or a binding")),
+            .. withViews.Select(app => ($"templates/{app}/tests/AGENTS.md", "ai-drivable-ui.md", "a test that drives the UI")),
+        ];
+
+        List<string> lacking = [];
+        foreach ((string file, string list, string work) in needed)
+        {
+            (string link, string search) = lists[list];
+            string text = File.ReadAllText(Path.Combine(root, file)).ReplaceLineEndings("\n");
+
+            // One instruction: from its bold opening to the end of its paragraph or of its bullet.
+            string? instruction = Regex.Matches(text, @"\*\*Before changing (?:(?!\n\n|\n- ).)+", RegexOptions.Singleline)
+                .Select(match => match.Value)
+                .FirstOrDefault(instruction => instruction.Contains($"({link})", StringComparison.Ordinal)
+                    && OnOneLine(instruction).StartsWith($"**Before changing {work},**", StringComparison.Ordinal));
+
+            if (instruction is null)
+            {
+                lacking.Add($"{file} has no \"**Before changing {work},**\" that links {link}");
+            }
+            else
+            {
+                string raw = link
+                    .Replace("https://github.com/", "https://raw.githubusercontent.com/", StringComparison.Ordinal)
+                    .Replace("/blob/", "/", StringComparison.Ordinal);
+                string command = $"`curl -fsSL {raw} | grep -n '{search}'`";
+                if (!instruction.Contains(command, StringComparison.Ordinal))
+                {
+                    lacking.Add($"{file} sends to {list} without the command that prints its entries, {command}");
+                }
+            }
+        }
+
+        Assert.True(lacking.Count == 0, string.Join("; ", lacking));
     }
 
     /// <summary>
