@@ -6,16 +6,16 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-25, when DiffView had moved to .NET 11.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-26, when `2026.4.1227` was released.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
-templates, not released yet. The family sessions have been asked for their parts, and as step 5 reaches `main`
-each is sent its words, with how to record a size where it needs one. Step 3's texts are bb-skills' and wait for
-the maintainer. **Next here:** a release, on the maintainer's word, since only that puts step 5 into new
-repositories; otherwise nothing until one of the sessions answers. This plan's session, *Plan splitting the
-family's lessons documents*, then owes the tasks for step 7's test, decisions 6 and 7 in the conventions once
-step 2 is in, and step 9's count.
+templates, both released in `2026.4.1227`. The family's sessions have been asked for their parts, and the six
+that step 5 concerns were sent its words on 2026-12-25, with how to record a size where one needs it. Step 3's
+texts are bb-skills', and wait for the maintainer, as DiffView's plan for its part of step 6 does.
+**Next here:** nothing until one of the sessions answers. This plan's session, *Plan splitting the family's
+lessons documents*, then owes the tasks for step 7's test, decisions 6 and 7 in the conventions once step 2 is
+in, and step 9's count.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -29,10 +29,10 @@ section):
      Every other repository moves in its own session. `check --repo` from here fails each on `drift`
      until it takes the new `repo-conventions.cs`, which it can do while still on .NET 10.
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
-     not released yet. AppKit, Inspections, JsonC and DiffView still have it on, and were told on
-     2026-12-24 to turn it off at their next change of packages.
-   - **CodeQuality and XamlQuality are at `2026.4.1224`** (2026-12-24, their section below), not
-     released yet.
+     released in `2026.4.1227`. AppKit, Inspections, JsonC and DiffView still have it on, and were
+     told on 2026-12-24 to turn it off at their next change of packages.
+   - **CodeQuality and XamlQuality are at `2026.4.1224`** (2026-12-24, their section below),
+     released in `2026.4.1227`.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -101,6 +101,12 @@ section):
    - Its exemption from `release-target` lapses on `2027-01-01`.
    - The session suggested that `release-target.cs` refuse a version below the latest published
      one. The maintainer took it on 2026-11-11, and `2026.4.1113` shipped it.
+
+**When `bbavalonia` leaves Avalonia 12.1.6:** from 12.2.0 Avalonia marks `Avalonia.DesignerSupport`
+trimmable (Inspections' `docs/avalonia-gotchas.md`), so the seven warnings in `trim-warnings.txt` are gone, and
+CI's `trim` job fails until that file changes with the pins. They are also the template's proof that ILLink
+analysed Avalonia, so the raise needs another. Measured 2026-12-26 on an app from `2026.4.1227`, published for
+`win-x64`: seven warnings and 22.4 MB on 12.1.6, none and 22.0 MB on 12.2.2.
 
 **Waiting on others:**
 - bleedink.com: its `/version` reads `AssemblyInformationalVersion`, so it answers "Built with ♥";
@@ -2299,8 +2305,8 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 | 2 · The `lessons` skill | bb-skills, asked 2026-12-24; under a plan of its own after its plan 00023 |
 | 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **under way** in bb-skills: its texts are drafted and pass both tests, below. The maintainer approves the text |
 | 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
-| 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below. Each other repository takes them at its next change, AutoVersioning, FileServer and JsonC at their next sync from here |
-| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. DiffView's starts once its move to .NET 11 is merged; QuailTail puts its place in the order to the maintainer |
+| 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; AutoVersioning, FileServer and JsonC take them at their next sync from here |
+| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. DiffView's is drafted, its plan 00041, and waits for the maintainer; QuailTail puts its place in the order to the maintainer |
 | 7 · The harness traps, in GraphVizDotNet | asked 2026-12-24; under a plan of its own, in its queue |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7 |
 | 9 · Count again | a month after steps 3, 5 and 6, and a month after step 8 |
@@ -3636,6 +3642,29 @@ what was added on 2026-11-12 and 13, released as `2026.4.1113` on 2026-11-13 (it
   `bbweb` 14, `bbweb --blazor` 17, `bbapi` 15, `bbconsole` 14 with SIGINT skipped on Windows, every app
   published for win-x64 and run. Its `resolve` step read nuget.org itself for `Bennewitz.Ninja.Widget`
   and `Bennewitz.Ninja.Linter`, which it has never seen, and resolved both.
+
+## Release `2026.4.1227`
+
+Released on the maintainer's word of 2026-12-26, on the condition that every check on `main` was green, macOS
+included. It carries:
+
+- **`plans/00017`'s steps 1 and 5:** `check` holds what a session loads to 40 KB, each app template names the
+  lists of lessons to open before the work, and every template says where a new lesson goes.
+- **`CentralPackageTransitivePinningEnabled` off in `bbpkg`**, so a package lists only what its project
+  references.
+- **CodeQuality and XamlQuality `2026.4.1224`.**
+
+Tag `v2026.4.1227` at `f61e32e`, pushed at 00:47 UTC on 2026-12-27, the day it is named for.
+
+- `main`'s CI passed all three jobs on that commit, `verify-release` among them. `reference-macos` had got no
+  runner on 2026-12-25, and passed when it was run again the next day.
+- The release workflow, dispatched first with the version blank, logged in to nuget.org and published nothing:
+  [52008632931](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/52008632931).
+- The release run,
+  [52033625205](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/52033625205),
+  succeeded, and nuget.org listed the package by 00:59 UTC.
+- `verify-release --published 2026.4.1227` passes, installed from nuget.org: all 7 generated repositories build,
+  pass their tests and publish for `win-x64`.
 
 ## Release `2026.4.1217`
 
