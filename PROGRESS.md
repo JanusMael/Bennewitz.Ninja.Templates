@@ -11,8 +11,9 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
 templates, both released in `2026.4.1227`. The family's sessions have been asked for their parts, and the six
-that step 5 concerns were sent its words on 2026-12-25, with how to record a size where one needs it. Step 3's
-texts are bb-skills', and wait for the maintainer, as DiffView's plan for its part of step 6 does.
+that step 5 concerns were sent its words on 2026-12-25, with how to record a size where one needs it. Step 3 is
+in bb-skills since 2026-12-28, every text approved, and waits to be installed. DiffView's plan for its part of
+step 6 waits for the maintainer.
 **Next here:** nothing until one of the sessions answers. This plan's session, *Plan splitting the family's
 lessons documents*, then owes the tasks for step 7's test, decisions 6 and 7 in the conventions once step 2 is
 in, and step 9's count.
@@ -2337,12 +2338,12 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 |---|---|
 | 1 · The rule and the size check | **done**, 2026-12-24, below |
 | 2 · The `lessons` skill | bb-skills, asked 2026-12-24; under a plan of its own after its plan 00023 |
-| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **under way** in bb-skills: its texts are drafted and pass both tests, below. The maintainer approves the text |
+| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **in bb-skills** since 2026-12-28, every text approved by the maintainer. Left, on each machine: the install, and after it the global `CLAUDE.md`'s section, whose text is approved too |
 | 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
 | 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; AutoVersioning, FileServer and JsonC take them at their next sync from here |
 | 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. DiffView's is drafted, its plan 00041, and waits for the maintainer; QuailTail puts its place in the order to the maintainer |
 | 7 · The harness traps, in GraphVizDotNet | asked 2026-12-24; under a plan of its own, in its queue |
-| 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7 |
+| 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7. Its `SLOW-CHECKS.md` has had three lessons to move since 2026-12-28, where the plan counts two |
 | 9 · Count again | a month after steps 3, 5 and 6, and a month after step 8 |
 
 The scripts that counted, the trial's 29 files and the first cut of the harness traps are with this
@@ -2390,8 +2391,8 @@ sizes when they next copy the script:
 
 ### Step 3's tests, 2026-12-24
 
-Run from here on bb-skills' drafts, which are not installed yet. Every run was a fresh agent that had only its
-task and the instruction, and what it read was counted from its own record.
+Run from here on bb-skills' drafts, before any was approved or installed. Every run was a fresh agent that had
+only its task and the instruction, and what it read was counted from its own record.
 
 - **Lookup passes.** Ten incidents, five for the PowerShell traps and five for the Mermaid lessons: every
   agent named the right entry, having read 10.7 to 11.9 KB of the one list and 6.2 to 11.1 KB of the other.
@@ -2400,6 +2401,9 @@ task and the instruction, and what it read was counted from its own record.
   12 to 21 KB of the list, the old all 54.
 - **Few traps catch the current model at all:** of the 21 small PowerShell tasks tried, only three caught at
   least three agents of five without the list.
+- **What landed is what was tested.** bb-skills' `681c37e`, of 2026-12-28, has the four drafts unchanged, with
+  traps 88 and 89 added to the PowerShell list; `beb29ec` adds trap 90. Every one of the 90 traps and 47 Mermaid
+  lessons now ends its title on its first line, which is all that a search shows.
 
 ### Step 5 in the templates, 2026-12-24
 
