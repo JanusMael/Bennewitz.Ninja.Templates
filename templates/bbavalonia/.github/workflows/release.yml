@@ -76,8 +76,8 @@ jobs:
       fail-fast: true
       matrix:
         # Every runtime identifier publishes from Linux: none of them compiles native code, so no
-        # runner of that platform is needed. Measured when this template was made: the same seven
-        # ILLink warnings on all six.
+        # runner of that platform is needed. Measured on Avalonia 12.2.2: the same ILLink
+        # warning on all six.
         rid: [ win-x64, win-arm64, linux-x64, linux-arm64, osx-x64, osx-arm64 ]
 
     steps:

@@ -5,7 +5,7 @@ File-based C# apps, run with `dotnet run --file`. Each is compiled with this rep
 
 | Script | What it does | Run by |
 |---|---|---|
-| `check-trim-warnings.cs` | Compares a trimmed publish's ILLink warnings with `src/AppStem/trim-warnings.txt`, failing on a change in either direction | CI's `trim` job, and the release for every platform |
+| `check-trim-warnings.cs` | Reads a trimmed publish's log: fails if Avalonia was not trimmed, or if the ILLink warnings differ from `src/AppStem/trim-warnings.txt` in either direction | CI's `trim` job, and the release for every platform |
 | `repo-conventions.cs` | Checks, and applies, the family's repository conventions: documentation, build properties, GitHub settings and rulesets | CI's `conventions` job, the release, and the maintainer |
 
 ## Rules

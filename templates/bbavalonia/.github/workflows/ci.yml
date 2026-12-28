@@ -36,7 +36,8 @@ jobs:
 
   # ⭐ The trimmed publish a release makes, on every push. The analyser in `build` cannot see compiled
   # XAML or the dependencies; ILLink can, and its warnings are held to src/AppStem/trim-warnings.txt
-  # in both directions: a new one is a hazard, a missing one means ILLink stopped analysing Avalonia.
+  # in both directions: a new one is a hazard, a missing one means its warnings stopped reaching the
+  # log. The same step fails if Avalonia was not trimmed.
   trim:
     runs-on: ubuntu-latest
 

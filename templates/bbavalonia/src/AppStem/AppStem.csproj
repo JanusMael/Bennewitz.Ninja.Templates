@@ -44,4 +44,15 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Bennewitz.Ninja.AppServices.Avalonia" />
   </ItemGroup>
+
+  <!-- ⭐ The proof that Avalonia was trimmed, which its own warnings gave until 12.2.0 removed the last of
+       them. scripts/check-trim-warnings.cs finds these two files through the publish's log, and fails
+       where the line is missing or the trimmed copy is no smaller. -->
+  <Target Name="ReportTrimming" AfterTargets="ILLink">
+    <ItemGroup>
+      <_AvaloniaBase Include="@(ManagedAssemblyToLink->WithMetadataValue('Filename', 'Avalonia.Base'))" />
+    </ItemGroup>
+    <Message Importance="high"
+             Text="Trimmed Avalonia.Base: @(_AvaloniaBase->'$([System.IO.Path]::GetFullPath('$(IntermediateLinkDir)', '$(MSBuildProjectDirectory)'))%(Filename)%(Extension)') from @(_AvaloniaBase->'%(FullPath)')" />
+  </Target>
 </Project>

@@ -14,7 +14,7 @@ namespace Bennewitz.Ninja.AppStem.Headless.Tests.Session;
 /// <remarks>
 /// <para>
 /// ⛔ <b>Avalonia gives <see cref="Dispatcher.UIThread"/> to whichever thread reads it first</b>
-/// (Avalonia 12.1.6: the <c>Dispatcher</c> constructor does <c>s_uiThread ??= this</c>). Under the
+/// (Avalonia 12.2.2: the <c>Dispatcher</c> constructor does <c>s_uiThread ??= this</c>). Under the
 /// default <c>PerTest</c> isolation the session clears that field at the start of every dispatch and
 /// rebuilds the app, so a background thread that reads <c>Dispatcher.UIThread</c> during the rebuild
 /// takes the UI thread, and the test fails with "the calling thread cannot access this object". App
