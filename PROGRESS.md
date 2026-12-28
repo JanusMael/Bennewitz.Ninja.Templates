@@ -15,8 +15,8 @@ that step 5 concerns were sent its words on 2026-12-25, with how to record a siz
 in bb-skills since 2026-12-28, every text approved, and waits to be installed. DiffView's plan for its part of
 step 6 waits for the maintainer.
 **Next here:** nothing until one of the sessions answers. This plan's session, *Plan splitting the family's
-lessons documents*, then owes the tasks for step 7's test, decisions 6 and 7 in the conventions once step 2 is
-in, and step 9's count.
+lessons documents*, gave GraphVizDotNet's the tasks for step 7's test on 2026-12-28. It still owes decisions 6
+and 7 in the conventions once step 2 is in, and step 9's count.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -2342,7 +2342,7 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 | 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
 | 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; AutoVersioning, FileServer and JsonC take them at their next sync from here |
 | 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. DiffView's is drafted, its plan 00041, and waits for the maintainer; QuailTail puts its place in the order to the maintainer |
-| 7 · The harness traps, in GraphVizDotNet | asked 2026-12-24; under a plan of its own, in its queue |
+| 7 · The harness traps, in GraphVizDotNet | **under way** there, under its plan 00011, approved 2026-12-28. The five tasks that test its first entries went to its session that day, below |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7. Its `SLOW-CHECKS.md` has had three lessons to move since 2026-12-28, where the plan counts two |
 | 9 · Count again | a month after steps 3, 5 and 6, and a month after step 8 |
 
@@ -2404,6 +2404,23 @@ only its task and the instruction, and what it read was counted from its own rec
 - **What landed is what was tested.** bb-skills' `681c37e`, of 2026-12-28, has the four drafts unchanged, with
   traps 88 and 89 added to the PowerShell list; `beb29ec` adds trap 90. Every one of the 90 traps and 47 Mermaid
   lessons now ends its title on its first line, which is all that a search shows.
+
+### The tasks for step 7's test, 2026-12-28
+
+Written here, since the plan has them come from a session that has not worked on that list. Each of the five is
+a small job in a test project made for them, and walks into a trap of the list's first file, the one on
+processes. A task counts once an agent without the list has walked into its trap.
+
+- **All five count.** Of 15 fresh agents, on Sonnet 5.6 and with the global `CLAUDE.md`, 11 walked in: 3 of 3,
+  2 of 2, 2 of 3, 2 of 4 and 2 of 3. In the project's final form it was five of five, one for each task.
+- **What an agent can see for itself, it looks for.** Ten more runs, on three other traps of that file, caught
+  nobody: a stopped task that leaves its children running, a stopped mutation run that leaves a break in the
+  source, and a wait for words that never come. What caught them is what only Windows knows: a program outside
+  the Job object that should end it, and a crash that Windows does not record. An entry earns its place most
+  surely where nothing on the screen gives the trap away, which bears on what step 8 takes.
+- **A skill has to be tried in a session started inside the test project.** An agent that a session elsewhere
+  starts is not offered that project's skills, even when the project lies below that session's folder.
+- **Judged by running what each agent left,** by a judge for each task that was seen to give both verdicts.
 
 ### Step 5 in the templates, 2026-12-24
 
