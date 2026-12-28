@@ -1870,8 +1870,9 @@ The script now also counts `IL2104`, which is all that a dependency's warnings a
 | `Avalonia.Base` kept whole | fails: not trimmed |
 | Avalonia `12.1.6`, whose `DesignerSupport` still warns | fails on the new warnings, with `TrimmerSingleWarn` off and on |
 
-`verify-release` passes on Windows for all 7 generated repositories, the trimmed app run with `--smoke` and
-`--version` among them, and all 298 of this repository's tests pass.
+`verify-release` passes on Windows for all 7 generated repositories, and all 298 of this repository's tests
+pass. It runs the trimmed app only with `--version`; with `--smoke`, run by hand, the app on `12.2.2` opened its
+window and exited 0.
 
 ⚠ **The template engine evaluates `Condition` attributes in a project file itself.** An item in the target with
 `Condition="'%(Filename)' == 'Avalonia.Base'"` was missing from the generated project, with no message. Every
