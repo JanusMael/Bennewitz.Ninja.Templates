@@ -243,9 +243,11 @@ Case[] cases =
         [
             .. common,
             .. app,
-            // The trim-warning baseline and the script that holds the publish to it, in both directions.
+            // The trim-warning baseline, the script that holds the publish to it in both directions, and
+            // the hazard kept on purpose whose warning the baseline expects.
             Path.Combine("scripts", "check-trim-warnings.cs"),
             Path.Combine("src", "{0}", "trim-warnings.txt"),
+            Path.Combine("src", "{0}", "TrimCanary.cs"),
             // The headless tests' own project, isolated per assembly, and the fixture that gives the
             // session's thread the UI dispatcher before any test runs.
             Path.Combine("tests", "{0}.Headless.Tests", "{0}.Headless.Tests.csproj"),

@@ -29,7 +29,7 @@ on GitHub Releases. Generated from the `bbavalonia` template in Bennewitz.Ninja.
 | Invariant | Failure if broken | Guarded by |
 |---|---|---|
 | Bindings are compiled: `AvaloniaUseCompiledBindingsByDefault`, and `x:DataType` on every view | A reflection binding works in a debug run and does nothing in the trimmed release, silently | `AppStem.csproj`; the trim analyser in every build |
-| A trimmed publish's ILLink warnings equal `src/AppStem/trim-warnings.txt` | A new trim hazard ships, or ILLink stops analysing Avalonia and nobody notices | CI's `trim` job; the release, for every platform |
+| A trimmed publish trims Avalonia, and its ILLink warnings equal `src/AppStem/trim-warnings.txt` | A new trim hazard ships, or the publish stops trimming, or stops warning, and nobody notices | CI's `trim` job; the release, for every platform |
 | Every interactive control has an `AutomationId` and an automation `Name` | An agent, a test or a screen reader cannot find or announce it | `AutomationNameTests` (BNXQ1001, BNXQ1002, BNXQ1007) |
 | Every input control has a tooltip | A person pointing at it is left guessing what it does | `AutomationNameTests` (BNXQ1011) |
 | The app is not packable, and any packable project is in `packages.push` or `packages.local` | A package nobody chose is published, permanently | `PackagingTests` |

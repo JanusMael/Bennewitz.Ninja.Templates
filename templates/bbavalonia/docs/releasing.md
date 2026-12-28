@@ -28,14 +28,15 @@ The workflow runs, in order: `Refuse to release a repository the conventions rej
 
 ## When a publish reports a new trim warning
 
-`Compare warnings with the baseline` fails on any change to the set in
-`src/AppStem/trim-warnings.txt`, in either direction.
+`Compare warnings with the baseline` fails when Avalonia was not trimmed, and on any change to the
+set in `src/AppStem/trim-warnings.txt`, in either direction.
 
 - **A new warning** is a trim hazard: code that the trimmed build may break. Fix the cause when it
   is this app's; when it is a dependency's, decide whether to ship it, and if so add the line to the
   baseline with the reason, in a commit of its own.
-- **A missing warning** means the baseline is stale or ILLink stopped analysing something. Find out
-  which before removing the line.
+- **A missing warning** means the baseline is stale or ILLink's warnings no longer reach the log. Find
+  out which before removing the line, and never remove `TrimCanary`'s: that hazard is there on
+  purpose, so that a publish with its warnings switched off can't pass as a clean one.
 
 ## Checking what shipped
 

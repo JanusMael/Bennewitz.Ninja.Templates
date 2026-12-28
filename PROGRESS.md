@@ -6,7 +6,7 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-26, when `2026.4.1227` was released.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-28, when `bbavalonia` moved to Avalonia `12.2.2`.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
@@ -102,11 +102,8 @@ section):
    - The session suggested that `release-target.cs` refuse a version below the latest published
      one. The maintainer took it on 2026-11-11, and `2026.4.1113` shipped it.
 
-**When `bbavalonia` leaves Avalonia 12.1.6:** from 12.2.0 Avalonia marks `Avalonia.DesignerSupport`
-trimmable (Inspections' `docs/avalonia-gotchas.md`), so the seven warnings in `trim-warnings.txt` are gone, and
-CI's `trim` job fails until that file changes with the pins. They are also the template's proof that ILLink
-analysed Avalonia, so the raise needs another. Measured 2026-12-26 on an app from `2026.4.1227`, published for
-`win-x64`: seven warnings and 22.4 MB on 12.1.6, none and 22.0 MB on 12.2.2.
+**`bbavalonia` is on Avalonia `12.2.2`** and Semi.Avalonia `12.2.0` since 2026-12-28 (its section below),
+not released yet.
 
 **Waiting on others:**
 - bleedink.com: its `/version` reads `AssemblyInformationalVersion`, so it answers "Built with ♥";
@@ -1844,6 +1841,42 @@ references the package, resolves `10.0.14`, and passes 23 of 23 tests.
 
 **Verified** on Windows, SDK `11.0.101`: `verify-release` passes for all 7 generated repositories, all
 283 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
+## `bbavalonia` on Avalonia `12.2.2` — outside the plans
+
+On the maintainer's word of 2026-12-28. Avalonia, `.Desktop`, `.Fonts.Inter` and `.Headless` move from `12.1.6`
+to `12.2.2`, and Semi.Avalonia from `12.1.0.1` to `12.2.0`, which requires Avalonia `12.2.0`.
+
+**The trimming check needed a new proof.** From 12.2.0 Avalonia marks `Avalonia.DesignerSupport` trimmable
+(Inspections' `docs/avalonia-gotchas.md`), so the seven warnings that `trim-warnings.txt` expected are gone.
+They had shown two things at once, and each now has a proof of its own:
+
+- **ILLink's warnings reach the check:** `TrimCanary.cs`, a hazard kept on purpose and never called. Its
+  warning is the baseline's one line, and the script refuses a baseline that expects none.
+- **Avalonia was trimmed:** the project's `ReportTrimming` target names `Avalonia.Base.dll` before and after
+  ILLink in the publish's log, and the script fails unless the second is smaller.
+
+The script now also counts `IL2104`, which is all that a dependency's warnings amount to where
+`TrimmerSingleWarn` is on. It matched only the detailed form, which the seven lines had hidden.
+
+**Measured on Windows, SDK 11.0.101,** each on an app of its own generated from this tree:
+
+| Publish | The check |
+|---|---|
+| Each of the six platforms a release ships | passes; `Avalonia.Base` goes from 2,630,144 bytes to between 1,852,928 and 1,876,992 |
+| `TrimmerSingleWarn` on | passes: the canary is the app's own, and is still named in full |
+| `PublishTrimmed` off | fails: ILLink did not run |
+| `SuppressTrimAnalysisWarnings` on | fails: the canary's warning is missing |
+| `Avalonia.Base` kept whole | fails: not trimmed |
+| Avalonia `12.1.6`, whose `DesignerSupport` still warns | fails on the new warnings, with `TrimmerSingleWarn` off and on |
+
+`verify-release` passes on Windows for all 7 generated repositories, the trimmed app run with `--smoke` and
+`--version` among them, and all 298 of this repository's tests pass.
+
+⚠ **The template engine evaluates `Condition` attributes in a project file itself.** An item in the target with
+`Condition="'%(Filename)' == 'Avalonia.Base'"` was missing from the generated project, with no message. Every
+condition that the templates do carry, all of them on `$(…)`, was found in what they generate, all seven
+variants compared. Select items with `WithMetadataValue` instead.
 
 ## What a sync cannot bring in: two `check` rules — outside the plans
 

@@ -16,6 +16,7 @@ view models and logging through Bennewitz.Ninja.AppServices.
 | `AppStem/Theme/Palette.cs` | The keys of the brushes `App.axaml` declares, and `Palette.Brush`, the one lookup of them in code |
 | `AppStem/ResourceKeyAttribute.cs` | `Bennewitz.Ninja.ResourceKeyAttribute`, declared once, which marks a helper's key parameter |
 | `AppStem/trim-warnings.txt` | The ILLink warnings a trimmed publish is expected to produce |
+| `AppStem/TrimCanary.cs` | A trim hazard kept on purpose and never called, whose warning proves that ILLink's warnings reach the check |
 
 ## Before you change code here
 
