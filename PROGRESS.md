@@ -26,17 +26,17 @@ section):
    - **DiffView has moved**, 2026-12-25, the first of step 4.
    - **Step 3, telling each family session, is under way**: AppKit, Inspections, ClaudeForge and
      DiffView have answered. ClaudeForge moves after AgentForge has its own repository, and AppKit
-     and JsonC wait for both of those. bleedink.com and AutoVersioning were told on 2026-12-30, and
-     chisel and ObexNet each wait on a task card for the maintainer to start.
+     and JsonC wait for both of those. AutoVersioning moved on 2026-12-30. bleedink.com is
+     ready and waits to know its server's processor, and chisel and ObexNet each wait on a task card
+     for the maintainer to start.
      Every other repository moves in its own session. `check --repo` from here fails each on `drift`
      until it takes the new `repo-conventions.cs`, which it can do while still on .NET 10.
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
      released in `2026.4.1227`. AppKit, Inspections, JsonC and DiffView have turned it off too,
      read from their `main` on 2026-12-30.
-   - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), not released yet.
+   - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), released in `2026.4.1230`.
      XamlQuality is at `2026.4.1224`, released in `2026.4.1227`.
-   - **The next release is approved** (the locked decisions, 2026-12-30): once `bbavalonia` has the
-     two rules for apps that open files, on encodings and on window titles.
+   - **`2026.4.1230` is out** (its section below), the latest release. Nothing waits for the next one.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -107,7 +107,7 @@ section):
      one. The maintainer took it on 2026-11-11, and `2026.4.1113` shipped it.
 
 **`bbavalonia` is on Avalonia `12.2.2`** and Semi.Avalonia `12.2.0` since 2026-12-28 (its section below),
-not released yet.
+released in `2026.4.1230`.
 
 **Waiting on others:**
 - bleedink.com: its `/version` reads `AssemblyInformationalVersion`, so it answers "Built with ♥";
@@ -2537,7 +2537,7 @@ same day, 2028-11-14.
 |---|---|
 | 1 · This repository and the templates | **done**, 2026-12-16 |
 | 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
-| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; bleedink.com and AutoVersioning were told on 2026-12-30; JsonC and FileServer are told when their turn comes |
+| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; bleedink.com and AutoVersioning answered on 2026-12-30; chisel and ObexNet wait on their task cards; JsonC and FileServer are told when their turn comes |
 | 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; **DiffView's is done**, 2026-12-25, below |
 | 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | They wait for AgentForge too: the drift below. AppServices' wait for DiffView is over |
 | 6 · AssemblyQuality and XamlQuality | |
@@ -2578,11 +2578,23 @@ that can move:** bleedink.com and AutoVersioning were sent what to change, read 
 chisel and ObexNet, which have no session, each have a task card that says the same. **Not told yet:** JsonC,
 which waits for ClaudeForge and AgentForge, and FileServer, which waits for bleedink.com.
 
-- **bleedink.com's server is shared Windows hosting**, so its processor cannot be read from
-  `/proc/cpuinfo`. Its session was asked to settle that first.
+- **bleedink.com answered the same day: its code is ready, and it stays on `net10.0`** until its server's
+  processor is known, which takes a small change and a deploy that wait for the maintainer. In a scratch clone
+  on SDK `11.0.101` all 293 of its tests pass, FileServer `2026.9.23` as it is, and its self-contained publish
+  starts and answers; in-process under IIS on the host is not tested. **It found that a processor can be new
+  enough to start .NET 11 and still start it slowly**, now in `docs/repository-conventions.md`.
 - **chisel loads the MSBuild of the SDK it finds**, so its card asks first what the move does to
   someone who has only SDK 10.
-- **AutoVersioning** moves its test project alone; what it ships stays on `netstandard2.0`.
+- **AutoVersioning has moved**, the same day, at `5fcf10b`: its test project, its fixtures and its CI. What it
+  ships stays on `netstandard2.0`, so there is no release. All 133 of its tests pass by its session's account,
+  and from here its CI on `main` is green and `check --repo` conforms. Its harness `StampSpread` still builds
+  `net10.0` projects, which its session was told.
+  - **No test of its package builds a consumer on an older framework any more**, though the package supports
+    .NET Framework 4.6.1 and up. The maintainer chose one framework everywhere, over its session's advice to
+    leave the fixtures on `net10.0`; it is noted in its `Tests/AGENTS.md`.
+  - **It found two things missing from what it was sent**, now in `docs/repository-conventions.md`: a target
+    held in a test as part of an output path moves with the projects that test builds, and prose names the
+    target too.
 
 What AppKit and Inspections answered, each from a throwaway copy on `net11.0` with SDK `11.0.101` on
 Windows. Neither tried Linux, macOS or its workflows, and nothing below was run again from here.
@@ -3761,6 +3773,28 @@ what was added on 2026-11-12 and 13, released as `2026.4.1113` on 2026-11-13 (it
   `bbweb` 14, `bbweb --blazor` 17, `bbapi` 15, `bbconsole` 14 with SIGINT skipped on Windows, every app
   published for win-x64 and run. Its `resolve` step read nuget.org itself for `Bennewitz.Ninja.Widget`
   and `Bennewitz.Ninja.Linter`, which it has never seen, and resolved both.
+
+## Release `2026.4.1230`
+
+Released on the maintainer's word of 2026-12-30 (the locked decisions), once both of the day's changes were in,
+`main` was green and `verify-release` passed. It carries:
+
+- **`bbavalonia` on Avalonia `12.2.2`** and Semi.Avalonia `12.2.0`, with the new proof that a publish trims.
+- **Two rules for an app that opens files**, on encodings and on window titles, in `bbavalonia`'s guide.
+- **CodeQuality `2026.4.1230`** in every template.
+
+Tag `v2026.4.1230` at `c0ca1e6`, pushed at 19:48 UTC on the day it is named for.
+
+- `verify-release` passed on that commit before the tag, on Windows, for all 7 generated repositories, and all
+  three jobs of `main`'s CI passed on it. `reference-macos` got no runner there the first time, and passed when
+  it was run again.
+- The release workflow, dispatched first with the version blank, logged in to nuget.org and published nothing:
+  [52823308364](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/52823308364).
+- The release run,
+  [52826955407](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/52826955407),
+  succeeded at 20:02 UTC, its macOS job after 10 minutes' wait, and nuget.org listed the package by 20:14 UTC.
+- `verify-release --published 2026.4.1230` passes, installed from nuget.org: all 7 generated repositories build,
+  pass their tests and publish for `win-x64`.
 
 ## Release `2026.4.1227`
 
