@@ -476,6 +476,16 @@ off, and no library needs two targets.
 the one it runs on. On Linux, `/proc/cpuinfo` lists `cx16`, `lahf_lm`, `popcnt`, `pni`, `sse4_1`,
 `sse4_2` and `ssse3`. An app whose server lacks one stays on `net10.0`.
 
+**Then ask whether it is `x86-64-v3` too, where the app starts often or on little processor time.** On Windows
+and Linux, .NET 11's precompiled code, the framework's own included, is built for `x86-64-v3`, where .NET 10's
+was built for `x86-64-v2`. A server with only v2 runs the app and compiles that code again at each start. With
+AVX2 switched off (`DOTNET_EnableAVX2=0`) bleedink.com's site took 2.57 s to its first answer and not 0.87 s, and
+2.67 s of processor time and not 0.92 s, medians of five starts; on .NET 10 the switch cost nothing. The flags v3
+adds are `avx`, `avx2`, `bmi1`, `bmi2`, `f16c`, `fma`, `movbe` and `abm`, which is LZCNT. Microsoft's
+[page on the requirements](https://learn.microsoft.com/en-us/dotnet/core/compatibility/jit/11/minimum-hardware-requirements)
+has the table, Arm's included. A Windows server has no `/proc/cpuinfo`:
+`System.Runtime.Intrinsics.X86.X86Base.CpuId` reads the flags.
+
 **What moves together**, in one change:
 
 - The target, and `global.json`'s SDK to `11.0.100`, rolling forward within 11.0.
@@ -489,6 +499,9 @@ the one it runs on. On Linux, `/proc/cpuinfo` lists `cx16`, `lahf_lm`, `popcnt`,
   `FileProviders`, `Hosting` and `Logging`.
 - A path that names the target, such as `bin/Release/net10.0` in a script. No build reports it, and
   it can pass on an old output, so `bin` and `obj` are cleared before the first run on 11.
+- A target held in a test, with the project files that test builds, templates and fixtures included. Such a
+  constant is often part of an output path, so moving it alone fails as a missing file and not as a build error.
+- Prose that names the target, `.github/repository.json`'s reasons included.
 - A `Dockerfile`'s images. The .NET 11 images on Ubuntu are 26.04, `resolute`: an image named with
   `noble` has no 11.0 version.
 
