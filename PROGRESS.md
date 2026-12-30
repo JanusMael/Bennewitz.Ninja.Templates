@@ -36,7 +36,9 @@ section):
      read from their `main` on 2026-12-30.
    - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), released in `2026.4.1230`.
      XamlQuality is at `2026.4.1224`, released in `2026.4.1227`.
-   - **`2026.4.1230` is out** (its section below), the latest release. Nothing waits for the next one.
+   - **`2026.4.1230` is out** (its section below), the latest release. The next one will
+     carry the rule on native debug symbols (2026-12-30, its section below), and waits for the
+     maintainer's word.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -1877,6 +1879,33 @@ references the package, resolves `10.0.14`, and passes 23 of 23 tests.
 
 **Verified** on Windows, SDK `11.0.101`: `verify-release` passes for all 7 generated repositories, all
 283 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
+## Native debug symbols stay in the NuGet cache — outside the plans
+
+2026-12-30, on the maintainer's word. They suspected that repositories and worktrees each kept a NuGet cache of
+their own, and asked for `NUGET_PACKAGES` to make them share one. Measured on this machine, they share one
+already: 1,065 of the 1,070 restored projects under `C:\c` used the user's one cache.
+
+- **`NUGET_PACKAGES` is not set, on purpose.** It overrides `globalPackagesFolder` in a repository's
+  `nuget.config` without a word: a probe project isolated that way restored to the shared cache once the variable
+  was set. AutoVersioning's packaging tests isolate themselves that way, and would then test whatever version the
+  shared cache holds.
+- **What fills the disk is `libSkiaSharp.pdb` and `libHarfBuzzSharp.pdb`**, native debug symbols that every build
+  copies to every project that can reach Avalonia: 1,337 copies, 102 of the 148 GB in `bin` folders under `C:\c`.
+- **`bbavalonia`'s `Directory.Build.targets` leaves them in the cache**, by removing them from the SDK's lists of
+  native files before anything copies. The same lists make the app's `.deps.json`, which no longer names them.
+
+| A generated app, on Windows | Without the rule | With it |
+|---|---|---|
+| The app's Debug output | 565 MB | 261 MB |
+| Each test project's | 571 and 575 MB | 267 and 271 MB |
+| The `win-x64` publish | 122 MB | 22 MB |
+| Native libraries in each output | 36 | 36 |
+| `--smoke`, built and published | exits 0 | exits 0 |
+
+- **`verify-release` holds it**: it fails a generated repository whose build copied a native `.pdb`, and a desktop
+  app whose build copied no `libSkiaSharp`. Tried on the app without the rule, meant to fail, it named 18 files
+  and 954 MB; on an output with no native library it failed too.
 
 ## Two rules for an app that opens files — outside the plans
 

@@ -101,9 +101,8 @@ jobs:
       - name: Compare warnings with the baseline
         run: dotnet run --file scripts/check-trim-warnings.cs -- publish-${{ matrix.rid }}.log src/AppStem/trim-warnings.txt
 
-      # ⚠ Only the executable is archived. On Windows the publish folder also holds the native
-      # libraries' .pdb files, around 100 MB that no user needs; the libraries themselves are inside
-      # the single file.
+      # Only the executable is archived: the native libraries are inside the single file, and their
+      # debug symbols stay in the NuGet cache (Directory.Build.targets).
       - name: Archive
         shell: bash
         run: |

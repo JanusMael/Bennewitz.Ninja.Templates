@@ -753,6 +753,12 @@ string? Verify(Case entry)
         return "The generated repository does not build:" + Environment.NewLine + buildLog;
     }
 
+    // Only a desktop app reaches Avalonia, so only there must native libraries be found at all.
+    if (CheckNativeSymbols(generated, expectLibraries: entry.Publish == PublishKind.Trimmed) is { } symbolsFailure)
+    {
+        return symbolsFailure;
+    }
+
     if (!Dotnet(["test", "--solution", $"{stem}.slnx", "--no-build", "-c", "Release"], generated, out string testLog))
     {
         return "The generated repository's tests fail:" + Environment.NewLine + testLog;
@@ -1299,6 +1305,41 @@ static string? Serve(string executable, string folder)
             process.WaitForExit();
         }
     }
+}
+
+// A native library's debug symbols stay in the NuGet cache: SkiaSharp's are about 300 MB in every output
+// that takes them, and nothing reads them there. The libraries themselves must still be copied, so an
+// output with neither is a failure and not a pass.
+static string? CheckNativeSymbols(string generated, bool expectLibraries)
+{
+    string runtimes = $"{Path.DirectorySeparatorChar}runtimes{Path.DirectorySeparatorChar}";
+    string[] native =
+    [
+        .. new[] { "src", "tests" }
+            .Select(folder => Path.Combine(generated, folder))
+            .Where(Directory.Exists)
+            .SelectMany(folder => Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+            .Where(file => file.Contains(runtimes, StringComparison.Ordinal)),
+    ];
+    string[] symbols = [.. native.Where(file => file.EndsWith(".pdb", StringComparison.OrdinalIgnoreCase))];
+
+    if (symbols.Length > 0)
+    {
+        return $"The build copied {symbols.Length} native symbol files, {symbols.Sum(file => new FileInfo(file).Length) / 1_000_000} MB, " +
+            $"such as '{Path.GetRelativePath(generated, symbols[0])}'. Directory.Build.targets leaves them in the NuGet cache.";
+    }
+
+    if (expectLibraries)
+    {
+        if (!native.Any(file => Path.GetFileName(file).StartsWith("libSkiaSharp.", StringComparison.Ordinal)))
+        {
+            return "The build copied no libSkiaSharp, so the app has nothing to draw with.";
+        }
+
+        Console.WriteLine($"  {native.Length} native libraries copied, and none of their symbols");
+    }
+
+    return null;
 }
 
 static void Step(string title) => Console.WriteLine($"→ {title}");

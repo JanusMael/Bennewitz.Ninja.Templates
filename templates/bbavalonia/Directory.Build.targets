@@ -34,4 +34,25 @@
     <Compile Include="$(MSBuildThisFileDirectory)AssemblyInfo.InternalsVisibleTo.External.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.External.cs" />
   </ItemGroup>
 
+  <!--
+    The native libraries' debug symbols stay in the NuGet cache. SkiaSharp and HarfBuzzSharp ship a .pdb for
+    each of three Windows platforms, about 300 MB together. Without this every build copies all of them to the
+    output of every project that can reach Avalonia, tests included, and a publish for Windows takes about
+    100 MB of them. The app never reads them; someone debugging the native code points the debugger at the
+    cache. verify-release in Bennewitz.Ninja.Templates holds this.
+
+    Here, before anything copies: the lists below feed the build's copy, the publish and the app's
+    .deps.json alike, so none names a file that is not there. A package's own .NET symbols are in another
+    list and are left alone.
+
+    ⚠ WithMetadataValue, not a condition on item metadata: `dotnet new` drops such a condition from the file it
+    generates, and the Remove would then take every native library too.
+  -->
+  <Target Name="LeaveNativeSymbolsInTheCache" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <NativeCopyLocalItems Remove="@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+    </ItemGroup>
+  </Target>
+
 </Project>
