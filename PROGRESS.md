@@ -1843,6 +1843,26 @@ references the package, resolves `10.0.14`, and passes 23 of 23 tests.
 **Verified** on Windows, SDK `11.0.101`: `verify-release` passes for all 7 generated repositories, all
 283 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
+## Two rules for an app that opens files — outside the plans
+
+2026-12-30, on the maintainer's word (the locked decisions). Both came from QuailTail, a log viewer, and are
+rows in `bbavalonia`'s `src/AGENTS.md`, each guarded by review:
+
+- **A text file another program wrote** is read by its mark, then as strict UTF-8, and then by a guess that
+  the app shows and lets the user change.
+- **A window that shows a document** names the document first.
+
+Why the first says strict, measured here on .NET 11 on Windows and by Inspections on .NET 10 on Windows and
+Linux, alike: `File.ReadAllText` turns a Latin-1 `é` into U+FFFD and reports nothing, and writing the text back
+loses it. Naming `Encoding.UTF8` changes nothing on a read and adds a mark on a write, so the rule does not ask
+for an encoding in every call, as was first suggested, and no analyzer rule comes of it. UTF-16 with no mark
+that is all ASCII passes the strict read with a zero beside each letter, so zeros send a file to the guess too.
+Inspections holds the lesson, "A file read in the wrong encoding is not an error, and saving it makes the damage
+permanent".
+
+`docs/layered-editors-renames.md` now says that it stops at `2026.3.924`. ScopedEditors `2026.4.1230` moved
+`WrapperStrings` to another package, and AppKit's release notes are where such a move is found.
+
 ## `bbavalonia` on Avalonia `12.2.2` — outside the plans
 
 On the maintainer's word of 2026-12-28. Avalonia, `.Desktop`, `.Fonts.Inter` and `.Headless` move from `12.1.6`
