@@ -1903,9 +1903,19 @@ already: 1,065 of the 1,070 restored projects under `C:\c` used the user's one c
 | Native libraries in each output | 36 | 36 |
 | `--smoke`, built and published | exits 0 | exits 0 |
 
+- **`KeepNativeSymbols` names the libraries to be able to debug into**, added the same day after the maintainer
+  found all or nothing too blunt. Each one's symbols for the build's own platform are copied, and no other's. The
+  default is theirs, through `choices`: SkiaSharp in a Debug build of the app, about 85 MB, and nothing in tests,
+  in Release or for any other library. With it, `dbghelp` finds Skia's functions and lines with no symbol path.
+- **A single-file publish cannot hold symbols**, NETSDK1142. Kept, they lie beside the executable, while the
+  library is unpacked to a temporary folder at each start, so a debugger finds them only through a symbol path to
+  the publish folder or the NuGet cache. Both were tried. The release archives the executable alone.
 - **`verify-release` holds it**: it fails a generated repository whose build copied a native `.pdb`, and a desktop
   app whose build copied no `libSkiaSharp`. Tried on the app without the rule, meant to fail, it named 18 files
-  and 954 MB; on an output with no native library it failed too.
+  and 954 MB; on an output with no native library it failed too. It asks the build which symbols a Debug build
+  of the app and of its tests would keep as well.
+- **A rebuild clears the old copies**, without a clean: MSBuild removes what the build before it copied and this one
+  did not. The three sessions were told otherwise at first, and then corrected.
 
 ## Two rules for an app that opens files — outside the plans
 

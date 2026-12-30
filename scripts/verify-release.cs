@@ -759,6 +759,11 @@ string? Verify(Case entry)
         return symbolsFailure;
     }
 
+    if (entry.Publish == PublishKind.Trimmed && CheckKeptSymbols(generated, stem) is { } keptFailure)
+    {
+        return keptFailure;
+    }
+
     if (!Dotnet(["test", "--solution", $"{stem}.slnx", "--no-build", "-c", "Release"], generated, out string testLog))
     {
         return "The generated repository's tests fail:" + Environment.NewLine + testLog;
@@ -1339,6 +1344,41 @@ static string? CheckNativeSymbols(string generated, bool expectLibraries)
         Console.WriteLine($"  {native.Length} native libraries copied, and none of their symbols");
     }
 
+    return null;
+}
+
+// KeepNativeSymbols, asked of the build itself: the app's Debug build keeps Skia's symbols for one platform, and
+// its tests keep none. The machine is said to be Windows on x64, since no other system's package has a .pdb, so a
+// runner on Linux checks the same thing.
+static string? CheckKeptSymbols(string generated, string stem)
+{
+    foreach ((string project, string[] expected) in new (string, string[])[]
+    {
+        (Path.Combine("src", stem, stem + ".csproj"), ["runtimes/win-x64/native/libSkiaSharp.pdb"]),
+        (Path.Combine("tests", stem + ".Headless.Tests", stem + ".Headless.Tests.csproj"), []),
+    })
+    {
+        if (!Dotnet(["build", project, "-c", "Debug", "--no-restore", "-t:ResolvePackageAssets",
+                "-getItem:RuntimeTargetsCopyLocalItems", "-p:NETCoreSdkRuntimeIdentifier=win-x64"], generated, out string log))
+        {
+            return $"The build would not say which native files '{project}' takes:" + Environment.NewLine + log;
+        }
+
+        string[] kept =
+        [
+            .. log.Split('\n')
+                .Where(line => line.Contains("\"PathInPackage\"", StringComparison.Ordinal) && line.Contains(".pdb\"", StringComparison.Ordinal))
+                .Select(line => line.Split('"')[3]),
+        ];
+
+        if (!log.Contains("libSkiaSharp", StringComparison.Ordinal) || !kept.SequenceEqual(expected))
+        {
+            return $"A Debug build of '{project}' keeps the native symbols [{string.Join(", ", kept)}], where KeepNativeSymbols " +
+                $"should give [{string.Join(", ", expected)}].";
+        }
+    }
+
+    Console.WriteLine("  a Debug build of the app keeps Skia's symbols for one platform, and of its tests none");
     return null;
 }
 
