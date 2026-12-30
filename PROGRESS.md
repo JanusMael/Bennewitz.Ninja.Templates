@@ -26,19 +26,22 @@ section):
    - **DiffView has moved**, 2026-12-25, the first of step 4.
    - **Step 3, telling each family session, is under way**: AppKit, Inspections, ClaudeForge and
      DiffView have answered. ClaudeForge moves after AgentForge has its own repository, and AppKit
-     and JsonC wait for both of those. The maintainer says when bleedink.com and the rest are told.
+     and JsonC wait for both of those. bleedink.com and AutoVersioning were told on 2026-12-30, and
+     chisel and ObexNet each wait on a task card for the maintainer to start.
      Every other repository moves in its own session. `check --repo` from here fails each on `drift`
      until it takes the new `repo-conventions.cs`, which it can do while still on .NET 10.
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
-     released in `2026.4.1227`. AppKit, Inspections, JsonC and DiffView still have it on, and were
-     told on 2026-12-24 to turn it off at their next change of packages.
-   - **CodeQuality and XamlQuality are at `2026.4.1224`** (2026-12-24, their section below),
-     released in `2026.4.1227`.
+     released in `2026.4.1227`. AppKit, Inspections, JsonC and DiffView have turned it off too,
+     read from their `main` on 2026-12-30.
+   - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), not released yet.
+     XamlQuality is at `2026.4.1224`, released in `2026.4.1227`.
+   - **The next release is approved** (the locked decisions, 2026-12-30): once `bbavalonia` has the
+     two rules for apps that open files, on encodings and on window titles.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
    plans/00017, BNCQ1013), which every template pinned; CodeQuality has since moved to
-   `2026.4.1224`. `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
+   `2026.4.1230`. `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
    its command-line cases run in-process, and a fixed set of process tests proves the in-process run
    gives the process's answers. Each family console app takes the shape at its next sync.
 3. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
@@ -255,6 +258,16 @@ TrueCourseCalculator's long project names: clone it under a short `%TEMP%` path 
   second version; .NET 11's `x86-64-v2` requirement is accepted, with each server's processor checked
   before its app moves; the plan approved; and the templates released once more on .NET 10 first,
   taken over sending CodeQuality `2026.4.1212` out with the first .NET 11 release.
+- Decided 2026-12-30, by the maintainer, through `choices`:
+  - `bbavalonia`'s guide for app code gains a rule on reading text files other programs wrote, which
+    follows the file's mark, then tries strict UTF-8, then guesses, and shows a guess and lets the
+    user change it. Taken over leaving it to Inspections' list, and over every app template.
+  - The same guide gains a rule on titles: a window that shows a document names the document first.
+  - This repository and every template move to CodeQuality `2026.4.1230`.
+  - One templates release, once those are merged, `main` is green and `verify-release` passes, with
+    no further word needed. It also carries Avalonia `12.2.2`.
+  - bleedink.com, AutoVersioning, chisel and ObexNet are told about .NET 11 now, taken over
+    bleedink.com alone.
 
 ## Status
 
@@ -1811,6 +1824,27 @@ pin CodeQuality `2026.4.1224`, raised from `2026.4.1212`, and `bbavalonia` pins 
 - **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
   `win-x64`. All 283 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
+### CodeQuality `2026.4.1230`, 2026-12-30
+
+On the maintainer's word, the day it came out. This repository and every template pin it, raised from
+`2026.4.1224`. No code of ours changed for it.
+
+| New rule, on by default | Where it can report in what we generate |
+|---|---|
+| BNCQ1020, a `?.` before `Should()` skips the assertion on a null | nowhere: no template uses AwesomeAssertions or FluentAssertions |
+| BNCQ3009, a logically scrolled panel notes the mouse wheel on itself | `bbavalonia` |
+| BNCQ3010, a window's bounds are saved as it closes, maximised or not | `bbavalonia` |
+| BNCQ3011, a headless dispatch is given a body whose task nobody awaits | `bbavalonia` |
+| BNCQ3012, a view loads its markup without setting the fields of its named controls | `bbavalonia` |
+
+- **Planted in a generated `bbavalonia`, one defect for each of the last four, meant to fail its
+  build:** it failed with BNCQ3009, BNCQ3010 and BNCQ3012, which stop the app before its tests compile.
+  With warnings left as warnings, exactly the four came up, one each.
+- **BNCQ3011 now guards a rule that was left to review**, that the body given to `Session.Dispatch` is
+  synchronous. `tests/AGENTS.md` in `bbavalonia` names it.
+- **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
+  `win-x64`. All 298 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
+
 ## Transitive pinning off in `bbpkg` — outside the plans
 
 2026-12-24, on the maintainer's word. ClaudeForge's session had found that three of AgentForge's six
@@ -1833,7 +1867,8 @@ references the package, resolves `10.0.14`, and passes 23 of 23 tests.
 
 - **The app templates and this repository keep it on**: none of them publishes a package that carries
   dependencies.
-- **AppKit, Inspections, JsonC and DiffView still have it on**, read from their `main` on 2026-12-24.
+- **AppKit, Inspections, JsonC and DiffView had it on**, read from their `main` on 2026-12-24, and all
+  four have it off, read again on 2026-12-30.
 - **One published package declares a dependency too many**: `Bennewitz.Ninja.AppServices.Avalonia`
   `2026.4.1210` lists `Serilog.Sinks.File` `7.0.0`, which its project does not reference. It installs
   nothing extra, because `AppServices.Logging`, which it does reference, brings the same package. The
@@ -2482,7 +2517,7 @@ same day, 2028-11-14.
 |---|---|
 | 1 · This repository and the templates | **done**, 2026-12-16 |
 | 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
-| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; the others are not told yet |
+| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; bleedink.com and AutoVersioning were told on 2026-12-30; JsonC and FileServer are told when their turn comes |
 | 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; **DiffView's is done**, 2026-12-25, below |
 | 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | They wait for AgentForge too: the drift below. AppServices' wait for DiffView is over |
 | 6 · AssemblyQuality and XamlQuality | |
@@ -2518,8 +2553,16 @@ same day, 2028-11-14.
 
 ### Step 3, begun 2026-12-23
 
-The maintainer's word on 2026-12-23: AppKit and Inspections first, the others later. **Not told yet:**
-bleedink.com, JsonC, FileServer, AutoVersioning, chisel and ObexNet.
+The maintainer's word on 2026-12-23: AppKit and Inspections first, the others later. **On 2026-12-30, all
+that can move:** bleedink.com and AutoVersioning were sent what to change, read from each one's `main`, and
+chisel and ObexNet, which have no session, each have a task card that says the same. **Not told yet:** JsonC,
+which waits for ClaudeForge and AgentForge, and FileServer, which waits for bleedink.com.
+
+- **bleedink.com's server is shared Windows hosting**, so its processor cannot be read from
+  `/proc/cpuinfo`. Its session was asked to settle that first.
+- **chisel loads the MSBuild of the SDK it finds**, so its card asks first what the move does to
+  someone who has only SDK 10.
+- **AutoVersioning** moves its test project alone; what it ships stays on `netstandard2.0`.
 
 What AppKit and Inspections answered, each from a throwaway copy on `net11.0` with SDK `11.0.101` on
 Windows. Neither tried Linux, macOS or its workflows, and nothing below was run again from here.
@@ -2585,7 +2628,8 @@ The sessions not told yet are sent the document as it now stands, with the paths
   188,185 bytes against a limit of 40 KB. `drift` ends when DiffView takes the script again, and that change
   records the size it finds. The size itself comes down under DiffView's own plan, step 6 there, which
   waited for this move.
-- **Still open there:** turning off `CentralPackageTransitivePinningEnabled`, which waits for the maintainer.
+- **Both findings are gone:** `check --repo` from here conforms, run 2026-12-30, with the root's
+  instructions recorded at 189 KB.
 - **For AppKit:** its wait for DiffView is over. It still waits for ClaudeForge and AgentForge.
 
 ### Drift from `plans/00016`
