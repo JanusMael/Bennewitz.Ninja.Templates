@@ -7,6 +7,9 @@
     <!-- Every binding is compiled against its x:DataType. A reflection binding is exactly what a
          trimmed publish breaks without a word, so it is opt-in per binding, never the default. -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- A Debug build can be stepped through into Skia, for about 85 MB. Name other libraries here too, or none:
+         Directory.Build.targets says how. -->
+    <KeepNativeSymbols Condition="'$(Configuration)' == 'Debug'">SkiaSharp</KeepNativeSymbols>
   </PropertyGroup>
 
   <!--
