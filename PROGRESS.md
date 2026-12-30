@@ -12,8 +12,8 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
 templates, both released in `2026.4.1227`. The family's sessions have been asked for their parts, and the six
 that step 5 concerns were sent its words on 2026-12-25, with how to record a size where one needs it. Step 3 is
-in bb-skills since 2026-12-28, every text approved, and its two skills are installed on the first machine since
-2026-12-30. Of step 6, QuailTail's plan is approved and under way, and DiffView's waits for the maintainer.
+in bb-skills since 2026-12-28, and complete on the first machine since 2026-12-30, the global section included.
+Of step 6, QuailTail's plan is approved and under way, and DiffView's waits for the maintainer.
 **Next here:** nothing until one of the sessions answers. This plan's session, *Plan splitting the family's
 lessons documents*, gave GraphVizDotNet's the tasks for step 7's test on 2026-12-28. It still owes decisions 6
 and 7 in the conventions once step 2 is in, and step 9's count.
@@ -2338,7 +2338,7 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 |---|---|
 | 1 · The rule and the size check | **done**, 2026-12-24, below |
 | 2 · The `lessons` skill | bb-skills, asked 2026-12-24; under a plan of its own after its plan 00023 |
-| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **in bb-skills** since 2026-12-28, every text approved by the maintainer. `scripts` and `mermaid-charts` are installed on the first machine since 2026-12-30. Left: the global `CLAUDE.md`'s section there, whose text is approved too, and both on each other machine |
+| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **done on the first machine**, 2026-12-30: `scripts` and `mermaid-charts` are installed, and the global `CLAUDE.md` has its section, each in the text the maintainer approved. In bb-skills since 2026-12-28. Left: the same on each other machine, where a section that is worded differently needs its own approval |
 | 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
 | 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; AutoVersioning, FileServer and JsonC take them at their next sync from here |
 | 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. QuailTail's is **under way**, its plan 00013, approved 2026-12-28; it sent 16 lessons for the family's lists that day. DiffView's is drafted, its plan 00041, and waits for the maintainer |
