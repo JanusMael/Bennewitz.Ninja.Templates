@@ -6,14 +6,14 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-28, when `bbavalonia` moved to Avalonia `12.2.2`.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-30, with where the steps of `plans/00017` stand.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
 templates, both released in `2026.4.1227`. The family's sessions have been asked for their parts, and the six
 that step 5 concerns were sent its words on 2026-12-25, with how to record a size where one needs it. Step 3 is
-in bb-skills since 2026-12-28, every text approved, and waits to be installed. DiffView's plan for its part of
-step 6 waits for the maintainer.
+in bb-skills since 2026-12-28, every text approved, and its two skills are installed on the first machine since
+2026-12-30. Of step 6, QuailTail's plan is approved and under way, and DiffView's waits for the maintainer.
 **Next here:** nothing until one of the sessions answers. This plan's session, *Plan splitting the family's
 lessons documents*, gave GraphVizDotNet's the tasks for step 7's test on 2026-12-28. It still owes decisions 6
 and 7 in the conventions once step 2 is in, and step 9's count.
@@ -2338,10 +2338,10 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 |---|---|
 | 1 · The rule and the size check | **done**, 2026-12-24, below |
 | 2 · The `lessons` skill | bb-skills, asked 2026-12-24; under a plan of its own after its plan 00023 |
-| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **in bb-skills** since 2026-12-28, every text approved by the maintainer. Left, on each machine: the install, and after it the global `CLAUDE.md`'s section, whose text is approved too |
+| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **in bb-skills** since 2026-12-28, every text approved by the maintainer. `scripts` and `mermaid-charts` are installed on the first machine since 2026-12-30. Left: the global `CLAUDE.md`'s section there, whose text is approved too, and both on each other machine |
 | 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
 | 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; AutoVersioning, FileServer and JsonC take them at their next sync from here |
-| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. DiffView's is drafted, its plan 00041, and waits for the maintainer; QuailTail puts its place in the order to the maintainer |
+| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. QuailTail's is **under way**, its plan 00013, approved 2026-12-28; it sent 16 lessons for the family's lists that day. DiffView's is drafted, its plan 00041, and waits for the maintainer |
 | 7 · The harness traps, in GraphVizDotNet | **under way** there, under its plan 00011, approved 2026-12-28. The five tasks that test its first entries went to its session that day, below |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7. Its `SLOW-CHECKS.md` has had three lessons to move since 2026-12-28, where the plan counts two |
 | 9 · Count again | a month after steps 3, 5 and 6, and a month after step 8 |
