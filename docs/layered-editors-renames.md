@@ -1,7 +1,9 @@
 # LayeredEditors renames — what became what, and why
 
 The `LayeredEditors` libraries left ClaudeForge as seven packages in two repositories, and have been
-renamed twice on the way. This is every name that changed, when, and the decision behind it.
+renamed twice on the way. This is every name that changed, when, and the decision behind it. It stops at
+`2026.3.924`: what a later version renamed or moved is in
+[AppKit's release notes](https://github.com/JanusMael/Bennewitz.Ninja.AppKit/releases).
 
 ## The two rounds
 
