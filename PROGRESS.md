@@ -6,17 +6,20 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-30, with where the steps of `plans/00017` stand.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-31, with where the steps of `plans/00017` stand.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
 templates, both released in `2026.4.1227`. The family's sessions have been asked for their parts, and the six
 that step 5 concerns were sent its words on 2026-12-25, with how to record a size where one needs it. Step 3 is
 in bb-skills since 2026-12-28, and complete on the first machine since 2026-12-30, the global section included.
-Of step 6, QuailTail's plan is approved and under way, and DiffView's waits for the maintainer.
-**Next here:** nothing until one of the sessions answers. This plan's session, *Plan splitting the family's
-lessons documents*, gave GraphVizDotNet's the tasks for step 7's test on 2026-12-28. It still owes decisions 6
-and 7 in the conventions once step 2 is in, and step 9's count.
+Of step 6, QuailTail's part is done and DiffView's is built, not merged.
+**This session holds the rest of the plan** since 2026-12-31, the maintainer's word. That day, also on their
+word, the three steps that waited behind other work each got a session of its own: the `lessons` skill in
+bb-skills (step 2), the division of the gotchas in Inspections (step 4), and the test of the first harness traps
+in GraphVizDotNet (step 7).
+**Next here:** what those report; the plans for steps 2 and 4 are drafted and wait for the maintainer. Then
+decisions 6 and 7 go into the conventions once step 2 is in, and step 9 counts a month after DiffView's merge.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -36,9 +39,7 @@ section):
      read from their `main` on 2026-12-30.
    - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), released in `2026.4.1230`.
      XamlQuality is at `2026.4.1224`, released in `2026.4.1227`.
-   - **`2026.4.1230` is out** (its section below), the latest release. The next one will
-     carry the rule on native debug symbols (2026-12-30, its section below), and waits for the
-     maintainer's word.
+   - **`2026.4.1231` is out** (its section below), the latest release, with the rule on native debug symbols.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -2431,18 +2432,21 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 | Step | State |
 |---|---|
 | 1 · The rule and the size check | **done**, 2026-12-24, below |
-| 2 · The `lessons` skill | bb-skills, asked 2026-12-24; under a plan of its own after its plan 00023 |
-| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **done on the first machine**, 2026-12-30: `scripts` and `mermaid-charts` are installed, and the global `CLAUDE.md` has its section, each in the text the maintainer approved. In bb-skills since 2026-12-28. Left: the same on each other machine, where a section that is worded differently needs its own approval |
-| 4 · The gotchas are divided | Inspections, told 2026-12-24; after step 2 |
-| 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; AutoVersioning, FileServer and JsonC take them at their next sync from here |
-| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | asked 2026-12-24, each under a plan of its own. QuailTail's is **under way**, its plan 00013, approved 2026-12-28; it sent 16 lessons for the family's lists that day. DiffView's is drafted, its plan 00041, and waits for the maintainer |
-| 7 · The harness traps, in GraphVizDotNet | **under way** there, under its plan 00011, approved 2026-12-28. The five tasks that test its first entries went to its session that day, below |
+| 2 · The `lessons` skill | **under way** in bb-skills since 2026-12-31, in a session of its own beside its plan 00023, the maintainer's word. Its plan, bb-skills' 00026, is drafted and waits for their approval; nothing is built before it. It found that 34 of the gotchas' entries hold links that depend on where the file lies, which this plan missed: its script corrects them as it divides a list |
+| 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **done on two machines**, 2026-12-30: `scripts` and `mermaid-charts` are installed, and each global `CLAUDE.md` has its section, in the text the maintainer approved for it. In bb-skills since 2026-12-28. Left: two machines, once each can be reached |
+| 4 · The gotchas are divided | **begun** in Inspections, 2026-12-31, in a session of its own. The current `check` is in (JanusMael/Bennewitz.Ninja.Inspections#244), its root file recorded at 163 KB. Its plan, Inspections' 00020, is drafted: a table and 31 files, tried whole in scratch. Whether it carries a check of its own or waits for step 2 is the maintainer's choice there. The list grew from 279 to 343 KB, and from 143 to 191 entries, in a week |
+| 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; Inspections, ClaudeForge and AppKit have the one on where a lesson goes, read on 2026-12-30 and 31; AutoVersioning, FileServer and JsonC take them at their next sync from here |
+| 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | **done in QuailTail**, under its plan 00013: what each session loads went from 97 to 8 KB, in use on its working branch since 2026-12-30. **DiffView's is built**, under its plan 00041, approved 2026-12-30, on a branch not merged by 2026-12-31. Its root file comes to 20 KB from 188, and its size record goes; the plan said about 55. Their lessons for the family's lists have been sent on, 16 from QuailTail and 17 from DiffView; the ones for the harness traps wait for step 8 |
+| 7 · The harness traps, in GraphVizDotNet | **under way**, under its plan 00011, approved 2026-12-28. Its step 1 is in, and the list went from 190 to 153 KB. **The trigger test passed**, 2026-12-31: on the five tasks below, all five sessions opened the file and avoided the trap, where four were needed. Four of them had seen the skill's files in a listing of the repository, where an installed skill is in none, so step 8 tests the description again. Next is its step 4, the table and the first files |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7. Its `SLOW-CHECKS.md` has had three lessons to move since 2026-12-28, where the plan counts two |
 | 9 · Count again | a month after steps 3, 5 and 6, and a month after step 8 |
 
-The scripts that counted, the trial's 29 files and the first cut of the harness traps are with this
-plan's session, which has told bb-skills, DiffView and GraphVizDotNet where to copy them from. Inspections
-gets the 29 files with step 4.
+The scripts that counted, the trial's 29 files and the first cut of the harness traps are with the session that
+drafted this plan, and bb-skills has a second copy, which Inspections was pointed at for step 4.
+
+**Who holds each file to its size,** read from each `main` on 2026-12-31: this repository, AppKit, AutoVersioning,
+DiffView and Inspections carry the check with the limit. FileServer and JsonC carry an older copy without it.
+Nothing holds the size of a list: that is the `lessons` skill's work, when a lesson is filed.
 
 ### Step 1, 2026-12-24
 
@@ -3812,6 +3816,23 @@ what was added on 2026-11-12 and 13, released as `2026.4.1113` on 2026-11-13 (it
   `bbweb` 14, `bbweb --blazor` 17, `bbapi` 15, `bbconsole` 14 with SIGINT skipped on Windows, every app
   published for win-x64 and run. Its `resolve` step read nuget.org itself for `Bennewitz.Ninja.Widget`
   and `Bennewitz.Ninja.Linter`, which it has never seen, and resolved both.
+
+## Release `2026.4.1231`
+
+Released on the maintainer's word of 2026-12-31, through `choices`, taken over holding it for more changes. It
+carries the rule that a `bbavalonia` build leaves native debug symbols in the NuGet cache, and
+`KeepNativeSymbols`, which names the libraries to debug into (its section above). The rest since `2026.4.1230`
+is documentation.
+
+Tag `v2026.4.1231` at `b2c8b5e`, pushed at 20:02 UTC on the day it is named for.
+
+- `verify-release` passed on that commit before the tag, on Windows, for all 7 generated repositories, and all
+  three jobs of `main`'s CI had passed on it.
+- The release run,
+  [53029920809](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/53029920809), succeeded, its
+  macOS job included.
+- nuget.org listed the package by 20:13 UTC. `verify-release --published 2026.4.1231` passes, installed from
+  nuget.org: all 7 generated repositories build, pass their tests and publish for `win-x64`.
 
 ## Release `2026.4.1230`
 
