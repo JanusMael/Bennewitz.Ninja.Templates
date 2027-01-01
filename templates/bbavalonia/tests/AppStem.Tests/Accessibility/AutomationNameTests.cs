@@ -62,6 +62,24 @@ public sealed class AutomationNameTests
     }
 
     /// <summary>
+    /// BNXQ1023: a tooltip placed above or below its control sets <c>ToolTip.VerticalOffset</c>. Its default of
+    /// 20 is made for a tip at the pointer, and moves one placed elsewhere over the control it explains.
+    /// </summary>
+    /// <remarks>
+    /// ⚠ The one rule here that may rightly inspect nothing: it counts tooltips that set a placement, and the
+    /// template's two are shown at the pointer. So it asserts that every file was read instead.
+    /// </remarks>
+    [Fact]
+    public void BNXQ1023_no_placed_tooltip_covers_its_control()
+    {
+        XamlScanContext markup = Markup();
+        XamlRuleResult result = new TooltipOffsetRule().Analyze(markup);
+
+        Assert.Equal(markup.Files.Count, markup.ParsedFiles.Count());
+        Assert.True(result.Findings.Count == 0, string.Join(Environment.NewLine, result.Findings));
+    }
+
+    /// <summary>
     /// BNXQ1001: every Expander carries an automation Name, which its header does not supply: a
     /// screen reader announces an unnamed Expander as just "expander".
     /// </summary>
