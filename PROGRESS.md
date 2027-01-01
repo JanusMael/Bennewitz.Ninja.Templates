@@ -46,15 +46,14 @@ section):
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
      released in `2026.4.1227`. AppKit, Inspections, JsonC and DiffView have turned it off too,
      read from their `main` on 2026-12-30.
-   - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), released in `2026.4.1230`.
-     XamlQuality is at `2026.4.1230` (2026-12-31, its section below), released in `2027.1.101`.
+   - **CodeQuality and XamlQuality are at `2027.1.101`** (2027-01-01, their section below), not released yet.
    - **AppServices is at `2026.4.1231`** in every app template (2027-01-01, its section below), released in `2027.1.101`.
    - **`2027.1.101` is out** (its section below), the latest release.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
    plans/00017, BNCQ1013), which every template pinned; CodeQuality has since moved to
-   `2026.4.1230`. `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
+   `2027.1.101`. `bbconsole`'s `Main` hands the process's streams to `Program.RunAsync`,
    its command-line cases run in-process, and a fixed set of process tests proves the in-process run
    gives the process's answers. Each family console app takes the shape at its next sync.
 3. **`2026.4.1119` is out** (2026-11-19, its section below), and with it
@@ -1873,6 +1872,18 @@ the control.
 - **Planted in a generated app:** a tooltip with `Placement="Top"`, meant to fail, failed that test alone, and
   passed once `VerticalOffset="0"` stood beside it.
 - **`verify-release` passes,** all 7 generated repositories, and all 298 root tests.
+
+### CodeQuality and XamlQuality `2027.1.101`, 2027-01-01
+
+On the maintainer's word. This repository and every template pin CodeQuality `2027.1.101`, and `bbavalonia` XamlQuality
+`2027.1.101`, both raised from `2026.4.1230`. What they bring:
+
+- **BNCQ1021, a warning on by default:** a pattern such as `is Marker` names a constant where a type has the same name,
+  so it compares with the constant and says nothing.
+- **BNCQ3013, off by default:** a headless test application leaves the tooltip service on. `bbavalonia` turns the service
+  off already.
+- **BNXQ1024 to BNXQ1026:** markup that builds and is then drawn wrong. A rule of XamlQuality runs only where a test
+  names it, and the template names none of these three.
 
 ### AppServices `2026.4.1231`, and no tooltips in headless tests, 2027-01-01
 
