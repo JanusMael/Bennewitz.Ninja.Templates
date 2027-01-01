@@ -45,7 +45,10 @@ internal sealed class HookRepository : IDisposable
         {
             File.SetUnixFileMode(hook, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
-        foreach (string[] arguments in (string[][])[["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "first"], ["config", "core.hooksPath", ".githooks"]])
+        // ⚠ A commit starts git's maintenance, which goes on after the commit has returned: its lock then disappears
+        // from under a test that copies or deletes the repository. Seen on macOS.
+        foreach (string[] arguments in (string[][])
+            [["init", "-q"], ["config", "maintenance.auto", "false"], ["add", "-A"], ["commit", "-q", "-m", "first"], ["config", "core.hooksPath", ".githooks"]])
         {
             (int exit, string output) = Run("git", path, arguments);
             Assert.True(exit == 0, output);
