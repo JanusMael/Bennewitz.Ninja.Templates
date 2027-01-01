@@ -11,7 +11,7 @@ executable that is never packed.
 | `AppStem.Headless.Tests/PaletteTests.cs` | Every key of `Palette` names a brush in the app's resources, which no build can check |
 | `AppStem.Headless.Tests/Session/` | The headless app, which is the real `App`; the fixture that gives the session's thread the UI dispatcher before any test runs; the guards on that and on the one-session premise |
 | `AppStem.Tests/MainWindowViewModelTests.cs` | The main window's view model, with no headless session |
-| `AppStem.Tests/Accessibility/` | XamlQuality's BNXQ1001, BNXQ1002, BNXQ1007 and BNXQ1011 over the app's markup |
+| `AppStem.Tests/Accessibility/` | XamlQuality's BNXQ1001, BNXQ1002, BNXQ1007, BNXQ1011 and BNXQ1023 over the app's markup |
 | `AppStem.Tests/Architecture/` | AssemblyQuality's BNAQ1001, BNAQ1002 (over Serilog), BNAQ1004 and BNAQ1011 over the compiled app, each asserting it skipped nothing; BNAQ1011 fails a `Palette` key nothing passes. BNAQ1005: every compiled grant names an assembly the two grant files at the root allow; and only `AppStem.Headless.Tests` references `Avalonia.Headless` |
 | `AppStem.Tests/Packaging/` | The app is never packed, and any library added later is declared |
 

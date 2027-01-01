@@ -34,7 +34,7 @@
          Bennewitz.Ninja.AppServices.Logging and .EntryPoint come with it. -->
     <PackageVersion Include="Bennewitz.Ninja.AppServices.Avalonia" Version="2026.4.1210" />
     <!-- The markup and assembly rules, run as tests. -->
-    <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1224" />
+    <PackageVersion Include="Bennewitz.Ninja.XamlQuality" Version="2026.4.1230" />
     <PackageVersion Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1126" />
   </ItemGroup>
 

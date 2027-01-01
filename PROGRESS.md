@@ -32,15 +32,15 @@ section):
    - **Step 3, telling each family session, is under way**: AppKit, Inspections, ClaudeForge and
      DiffView have answered. ClaudeForge moves after AgentForge has its own repository, and AppKit
      and JsonC wait for both of those. AutoVersioning moved on 2026-12-30. bleedink.com is
-     ready and waits to know its server's processor, and chisel and ObexNet each wait on a task card
-     for the maintainer to start.
+     ready and waits to know its server's processor, and chisel and ObexNet each have a session of
+     their own since 2026-12-31, on the maintainer's word.
      Every other repository moves in its own session. `check --repo` from here fails each on `drift`
      until it takes the new `repo-conventions.cs`, which it can do while still on .NET 10.
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
      released in `2026.4.1227`. AppKit, Inspections, JsonC and DiffView have turned it off too,
      read from their `main` on 2026-12-30.
    - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), released in `2026.4.1230`.
-     XamlQuality is at `2026.4.1224`, released in `2026.4.1227`.
+     XamlQuality is at `2026.4.1230` (2026-12-31, its section below), not released yet.
    - **`2026.4.1231` is out** (its section below), the latest release, with the rule on native debug symbols.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
@@ -104,10 +104,13 @@ section):
    part 2 done in the syncs, AppKit, FileServer and JsonC on `4.0.3` since 2026-11-09, AutoVersioning
    testing with MSTest. Part 3 is not taken: Inspections and DiffView stay on `3.2.2` until Avalonia
    supports 4.x.
-8. **FileServer keeps `vYYYY.M.D` tags until its first 2027 release**, the maintainer's decision.
+8. ✅ **FileServer is on the family's version scheme** since 2026-12-31, the evening its exemption ended:
+   JanusMael/Bennewitz.Ninja.FileServer#21 (`d74bcc9`), on the maintainer's word. It has
+   `release-target.cs`, the current `repo-conventions.cs` with the limit of 40 KB, and decision 13's
+   sentence. Its next release is the first as `v2027.1.MMDD`. Until then it had kept `vYYYY.M.D` tags:
    - It is recorded in FileServer's PROGRESS.md and AGENTS.md by JanusMael/Bennewitz.Ninja.FileServer#17
      (`50967b2`): every `2026.Q.MMDD` sorts below its published `2026.9.23`.
-   - Its exemption from `release-target` lapses on `2027-01-01`.
+   - Its exemption from `release-target` lapsed on `2027-01-01`.
    - The session suggested that `release-target.cs` refuse a version below the latest published
      one. The maintainer took it on 2026-11-11, and `2026.4.1113` shipped it.
 
@@ -1850,6 +1853,19 @@ On the maintainer's word, the day it came out. This repository and every templat
 - **`verify-release` passes:** all 7 generated repositories build, pass their tests and publish for
   `win-x64`. All 298 root tests pass under `CI` and `GITHUB_ACTIONS`, and `check` conforms.
 
+### XamlQuality `2026.4.1230`, 2026-12-31
+
+On the maintainer's word. `bbavalonia` pins it, raised from `2026.4.1224`, for its one new rule, BNXQ1023: a
+tooltip placed above or below its control with no `VerticalOffset`, whose default of 20 moves the tip over
+the control.
+
+- **A rule of XamlQuality runs only where a test names it**, so the template gains
+  `BNXQ1023_no_placed_tooltip_covers_its_control`. The rule counts tooltips that set a placement, and the
+  template has none, so the test asserts instead that every markup file was read.
+- **Planted in a generated app:** a tooltip with `Placement="Top"`, meant to fail, failed that test alone, and
+  passed once `VerticalOffset="0"` stood beside it.
+- **`verify-release` passes,** all 7 generated repositories, and all 298 root tests.
+
 ## Transitive pinning off in `bbpkg` — outside the plans
 
 2026-12-24, on the maintainer's word. ClaudeForge's session had found that three of AgentForge's six
@@ -2437,7 +2453,7 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 | 2 · The `lessons` skill | **done**, 2026-12-31, under bb-skills' plan 00026 (`2fa0768`), its text approved by the maintainer, and installed on the first machine, file for file bb-skills'. Decisions 6 and 7 are in the conventions, *Shared lessons*. It found that 34 of the gotchas' entries hold links that depend on where the file lies, which this plan missed: its script corrects them as it divides a list. Tried on a copy of the gotchas, all 191 entries went whole into 33 files. Left: the other machines |
 | 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **done on two machines**, 2026-12-30: `scripts` and `mermaid-charts` are installed, and each global `CLAUDE.md` has its section, in the text the maintainer approved for it. In bb-skills since 2026-12-28. Left: two machines, once each can be reached |
 | 4 · The gotchas are divided | **begun** in Inspections, 2026-12-31, in a session of its own. The current `check` is in (JanusMael/Bennewitz.Ninja.Inspections#244), its root file recorded at 163 KB. Its plan, Inspections' 00020, is drafted: a table and 31 files, tried whole in scratch. Whether it carries a check of its own or uses the skill of step 2 is the maintainer's choice there. Before the division, 18 dead links in the list are to be mended: the heading they name moved to `docs/xamlquality.md`. The list grew from 279 to 343 KB, and from 143 to 191 entries, in a week |
-| 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; Inspections, ClaudeForge, AppKit and DiffView have the one on where a lesson goes, read on 2026-12-30 and 31; AutoVersioning, FileServer and JsonC take them at their next sync from here |
+| 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; Inspections, ClaudeForge, AppKit and DiffView have the one on where a lesson goes, read on 2026-12-30 and 31; FileServer has it since 2026-12-31, and AutoVersioning and JsonC take it at their next sync from here |
 | 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | **done**, 2026-12-31. In QuailTail, under its plan 00013: what each session loads went from 97 to 8 KB, in use on its working branch since 2026-12-30. In DiffView, under its plan 00041, approved 2026-12-30 and merged as JanusMael/Bennewitz.Ninja.DiffView#80: its root file is at 20 KB, from 188, where the plan said about 55, and its size record is gone. Its largest folder's file is at 38 KB, under the limit of 40. Their lessons for the family's lists have been sent on, 16 from QuailTail and 17 from DiffView; the ones for the harness traps wait for step 8 |
 | 7 · The harness traps, in GraphVizDotNet | **under way**, under its plan 00011, approved 2026-12-28. Its step 1 is in, and the list went from 190 to 153 KB. **The trigger test passed**, 2026-12-31: on the five tasks below, all five sessions opened the file and avoided the trap, where four were needed. Four of them had seen the skill's files in a listing of the repository, where an installed skill is in none, so step 8 tests the description again. Next is its step 4, the table and the first files |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7. Its `SLOW-CHECKS.md` has had three lessons to move since 2026-12-28, where the plan counts two |
@@ -2447,7 +2463,7 @@ The scripts that counted, the trial's 29 files and the first cut of the harness 
 drafted this plan, and bb-skills has a second copy, which Inspections was pointed at for step 4.
 
 **Who holds each file to its size,** read from each `main` on 2026-12-31: this repository, AppKit, AutoVersioning,
-DiffView and Inspections carry the check with the limit. FileServer and JsonC carry an older copy without it.
+DiffView and Inspections carry the check with the limit, and FileServer since that evening. JsonC carries an older copy without it.
 Nothing holds the size of a list: that is the `lessons` skill's work, when a lesson is filed.
 
 ### Step 1, 2026-12-24
@@ -2582,7 +2598,7 @@ same day, 2028-11-14.
 |---|---|
 | 1 · This repository and the templates | **done**, 2026-12-16 |
 | 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
-| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; bleedink.com and AutoVersioning answered on 2026-12-30; chisel and ObexNet wait on their task cards; JsonC and FileServer are told when their turn comes |
+| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; bleedink.com and AutoVersioning answered on 2026-12-30; chisel and ObexNet each have a session since 2026-12-31; JsonC and FileServer are told when their turn comes |
 | 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; **DiffView's is done**, 2026-12-25, below |
 | 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | They wait for AgentForge too: the drift below. AppServices' wait for DiffView is over |
 | 6 · AssemblyQuality and XamlQuality | |

@@ -32,6 +32,7 @@ on GitHub Releases. Generated from the `bbavalonia` template in Bennewitz.Ninja.
 | A trimmed publish trims Avalonia, and its ILLink warnings equal `src/AppStem/trim-warnings.txt` | A new trim hazard ships, or the publish stops trimming, or stops warning, and nobody notices | CI's `trim` job; the release, for every platform |
 | Every interactive control has an `AutomationId` and an automation `Name` | An agent, a test or a screen reader cannot find or announce it | `AutomationNameTests` (BNXQ1001, BNXQ1002, BNXQ1007) |
 | Every input control has a tooltip | A person pointing at it is left guessing what it does | `AutomationNameTests` (BNXQ1011) |
+| A tooltip placed above or below its control sets `ToolTip.VerticalOffset` | The default of 20 moves the tip over the control it explains | `AutomationNameTests` (BNXQ1023) |
 | The app is not packable, and any packable project is in `packages.push` or `packages.local` | A package nobody chose is published, permanently | `PackagingTests` |
 | The release attaches binaries to a GitHub Release and pushes nothing to nuget.org | An app appears on nuget.org as a package nobody can use | `PackagingTests`; `.github/workflows/release.yml` |
 | Packages resolve from nuget.org only | A second source added later silently starts supplying packages | `NuGet.config`, `packageSourceMapping` |
