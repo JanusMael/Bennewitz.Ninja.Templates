@@ -31,11 +31,17 @@
 //   dotnet run --file scripts/repo-conventions.cs -- grants                 write the solution's friend grants
 //
 //   --repo OWNER/NAME   act on another repository; its files are read through the API
-//   --root DIR          read the files from DIR instead of the current directory
+//   --root DIR          read the files from DIR instead of the current directory; from the template
+//                       repository, a copy of a family script there that is behind is reported too
 //   --offline           check: only what the checkout shows (documents, required checks, build
 //                       properties, drift); nothing is asked of GitHub
 //   --api-fixtures DIR  answer API reads from DIR/<path>.json instead of calling gh (tests)
 //   --replace-branch-protection   apply: delete classic branch protection once the ruleset exists
+//
+// ⭐ A RULE APPLIES BECAUSE OF WHAT A REPOSITORY HOLDS (plans/00018): the .NET rules once it tracks a
+// project, the release rules once packages.push names an id. One thing is declared, because its absence
+// looks like a mistake: "github": false in repository.json, for a repository that is not on GitHub. Its
+// `check` asks nothing of GitHub, and its checks run from the commit hook in .githooks/.
 //
 // Exit codes: 0 conforms, 1 findings, 2 usage or an error that stopped the run.
 
@@ -92,10 +98,20 @@ if (verb == "grants" && repoName is not null && root is null)
     return Usage("grants writes into a checkout; it cannot write another repository through the API.");
 }
 
-// `grants` works on the checkout alone, as --offline does: it asks nothing of GitHub.
-bool local = offline || verb == "grants";
 bool remoteTree = repoName is not null && root is null;
 string localRoot = Path.GetFullPath(root ?? Directory.GetCurrentDirectory());
+
+if (!remoteTree && Config.SaysNotOnGitHub(localRoot))
+{
+    if (verb == "apply")
+    {
+        return Usage("apply writes to GitHub, and .github/repository.json says \"github\": false.");
+    }
+    offline = true;
+}
+
+// `grants` works on the checkout alone, as --offline does: it asks nothing of GitHub.
+bool local = offline || verb == "grants";
 repoName ??= Environment.GetEnvironmentVariable("GITHUB_REPOSITORY") is { Length: > 0 } fromCi
     ? fromCi
     : local ? null : Gh.RepoOf(localRoot);
@@ -168,9 +184,10 @@ int Check()
             Workflows.CheckRequired(tree, config.RequiredChecks, findings);
         }
         CheckProjects(props: true);
-        Drift.Check(tree, remoteTree, findings);
+        Drift.Check(tree, config, remoteTree, localRoot, findings);
         LineEndings.Check(tree, findings);
         ReferenceKit.Check(tree, remoteTree, localRoot, findings);
+        CommitHook.Check(tree, config, remoteTree, localRoot, findings);
         return Report();
     }
 
@@ -226,9 +243,10 @@ int Check()
 
     Settings.Check(api, live, branch, admin, findings);
     CheckProjects(props: true);
-    Drift.Check(tree, remoteTree, findings);
+    Drift.Check(tree, config, remoteTree, localRoot, findings);
     LineEndings.Check(tree, findings);
     ReferenceKit.Check(tree, remoteTree, localRoot, findings);
+    CommitHook.Check(tree, config, remoteTree, localRoot, findings);
     return Report();
 }
 
@@ -415,6 +433,17 @@ static class Baseline
     /// <summary>Whether <c>packages.push</c> names at least one id.</summary>
     public static bool Publishes(Tree tree) => Pushed(tree).Count > 0;
 
+    /// <summary>
+    /// Whether the .NET rules apply (plans/00018 decision 1): the repository tracks a project outside
+    /// shipped content, or publishes a package, which takes one to build.
+    /// </summary>
+    public static bool HoldsDotnet(Tree tree, Config? config) =>
+        Publishes(tree) || tree.Files.Any(f =>
+            (f.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase)
+                || f.EndsWith(".fsproj", StringComparison.OrdinalIgnoreCase)
+                || f.EndsWith(".vbproj", StringComparison.OrdinalIgnoreCase))
+            && !(config?.Content ?? []).Any(prefix => f.StartsWith(prefix, StringComparison.Ordinal)));
+
     /// <summary>The ids <c>packages.push</c> names, blank lines and comments aside.</summary>
     public static IReadOnlyList<string> Pushed(Tree tree) =>
         [.. (tree.Read("packages.push") ?? "")
@@ -511,7 +540,8 @@ sealed record Config(
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> PropsExempt,
     IReadOnlyDictionary<string, IReadOnlyList<string>>? Families,
     IReadOnlyDictionary<string, Exemption> Exempt,
-    IReadOnlyDictionary<string, RecordedSize> Instructions)
+    IReadOnlyDictionary<string, RecordedSize> Instructions,
+    bool GitHub)
 {
     // A family's stem becomes part of its tags, so it is what a ref name may hold, lower-cased.
     private static readonly Regex FamilyStem = new(@"^[a-z0-9]+(?:[._-][a-z0-9]+)*$");
@@ -521,14 +551,23 @@ sealed record Config(
         bool publishes = pushed.Count > 0;
         JsonObject json = JsonNode.Parse(text)?.AsObject() ?? throw new JsonException("the document is empty.");
 
+        // "github": false (plans/00018 decision 2): the repository is not on GitHub, so nothing that
+        // describes it there is asked for.
+        bool github = true;
+        if (json["github"] is { } declaredGitHub && !(declaredGitHub is JsonValue flag && flag.TryGetValue(out github)))
+        {
+            github = true;
+            findings.Add(Finding.Fail("repository.json", $"\"github\" is {declaredGitHub.ToJsonString()}; it is false in a repository that is not on GitHub, and is left out in any other."));
+        }
+
         string description = json["description"]?.GetValue<string>() ?? "";
-        if (description.Trim().Length == 0)
+        if (github && description.Trim().Length == 0)
         {
             findings.Add(Finding.Fail("repository.json", "\"description\" is empty. One sentence saying what the repository is and what it ships."));
         }
 
         string[] topics = Strings(json["topics"]);
-        foreach (string missing in Baseline.TopicsFor(publishes).Except(topics))
+        foreach (string missing in github ? Baseline.TopicsFor(publishes).Except(topics) : [])
         {
             findings.Add(Finding.Fail("repository.json", $"\"topics\" lacks \"{missing}\", {Baseline.WhyTopic(missing)}."));
         }
@@ -639,7 +678,27 @@ sealed record Config(
             propsExempt,
             families,
             exemptions,
-            instructions);
+            instructions,
+            github);
+    }
+
+    /// <summary>
+    /// Whether the checkout's repository.json says <c>"github": false</c>, read before anything is asked
+    /// of GitHub. A file that cannot be read says nothing here; the check reports it.
+    /// </summary>
+    public static bool SaysNotOnGitHub(string root)
+    {
+        try
+        {
+            string path = Path.Combine(root, ".github", "repository.json");
+            return File.Exists(path)
+                && JsonNode.Parse(File.ReadAllText(path)) is JsonObject json
+                && json["github"] is JsonValue value && value.TryGetValue(out bool github) && !github;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -739,8 +798,10 @@ static class Documentation
         Require(tree, "AGENTS.md", "the root AI-facing document", findings);
         RequirePointer(tree, "CLAUDE.md", findings);
 
+        // GitHub's own agent reads it there, so a repository that is not on GitHub has no use for one.
+        bool github = config?.GitHub ?? true;
         string? copilot = tree.Read(".github/copilot-instructions.md");
-        if (copilot is null || !copilot.Contains("AGENTS.md", StringComparison.Ordinal))
+        if (github && (copilot is null || !copilot.Contains("AGENTS.md", StringComparison.Ordinal)))
         {
             findings.Add(Finding.Fail("docs", ".github/copilot-instructions.md must exist and point at the root AGENTS.md."));
         }
@@ -748,7 +809,12 @@ static class Documentation
         IReadOnlyDictionary<string, string> exempt = config?.Undocumented ?? new Dictionary<string, string>();
         foreach (string directory in tree.TopLevelDirectories())
         {
-            if (exempt.ContainsKey(directory))
+            // ⭐ A skill's folder is installed whole, so an AGENTS.md there would land on every machine, and
+            // SKILL.md is the guidance (plans/00018 decision 4). The hook's folder holds the family's own
+            // files and one script, which says what it runs.
+            if (exempt.ContainsKey(directory)
+                || tree.Files.Contains(directory + "/SKILL.md")
+                || (!github && directory == CommitHook.Folder))
             {
                 continue;
             }
@@ -2412,8 +2478,9 @@ static class ReleaseTarget
 }
 
 /// <summary>
-/// Every repository pins the family's quality packages in <c>Directory.Packages.props</c>, as every
-/// template does, and uses them there: AssemblyQuality's rules run in its tests.
+/// Every repository that holds .NET pins the family's quality packages in
+/// <c>Directory.Packages.props</c>, as every template does, and uses them there: AssemblyQuality's rules
+/// run in its tests.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -2439,7 +2506,9 @@ static class QualityPins
     public static void Check(Tree tree, Config? config, List<Finding> findings)
     {
         IReadOnlyList<string> pushed = Baseline.Pushed(tree);
-        string[] wanted = [.. Required.Where(id => !pushed.Contains(id, StringComparer.OrdinalIgnoreCase))];
+        string[] wanted = Baseline.HoldsDotnet(tree, config)
+            ? [.. Required.Where(id => !pushed.Contains(id, StringComparer.OrdinalIgnoreCase))]
+            : [];
 
         List<Finding> found = [];
         if (wanted.Length > 0)
@@ -2531,8 +2600,16 @@ static class Exemptions
 static class Drift
 {
     private const string Canonical = "templates/bbpkg/scripts/repo-conventions.cs";
-    private const string Copy = "scripts/repo-conventions.cs";
     private const string Kit = "reference/fetch-reference.cs";
+    private const string Hook = "hooks/pre-commit";
+    private const string PowerShell = "scripts/Test-PowerShell.ps1";
+
+    /// <summary>
+    /// Where a repository keeps its copy. One that is not on GitHub has the family's files in the hook's
+    /// folder: a repository of skills may have a skill called <c>scripts</c>, which is installed whole.
+    /// </summary>
+    private static string Copy(Config? config, string script) =>
+        config?.GitHub == false ? CommitHook.Folder + script["scripts".Length..] : script;
 
     /// <summary>
     /// Every repository carries its own copy of this script, and the template's is the one they
@@ -2543,10 +2620,14 @@ static class Drift
     /// another one (plans/00013 decision 4): inside each repository there is nothing to compare it
     /// with, and a hash of it here would make each change to it a conventions release.
     /// </remarks>
-    public static void Check(Tree tree, bool remoteTree, List<Finding> findings)
+    public static void Check(Tree tree, Config? config, bool remoteTree, string root, List<Finding> findings)
     {
-        // Run from the template repository against another one: compare with the local copies.
-        bool fromTemplates = remoteTree && File.Exists(Canonical);
+        // Run from the template repository against another one, on GitHub or in a folder (plans/00018
+        // decision 9): compare with the local copies.
+        bool another = remoteTree || !string.Equals(
+            Path.TrimEndingDirectorySeparator(root), Path.TrimEndingDirectorySeparator(Directory.GetCurrentDirectory()),
+            OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
+        bool fromTemplates = another && File.Exists(Canonical);
 
         string? canonical = tree.Read(Canonical);
         if (canonical is null && fromTemplates)
@@ -2558,14 +2639,37 @@ static class Drift
             return;
         }
 
-        string? copy = tree.Read(Copy);
+        string path = Copy(config, "scripts/repo-conventions.cs");
+        string? copy = tree.Read(path);
         if (copy is null)
         {
-            findings.Add(Finding.Fail("drift", $"{Copy} is missing."));
+            findings.Add(Finding.Fail("drift", $"{path} is missing."));
         }
         else if (Normalize(copy) != Normalize(canonical))
         {
-            findings.Add(Finding.Fail("drift", $"{Copy} differs from the template's {Canonical}. Copy the template's over it."));
+            findings.Add(Finding.Fail("drift", $"{path} differs from the template's {Canonical}. Copy the template's over it."));
+        }
+
+        if (fromTemplates && File.Exists(PowerShell))
+        {
+            string where = Copy(config, PowerShell);
+            if (tree.Read(where) is { } check)
+            {
+                if (Normalize(check) != Normalize(File.ReadAllText(PowerShell)))
+                {
+                    findings.Add(Finding.Fail("drift", $"{where} differs from Bennewitz.Ninja.Templates' {PowerShell}. Copy that one over it."));
+                }
+            }
+            // ⓘ A note: a repository takes it at its next sync (plans/00018 step 7).
+            else if (tree.Files.FirstOrDefault(f => f.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".psm1", StringComparison.OrdinalIgnoreCase)) is { } script)
+            {
+                findings.Add(Finding.Note("powershell", $"This repository has PowerShell scripts, {script} among them, and not the family's check of them. Copy {PowerShell} from Bennewitz.Ninja.Templates to {where}, and run it beside `check`."));
+            }
+        }
+
+        if (fromTemplates && File.Exists(Hook) && tree.Read(CommitHook.Script) is { } hook && Normalize(hook) != Normalize(File.ReadAllText(Hook)))
+        {
+            findings.Add(Finding.Fail("drift", $"{CommitHook.Script} differs from Bennewitz.Ninja.Templates' {Hook}. Copy that one over it."));
         }
 
         if (fromTemplates && File.Exists(Kit) && tree.Read(Kit) is { } kit && Normalize(kit) != Normalize(File.ReadAllText(Kit)))
@@ -2773,6 +2877,74 @@ static class ReferenceKit
         else if (exit != 0)
         {
             findings.Add(Finding.Fail("reference", $"git check-ignore failed with exit {exit}, so whether {Checkouts} is ignored is unknown: {output.Trim()}"));
+        }
+    }
+}
+
+/// <summary>
+/// A repository that is not on GitHub has no CI, so its checks run from a commit hook (plans/00018
+/// decision 5): the family's <c>.githooks/pre-commit</c>, which runs the repository's own
+/// <c>.githooks/checks.sh</c> over what is being committed.
+/// </summary>
+/// <remarks>
+/// ⚠ <b>git keeps the setting outside the repository</b>, so a fresh clone has the hook switched off and
+/// says nothing. That is what this looks for. The hook gives its export the same setting, so the check
+/// passes when the hook itself runs it.
+/// </remarks>
+static class CommitHook
+{
+    public const string Folder = ".githooks";
+    public const string Script = Folder + "/pre-commit";
+    public const string Checks = Folder + "/checks.sh";
+
+    public static void Check(Tree tree, Config? config, bool remoteTree, string root, List<Finding> findings)
+    {
+        if (config?.GitHub != false || remoteTree)
+        {
+            return;
+        }
+
+        // The declaration sets rules aside, so a repository that is on GitHub after all may not keep it.
+        (int exit, string remotes) = Shell.Run("git", root, null, "remote", "-v");
+        string[] hosted = [.. remotes.Split('\n')
+            .Where(line => exit == 0 && Regex.IsMatch(line, @"[@/.]github\.com[:/]", RegexOptions.IgnoreCase))
+            .Select(line => line.Split('\t')[0]).Distinct()];
+        if (hosted.Length > 0)
+        {
+            findings.Add(Finding.Fail("repository.json", $"\"github\" is false, but the remote {string.Join(", ", hosted)} is on GitHub. Remove the key, and take the rules for a repository there."));
+        }
+
+        foreach ((string path, string what) in ((string, string)[])[
+            (Script, "copy hooks/pre-commit from Bennewitz.Ninja.Templates"),
+            (Checks, "it runs this repository's checks, `check` among them")])
+        {
+            if (!tree.Files.Contains(path))
+            {
+                findings.Add(Finding.Fail("hook", $"{path} is missing: {what}. A repository that is not on GitHub has no CI, and the commit hook is what runs its checks."));
+            }
+        }
+
+        // ⛔ sh takes the carriage return as part of each word, so neither file runs with CRLF.
+        string attributes = tree.Read(".gitattributes") ?? "";
+        foreach (string path in (string[])[Script, Checks])
+        {
+            if (LineEndings.Resolve(attributes, path) is not (Eol: "lf", Binary: false))
+            {
+                findings.Add(Finding.Fail("line-endings", $".gitattributes does not give {path} eol=lf, so it is checked out as CRLF wherever git's core.autocrlf is true, and sh cannot run it. Add `* text=auto eol=lf`, as the template's .gitattributes has."));
+            }
+        }
+
+        // Added on Windows it is not, and there nothing shows it.
+        (_, string listed) = Shell.Run("git", root, null, "ls-files", "-s", "--", Script);
+        if (listed.Length > 0 && !listed.StartsWith("100755", StringComparison.Ordinal))
+        {
+            findings.Add(Finding.Fail("hook", $"{Script} is not executable in git, so Linux and macOS skip it. Make it so with `git update-index --chmod=+x {Script}`."));
+        }
+
+        (_, string setting) = Shell.Run("git", root, null, "config", "--get", "core.hooksPath");
+        if (setting.Trim().TrimEnd('/') != Folder)
+        {
+            findings.Add(Finding.Fail("hook", $"The commit hook is switched off in this clone, so nothing checks a commit. Switch it on with `git config core.hooksPath {Folder}`."));
         }
     }
 }

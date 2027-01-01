@@ -24,7 +24,8 @@ conventions.
 first count is due from 2027-02-01.
 
 **[`plans/00018`](plans/00018-family-rules-beyond-dotnet-on-github.md), family rules for a repository without GitHub or .NET**, was approved
-2027-01-01 (its section below). Steps 1 to 3 are next here, and do not depend on each other.
+2027-01-01 (its section below). Steps 1 to 3 are done here, on `main` and not released. **Next:** step 4, a release on the
+maintainer's word; bb-skills, the PowerShell repository and the others adopt after it.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -2680,6 +2681,9 @@ its tests as before, against the published program too. Neither is released.
   self-contained program or to tool version `2026.3.819`. The maintainer chose that over a tool for both versions.
 - **chisel's `main` had not restored since October,** for an advisory on a package that MSBuild brings in, which the
   move repaired.
+- **chisel cut a C# 15 project into one marked C# 14** until JanusMael/chisel#20, merged 2027-01-01: it reads the
+  language version through the Roslyn it carries, and 5.6 ends at C# 14. It carries 5.12 now, with a test that builds
+  such a slice.
 - What both found is in `docs/repository-conventions.md`: what an app handed out as a program asks of its users'
   processors, and what the move does to a .NET tool and to a program that loads MSBuild.
 
@@ -2780,13 +2784,52 @@ PowerShell repository's each reviewed the draft.
 
 | Step | Status |
 |---|---|
-| 1 · `repo-conventions.cs` and the conventions | |
-| 2 · `hooks/pre-commit` | |
-| 3 · `Test-PowerShell.ps1` | |
+| 1 · `repo-conventions.cs` and the conventions | **done** 2027-01-01, below; not released |
+| 2 · `hooks/pre-commit` | **done** 2027-01-01, below; not released |
+| 3 · `Test-PowerShell.ps1` | **done** 2027-01-01, below; not released |
 | 4 · A Templates release | waits for the maintainer's word |
 | 5 · bb-skills adopts | in its own session |
 | 6 · The PowerShell repository adopts | in its own session, after its restructure |
 | 7 · Each GitHub repository with a `.ps1` | at its next sync |
+
+### Steps 1 to 3, as built
+
+- **No repository on GitHub gains or loses a finding.** `check --repo` over all twelve, before and after: the same lines,
+  but for `drift`, which says that each copy of the script is now behind.
+- **A reviewer agent read the hook and the PowerShell check before they were done, and found eight faults,** each shown by a
+  run. Three let a bad commit through the hook: a mistake or an `exit 0` in `checks.sh` passed for success, a list that
+  git could not give passed for an empty one, and a file marked `skip-worktree` was left out. One let a variable of
+  `checks.sh` make the hook delete another folder. The others were false alarms on valid PowerShell, and breaches missed.
+  All are mended, each with a test. So the hook now checks out the tree that git writes for the commit, in place of a
+  copy of the index.
+- **Every rule was broken on purpose,** in 97 altered copies of the three files. The tests catch 96. The last one, a hook
+  that goes on with nothing to run, is refused by the guard after it.
+- **The counts of 2026-12-31 came out again,** in every repository counted that day: FileServer 11 scripts of 11 without
+  `#Requires -Version 7`, ClaudeForge 18 of 35, Inspections 2 of 2, KubernetesClient.StrategicPatch 1 of 2, bb-skills 3,
+  GraphVizDotNet 1.
+- **The PowerShell check took 6.6 s over the PowerShell repository's 103 scripts,** and 4 to 5 s over bb-skills' 90, before
+  the review's fixes. The first version took 12 and 7: a pipeline for each of 31,596 commands was the cost, and not the
+  walk over the files.
+- **Tried in a throwaway clone of bb-skills:** of the 57 findings it had on 2026-12-31, 18 are left, each a document that
+  it is to write. A commit took 12 to 16 s with four checks side by side, on a machine that other work held at 100 %. The
+  PowerShell check is the longest of the four. Adoption measures it again.
+
+#### Drift from the plan
+
+- **The family's files stand together in `.githooks/`** in a repository that is not on GitHub, `repo-conventions.cs` and
+  `Test-PowerShell.ps1` beside the hook. bb-skills has a skill called `scripts`, which is installed whole.
+- **`checks.sh` is written in four words that the hook gives it,** `needs`, `offers`, `check` and `csharp`, and not in
+  plain shell. Running side by side and showing only what failed would otherwise be written anew in each repository.
+  `csharp` keeps a compiled script between commits, since the export is a new folder each time.
+- **`check` holds the hook to three things more than the plan says:** that it is executable in git, that
+  `.gitattributes` gives it and `checks.sh` LF, and that no remote is on GitHub where `"github": false` stands. The first
+  two stop a hook from running and show nothing.
+- **git runs no `pre-commit` for a merge that it commits by itself,** a limit the plan does not list. The next commit
+  checks those files too, and the conventions say so.
+- **A repository with scripts and no copy of the check gets a NOTE,** from `check --repo` and `check --root`, until step 7
+  is done.
+- **`Test-PowerShell.ps1` takes its exit codes from the set of the PowerShell repository's plan 00023,** 4 for something
+  found, and not from the `scripts` skill, which is still to follow that set.
 
 ## `plans/00015` — a console app runs case after case in one process
 
