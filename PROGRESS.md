@@ -32,8 +32,8 @@ section):
    - **Step 3, telling each family session, is under way**: AppKit, Inspections, ClaudeForge and
      DiffView have answered. ClaudeForge moves after AgentForge has its own repository, and AppKit
      and JsonC wait for both of those. AutoVersioning moved on 2026-12-30. bleedink.com is
-     ready and waits to know its server's processor, and chisel and ObexNet each have a session of
-     their own since 2026-12-31, on the maintainer's word.
+     ready and waits to know its server's processor. chisel and ObexNet moved on 2027-01-01
+     (step 4 in its section).
      Every other repository moves in its own session. `check --repo` from here fails each on `drift`
      until it takes the new `repo-conventions.cs`, which it can do while still on .NET 10.
    - **`CentralPackageTransitivePinningEnabled` is off in `bbpkg`** (2026-12-24, its section below),
@@ -41,6 +41,7 @@ section):
      read from their `main` on 2026-12-30.
    - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), released in `2026.4.1230`.
      XamlQuality is at `2026.4.1230` (2026-12-31, its section below), not released yet.
+   - **AppServices is at `2026.4.1231`** in every app template (2027-01-01, its section below), not released yet.
    - **`2026.4.1231` is out** (its section below), the latest release, with the rule on native debug symbols.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
@@ -1866,6 +1867,18 @@ the control.
   passed once `VerticalOffset="0"` stood beside it.
 - **`verify-release` passes,** all 7 generated repositories, and all 298 root tests.
 
+### AppServices `2026.4.1231`, and no tooltips in headless tests, 2027-01-01
+
+On the maintainer's word. Every app template pins AppServices `2026.4.1231`, raised from `2026.4.1210`. In an
+Avalonia app its dialogs scroll, can be resized and fit the screen. No code of ours changed for it.
+
+- **`bbavalonia`'s headless app switches the tooltip service off.** DiffView found that a tooltip opens on the real
+  clock even in a test that never waits, so on a slow machine it lay over the next button and took its click. None
+  of the template's own tests clicks by pointer: the setting is for the tests an app adds.
+- **`HeadlessTooltipTests` guards it,** and is on `verify-release`'s required list. In a generated app it passes, and
+  with the service left on, meant to fail, it failed alone, 1 of 7.
+- **`verify-release` passes,** all 7 generated repositories, and all 298 root tests.
+
 ## Transitive pinning off in `bbpkg` — outside the plans
 
 2026-12-24, on the maintainer's word. ClaudeForge's session had found that three of AgentForge's six
@@ -2598,8 +2611,8 @@ same day, 2028-11-14.
 |---|---|
 | 1 · This repository and the templates | **done**, 2026-12-16 |
 | 2 · Release the templates | **done**, `2026.4.1217`, 2026-12-17 |
-| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; bleedink.com and AutoVersioning answered on 2026-12-30; chisel and ObexNet each have a session since 2026-12-31; JsonC and FileServer are told when their turn comes |
-| 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; **DiffView's is done**, 2026-12-25, below |
+| 3 · Tell each family session | **under way** since 2026-12-23: AppKit, Inspections, ClaudeForge and DiffView have answered; bleedink.com and AutoVersioning answered on 2026-12-30; chisel and ObexNet had a session each on 2026-12-31; JsonC and FileServer are told when their turn comes |
+| 4 · ClaudeForge, bleedink.com, DiffView, chisel, ObexNet | each in its own session; **DiffView's is done**, 2026-12-25, below, and **chisel's and ObexNet's**, 2027-01-01, below. Left: ClaudeForge and bleedink.com |
 | 5 · AppServices, ScopedEditors and JsonC after ClaudeForge; FileServer after bleedink.com | They wait for AgentForge too: the drift below. AppServices' wait for DiffView is over |
 | 6 · AssemblyQuality and XamlQuality | |
 | 7 · Close: `check` fails a project on `net10.0` | |
@@ -2656,6 +2669,16 @@ which waits for ClaudeForge and AgentForge, and FileServer, which waits for blee
   - **It found two things missing from what it was sent**, now in `docs/repository-conventions.md`: a target
     held in a test as part of an output path moves with the projects that test builds, and prose names the
     target too.
+
+**chisel and ObexNet moved on 2027-01-01,** each by a session of its own and merged on the maintainer's word:
+JanusMael/chisel#21 (`62ee6bf`), 135 of 135 tests on Linux, Windows and macOS, and JanusMael/ObexNet#17 (`8db6874`),
+its tests as before, against the published program too. Neither is released.
+- **chisel's .NET tool can no longer be installed by someone with only SDK 10,** whom its README points to the
+  self-contained program or to tool version `2026.3.819`. The maintainer chose that over a tool for both versions.
+- **chisel's `main` had not restored since October,** for an advisory on a package that MSBuild brings in, which the
+  move repaired.
+- What both found is in `docs/repository-conventions.md`: what an app handed out as a program asks of its users'
+  processors, and what the move does to a .NET tool and to a program that loads MSBuild.
 
 What AppKit and Inspections answered, each from a throwaway copy on `net11.0` with SDK `11.0.101` on
 Windows. Neither tried Linux, macOS or its workflows, and nothing below was run again from here.

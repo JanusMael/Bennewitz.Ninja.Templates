@@ -1,5 +1,7 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Styling;
 using Bennewitz.Ninja.AppStem.Headless.Tests.Session;
 
 [assembly: AvaloniaTestApplication(typeof(HeadlessTestApp))]
@@ -17,12 +19,24 @@ namespace Bennewitz.Ninja.AppStem.Headless.Tests.Session;
 /// window here: the headless platform has no desktop lifetime.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Built once for the whole process, because the assembly is isolated per assembly: see
 /// <see cref="HeadlessSessionOwnership"/>.
+/// </para>
+/// <para>
+/// ⚠ <b>The one thing it changes: no window opens a tooltip.</b> A tooltip opens on the real clock even in a
+/// test that never waits, so on a slow machine one opened below the pointer and took the next click, meant
+/// for the control under it. A test about a tip reads <see cref="ToolTip.GetTip"/>, which still answers.
+/// </para>
 /// </remarks>
 public static class HeadlessTestApp
 {
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true });
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true })
+            .AfterSetup(builder => builder.Instance!.Styles.Add(NoTooltips()));
+
+    /// <summary>ServiceEnabled is inherited, so setting it on the window reaches every control in it.</summary>
+    private static Style NoTooltips() =>
+        new(selector => selector.Is<Window>()) { Setters = { new Setter(ToolTip.ServiceEnabledProperty, false) } };
 }
