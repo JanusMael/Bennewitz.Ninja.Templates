@@ -307,7 +307,20 @@ path. It is a table that says when to open each file, and holds no entry, nor an
 print, since a search that prints nothing is how an agent knows that the list is divided. A heading there that other
 pages link to becomes an `<a id>`. Each file opens with one line that links to its root, and holds no rules of its
 own. The Avalonia gotchas and the harness traps are to be divided. When another list's first lines pass 15 KB, ask
-the maintainer.
+the maintainer. In a divided list, a topic that reaches 8 lessons or 8 KB, and is not its whole file, moves to a
+file of its own. A division is a commit that only moves text, and is merged by rebase, never squashed, so that it
+can be proven to have lost nothing.
+
+**File a lesson with the `lessons` skill,** installed from bb-skills. It finds the list by the table above, looks
+for the lesson there, and writes the entry. Its script then measures the list, says what is due for a file of its
+own, moves it, and fails on a lost line, a dead link, a file without a row or a stale chart. The root of every list
+names the skill, because a session may not be offered it. It runs where it is installed and never in CI, so without
+it these rules are followed by hand.
+
+**Show what a list costs to read in its repository's `README.md`,** in a chart that the skill draws: the tokens that
+each list adds when loaded, and a table of a divided list's files. It is redrawn in the same commit as the lesson.
+No `AGENTS.md` and no root of a list holds or names a chart, since a chart that sessions load adds to the cost it
+shows.
 
 **Send a new lesson to the narrowest list that covers it, through this repository.** A session files into its own
 repository's lists itself. Anything else that another repository could use goes to this repository's session, by

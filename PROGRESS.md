@@ -6,7 +6,7 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-31, with step 6 of `plans/00017` done.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-31, with steps 2 and 6 of `plans/00017` done.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
@@ -18,8 +18,10 @@ Step 6 is done: QuailTail's part on 2026-12-30, and DiffView's merged on 2026-12
 word, the three steps that waited behind other work each got a session of its own: the `lessons` skill in
 bb-skills (step 2), the division of the gotchas in Inspections (step 4), and the test of the first harness traps
 in GraphVizDotNet (step 7).
-**Next here:** what those report; the plans for steps 2 and 4 are drafted and wait for the maintainer. Then
-decisions 6 and 7 go into the conventions once step 2 is in, and step 9's first count is due from 2027-02-01.
+Step 2 is done since: the skill is merged and installed on the first machine, and decisions 6 and 7 are in the
+conventions.
+**Next here:** what steps 4 and 7 report; the plan for step 4 is drafted and waits for the maintainer. Step 9's
+first count is due from 2027-02-01.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -2432,14 +2434,14 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 | Step | State |
 |---|---|
 | 1 · The rule and the size check | **done**, 2026-12-24, below |
-| 2 · The `lessons` skill | **under way** in bb-skills since 2026-12-31, in a session of its own beside its plan 00023, the maintainer's word. Its plan, bb-skills' 00026, is drafted and waits for their approval; nothing is built before it. It found that 34 of the gotchas' entries hold links that depend on where the file lies, which this plan missed: its script corrects them as it divides a list |
+| 2 · The `lessons` skill | **done**, 2026-12-31, under bb-skills' plan 00026 (`2fa0768`), its text approved by the maintainer, and installed on the first machine, file for file bb-skills'. Decisions 6 and 7 are in the conventions, *Shared lessons*. It found that 34 of the gotchas' entries hold links that depend on where the file lies, which this plan missed: its script corrects them as it divides a list. Tried on a copy of the gotchas, all 191 entries went whole into 33 files. Left: the other machines |
 | 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **done on two machines**, 2026-12-30: `scripts` and `mermaid-charts` are installed, and each global `CLAUDE.md` has its section, in the text the maintainer approved for it. In bb-skills since 2026-12-28. Left: two machines, once each can be reached |
-| 4 · The gotchas are divided | **begun** in Inspections, 2026-12-31, in a session of its own. The current `check` is in (JanusMael/Bennewitz.Ninja.Inspections#244), its root file recorded at 163 KB. Its plan, Inspections' 00020, is drafted: a table and 31 files, tried whole in scratch. Whether it carries a check of its own or waits for step 2 is the maintainer's choice there. The list grew from 279 to 343 KB, and from 143 to 191 entries, in a week |
+| 4 · The gotchas are divided | **begun** in Inspections, 2026-12-31, in a session of its own. The current `check` is in (JanusMael/Bennewitz.Ninja.Inspections#244), its root file recorded at 163 KB. Its plan, Inspections' 00020, is drafted: a table and 31 files, tried whole in scratch. Whether it carries a check of its own or uses the skill of step 2 is the maintainer's choice there. Before the division, 18 dead links in the list are to be mended: the heading they name moved to `docs/xamlquality.md`. The list grew from 279 to 343 KB, and from 143 to 191 entries, in a week |
 | 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; Inspections, ClaudeForge, AppKit and DiffView have the one on where a lesson goes, read on 2026-12-30 and 31; AutoVersioning, FileServer and JsonC take them at their next sync from here |
 | 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | **done**, 2026-12-31. In QuailTail, under its plan 00013: what each session loads went from 97 to 8 KB, in use on its working branch since 2026-12-30. In DiffView, under its plan 00041, approved 2026-12-30 and merged as JanusMael/Bennewitz.Ninja.DiffView#80: its root file is at 20 KB, from 188, where the plan said about 55, and its size record is gone. Its largest folder's file is at 38 KB, under the limit of 40. Their lessons for the family's lists have been sent on, 16 from QuailTail and 17 from DiffView; the ones for the harness traps wait for step 8 |
 | 7 · The harness traps, in GraphVizDotNet | **under way**, under its plan 00011, approved 2026-12-28. Its step 1 is in, and the list went from 190 to 153 KB. **The trigger test passed**, 2026-12-31: on the five tasks below, all five sessions opened the file and avoided the trap, where four were needed. Four of them had seen the skill's files in a listing of the repository, where an installed skill is in none, so step 8 tests the description again. Next is its step 4, the table and the first files |
 | 8 · The `harness-traps` skill | bb-skills, after steps 2 and 7. Its `SLOW-CHECKS.md` has had three lessons to move since 2026-12-28, where the plan counts two |
-| 9 · Count again | the first count is due from 2027-02-01, a month after step 6, the last of the three it waited for; the second a month after step 8 |
+| 9 · Count again | the first count is due from 2027-02-01, a month after step 6, the last of the three it waited for; the second a month after step 8. It compares with a recount by the skill's `count-reads.mjs`, not with the plan's table, whose numbers depended on the order in which transcripts finished |
 
 The scripts that counted, the trial's 29 files and the first cut of the harness traps are with the session that
 drafted this plan, and bb-skills has a second copy, which Inspections was pointed at for step 4.
