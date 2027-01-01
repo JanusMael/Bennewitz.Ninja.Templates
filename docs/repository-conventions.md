@@ -499,6 +499,17 @@ adds are `avx`, `avx2`, `bmi1`, `bmi2`, `f16c`, `fma`, `movbe` and `abm`, which 
 has the table, Arm's included. A Windows server has no `/proc/cpuinfo`:
 `System.Runtime.Intrinsics.X86.X86Base.CpuId` reads the flags.
 
+**An app handed out as a self-contained program carries `x86-64-v2` to its users**, whose machines nobody here can
+check. Its README and its release notes say so, and name the last release on .NET 10 for a machine that lacks it.
+
+**A .NET tool package on `net11.0` cannot be installed by the .NET 10 SDK**, nor updated to, also from a folder whose
+`global.json` pins SDK 10 on a machine that has both. The error says that `DotnetToolSettings.xml` was not found, and
+not why. An installed older version stays and works. So the README names the last tool version for .NET 10, as
+chisel's does (measured on SDKs `10.0.405` and `11.0.101`).
+
+**A self-contained tool that loads MSBuild through MSBuildLocator finds no SDK newer than its own runtime**, and may
+report that there is none: built on `net10.0`, chisel's program fails where only SDK 11 is installed.
+
 **What moves together**, in one change:
 
 - The target, and `global.json`'s SDK to `11.0.100`, rolling forward within 11.0.

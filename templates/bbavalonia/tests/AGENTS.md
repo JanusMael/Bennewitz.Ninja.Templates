@@ -9,7 +9,7 @@ executable that is never packed.
 |---|---|
 | `AppStem.Headless.Tests/MainWindowTests.cs` | The main window driven by `AutomationId` on the headless platform, under the real theme, the greeting in its `Palette` brush |
 | `AppStem.Headless.Tests/PaletteTests.cs` | Every key of `Palette` names a brush in the app's resources, which no build can check |
-| `AppStem.Headless.Tests/Session/` | The headless app, which is the real `App`; the fixture that gives the session's thread the UI dispatcher before any test runs; the guards on that and on the one-session premise |
+| `AppStem.Headless.Tests/Session/` | The headless app, which is the real `App`; the fixture that gives the session's thread the UI dispatcher before any test runs; the guards on that, on the one-session premise and on tooltips staying shut |
 | `AppStem.Tests/MainWindowViewModelTests.cs` | The main window's view model, with no headless session |
 | `AppStem.Tests/Accessibility/` | XamlQuality's BNXQ1001, BNXQ1002, BNXQ1007, BNXQ1011 and BNXQ1023 over the app's markup |
 | `AppStem.Tests/Architecture/` | AssemblyQuality's BNAQ1001, BNAQ1002 (over Serilog), BNAQ1004 and BNAQ1011 over the compiled app, each asserting it skipped nothing; BNAQ1011 fails a `Palette` key nothing passes. BNAQ1005: every compiled grant names an assembly the two grant files at the root allow; and only `AppStem.Headless.Tests` references `Avalonia.Headless` |
@@ -36,6 +36,7 @@ reads web pages does not: it answers with a summary, and cuts a long file short.
 | **The headless assembly is isolated per assembly, and its fixture claims the UI dispatcher first** | Per test, every dispatch clears `Dispatcher.UIThread`, and a background thread that reads it during the rebuild takes it: 1,815 of 2,000 dispatches failed, measured in ClaudeForge. Per assembly without the fixture, a read before the first dispatch takes it for good | `HeadlessSessionOwnership`, which fails every headless test otherwise; `HeadlessSessionOwnershipTests`; CodeQuality's BNCQ3004 at build, when the assembly states no isolation, or `PerAssembly` without a fixture that dispatches |
 | Headless tests run one at a time | One session drives one dispatcher and one shared `Application`, which two tests must not drive at once | `[assembly: Parallelization]` in `Session/HeadlessTestApp.cs`; `HeadlessSessionTests` |
 | **The body passed to `Session.Dispatch` is synchronous** | An `async` lambda becomes a task nothing awaits, and the test passes whatever it does | CodeQuality's BNCQ3011 at build |
+| **No window opens a tooltip in a headless test** | It opens on the real clock, so on a slow machine it took a click meant for the control below it. A test about a tip reads `ToolTip.GetTip` | `Session/HeadlessTestApp.cs` switches the service off; `HeadlessTooltipTests` |
 | A headless test restores what it changes, in a `finally`: windows it opens, theme, resources | Avalonia disposes nothing between tests, so the next test inherits it | review |
 | A rule test asserts how much it inspected, not only that it found nothing | A rule that inspected nothing finds nothing | each rule test |
 
