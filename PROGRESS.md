@@ -6,7 +6,7 @@ holds for [plans/00003](plans/00003-repository-conventions.md), in progress: see
 
 ## Resume
 
-*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2026-12-31, with steps 2 and 6 of `plans/00017` done.*
+*Replaced, never appended, at each handoff. Rewritten 2026-11-19 after `2026.4.1119` was released; updated 2027-01-01, after `2027.1.101` was released.*
 
 **[`plans/00017`](plans/00017-lessons-are-read-by-entry.md), lessons are read by entry, not whole**, was
 approved 2026-12-24 (its section below). Done here: step 1, the rule and the size check, and step 5 in the
@@ -20,12 +20,12 @@ bb-skills (step 2), the division of the gotchas in Inspections (step 4), and the
 in GraphVizDotNet (step 7).
 Step 2 is done since: the skill is merged and installed on the first machine, and decisions 6 and 7 are in the
 conventions.
-**Next here:** what steps 4 and 7 report; the plan for step 4 is drafted and waits for the maintainer. Step 9's
-first count is due from 2027-02-01.
+Step 4 is done since 2027-01-01: the gotchas are a table and 31 files.
+**Next here:** what step 7 reports. Step 9's first count is due from 2027-02-01.
 
 **[`plans/00018`](plans/00018-family-rules-beyond-dotnet-on-github.md), family rules for a repository without GitHub or .NET**, was approved
-2027-01-01 (its section below). Steps 1 to 3 are done. **Next:** step 4, the release, which the maintainer asked for on
-2027-01-01, once the `*.sh` check is merged too.
+2027-01-01 (its section below). Steps 1 to 4 are done, released in `2027.1.101`. **Next:** bb-skills and the PowerShell
+repository adopt, each in its own session.
 
 **[`plans/00019`](plans/00019-one-set-of-exit-codes-for-apps.md), one set of exit codes for the family's .NET apps**, was approved 2027-01-01
 (its section below). Steps 1 and 2 are AppKit's and Inspections', each with a plan of its own.
@@ -47,9 +47,9 @@ section):
      released in `2026.4.1227`. AppKit, Inspections, JsonC and DiffView have turned it off too,
      read from their `main` on 2026-12-30.
    - **CodeQuality is at `2026.4.1230`** (2026-12-30, its section below), released in `2026.4.1230`.
-     XamlQuality is at `2026.4.1230` (2026-12-31, its section below), not released yet.
-   - **AppServices is at `2026.4.1231`** in every app template (2027-01-01, its section below), not released yet.
-   - **`2026.4.1231` is out** (its section below), the latest release, with the rule on native debug symbols.
+     XamlQuality is at `2026.4.1230` (2026-12-31, its section below), released in `2027.1.101`.
+   - **AppServices is at `2026.4.1231`** in every app template (2027-01-01, its section below), released in `2027.1.101`.
+   - **`2027.1.101` is out** (its section below), the latest release.
 2. ✅ **[`plans/00015`](plans/00015-console-runs-in-one-process.md), a console app runs case after
    case in one process, is complete** (2026-12-10, its section below), released in `2026.4.1210`
    on AppServices `2026.4.1210` (AppKit's plans/00011) and CodeQuality `2026.4.1208` (Inspections'
@@ -2472,7 +2472,7 @@ size of the instruction files. What the maintainer settled is marked *(chosen)* 
 | 1 · The rule and the size check | **done**, 2026-12-24, below |
 | 2 · The `lessons` skill | **done**, 2026-12-31, under bb-skills' plan 00026 (`2fa0768`), its text approved by the maintainer, and installed on the first machine, file for file bb-skills'. Decisions 6 and 7 are in the conventions, *Shared lessons*. It found that 34 of the gotchas' entries hold links that depend on where the file lies, which this plan missed: its script corrects them as it divides a list. Tried on a copy of the gotchas, all 191 entries went whole into 33 files. Left: the other machines |
 | 3 · The reading instructions in bb-skills and the global `CLAUDE.md` | **done on two machines**, 2026-12-30: `scripts` and `mermaid-charts` are installed, and each global `CLAUDE.md` has its section, in the text the maintainer approved for it. In bb-skills since 2026-12-28. Left: two machines, once each can be reached |
-| 4 · The gotchas are divided | **begun** in Inspections, 2026-12-31, in a session of its own. The current `check` is in (JanusMael/Bennewitz.Ninja.Inspections#244), its root file recorded at 163 KB. Its plan, Inspections' 00020, is drafted: a table and 31 files, tried whole in scratch. Whether it carries a check of its own or uses the skill of step 2 is the maintainer's choice there. Before the division, 18 dead links in the list are to be mended: the heading they name moved to `docs/xamlquality.md`. The list grew from 279 to 343 KB, and from 143 to 191 entries, in a week |
+| 4 · The gotchas are divided | **done**, 2027-01-01, under Inspections' plan 00020 (JanusMael/Bennewitz.Ninja.Inspections#250): a table of 7.4 KB and 31 files with 198 entries, none lost by two checks that share no code. In the lookup test all fifteen readers found the right entry. It took three rounds, since a row that does not name what its file holds cost a reader 31 KB. An app's search for `^### ` prints nothing there now, and the templates have said since `2026.4.1227` that this means a table of files |
 | 5 · The sentences in each `AGENTS.md` | **the templates are done**, 2026-12-24, below, and released in `2026.4.1227`. Six repositories were sent the words on 2026-12-25 and take them at their next change; Inspections, ClaudeForge, AppKit and DiffView have the one on where a lesson goes, read on 2026-12-30 and 31; FileServer has it since 2026-12-31, and AutoVersioning and JsonC take it at their next sync from here |
 | 6 · QuailTail's `CLAUDE.md` and DiffView's `AGENTS.md` | **done**, 2026-12-31. In QuailTail, under its plan 00013: what each session loads went from 97 to 8 KB, in use on its working branch since 2026-12-30. In DiffView, under its plan 00041, approved 2026-12-30 and merged as JanusMael/Bennewitz.Ninja.DiffView#80: its root file is at 20 KB, from 188, where the plan said about 55, and its size record is gone. Its largest folder's file is at 38 KB, under the limit of 40. Their lessons for the family's lists have been sent on, 16 from QuailTail and 17 from DiffView; the ones for the harness traps wait for step 8 |
 | 7 · The harness traps, in GraphVizDotNet | **under way**, under its plan 00011, approved 2026-12-28. Its step 1 is in, and the list went from 190 to 153 KB. **The trigger test passed**, 2026-12-31: on the five tasks below, all five sessions opened the file and avoided the trap, where four were needed. Four of them had seen the skill's files in a listing of the repository, where an installed skill is in none, so step 8 tests the description again. Next is its step 4, the table and the first files |
@@ -2801,10 +2801,10 @@ PowerShell repository's each reviewed the draft.
 
 | Step | Status |
 |---|---|
-| 1 · `repo-conventions.cs` and the conventions | **done** 2027-01-01, below; not released |
-| 2 · `hooks/pre-commit` | **done** 2027-01-01, below; not released |
-| 3 · `Test-PowerShell.ps1` | **done** 2027-01-01, below; not released |
-| 4 · A Templates release | asked for 2027-01-01, with the `*.sh` check in it |
+| 1 · `repo-conventions.cs` and the conventions | **done** 2027-01-01, below |
+| 2 · `hooks/pre-commit` | **done** 2027-01-01, below |
+| 3 · `Test-PowerShell.ps1` | **done** 2027-01-01, below |
+| 4 · A Templates release | **done** 2027-01-01, `2027.1.101`, with the `*.sh` check in it |
 | 5 · bb-skills adopts | in its own session |
 | 6 · The PowerShell repository adopts | in its own session, after its restructure |
 | 7 · Each GitHub repository with a `.ps1` | at its next sync |
@@ -3952,6 +3952,27 @@ what was added on 2026-11-12 and 13, released as `2026.4.1113` on 2026-11-13 (it
   `bbweb` 14, `bbweb --blazor` 17, `bbapi` 15, `bbconsole` 14 with SIGINT skipped on Windows, every app
   published for win-x64 and run. Its `resolve` step read nuget.org itself for `Bennewitz.Ninja.Widget`
   and `Bennewitz.Ninja.Linter`, which it has never seen, and resolved both.
+
+## Release `2027.1.101`
+
+Released on the maintainer's word of 2027-01-01, through `choices`: that day, once the `*.sh` check was merged too. It
+carries:
+
+- **`plans/00018`'s steps 1 to 3:** the rules for a repository without GitHub or .NET, the commit hook and the
+  PowerShell check. A generated repository gets the new `repo-conventions.cs`, and with it the check that every `*.sh`
+  is checked out as LF.
+- **XamlQuality `2026.4.1230`** and **AppServices `2026.4.1231`** in the app templates, and no tooltips in headless tests.
+
+Tag `v2027.1.101` at `65f0247`, pushed at 11:12 UTC on the day it is named for, the first with a year's first month: the
+month's leading zero is dropped.
+
+- `verify-release` passed on that tree before the tag, on Windows, for all 7 generated repositories, and all three jobs
+  of the pull request's CI had passed on it.
+- The release run,
+  [53130264538](https://github.com/JanusMael/Bennewitz.Ninja.Templates/actions/runs/53130264538), succeeded at 11:22
+  UTC, its macOS job included.
+- nuget.org listed the package by 11:28 UTC. `verify-release --published 2027.1.101` passes, installed from
+  nuget.org: all 7 generated repositories build, pass their tests and publish for `win-x64`.
 
 ## Release `2026.4.1231`
 

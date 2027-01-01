@@ -425,7 +425,7 @@ heading that is cited keeps its words, and a cited entry that moves to another l
 path. It is a table that says when to open each file, and holds no entry, nor any line that the list's search would
 print, since a search that prints nothing is how an agent knows that the list is divided. A heading there that other
 pages link to becomes an `<a id>`. Each file opens with one line that links to its root, and holds no rules of its
-own. The Avalonia gotchas and the harness traps are to be divided. When another list's first lines pass 15 KB, ask
+own. The Avalonia gotchas are divided, and the harness traps are to be. When another list's first lines pass 15 KB, ask
 the maintainer. In a divided list, a topic that reaches 8 lessons or 8 KB, and is not its whole file, moves to a
 file of its own. A division is a commit that only moves text, and is merged by rebase, never squashed, so that it
 can be proven to have lost nothing.
