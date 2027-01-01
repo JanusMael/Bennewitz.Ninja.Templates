@@ -854,6 +854,40 @@ public sealed class RepoConventionsTests
         }
     }
 
+    /// <summary>
+    /// sh cannot run a script with CRLF, so each tracked one is pinned to LF, by any line that reaches it. One that
+    /// is <c>-text</c> is checked out as it was committed.
+    /// </summary>
+    [Theory]
+    [InlineData("*.md text eol=lf\n", "a.sh, tools/b.sh, tools/c.sh and 1 more")]
+    [InlineData("*.md text eol=lf\n/*.sh text eol=lf\n", "tools/b.sh, tools/c.sh, tools/d.sh")]
+    [InlineData("* text=auto eol=lf\ntools/c.sh eol=crlf\n", "tools/c.sh")]
+    [InlineData("* text=auto eol=lf\ntools/c.sh -text\n", null)]
+    [InlineData("*.md text eol=lf\n*.sh text eol=lf\n", null)]
+    public void Every_shell_script_is_checked_out_as_LF_or_the_check_fails(string gitattributes, string? named)
+    {
+        Fixture fixture = Conforming();
+        fixture.Files[".gitattributes"] = gitattributes;
+        foreach (string script in (string[])["a.sh", "tools/b.sh", "tools/c.sh", "tools/d.sh"])
+        {
+            fixture.Files[script] = "#!/usr/bin/env sh\n";
+        }
+        fixture.Files["tools/AGENTS.md"] = "# tools\n";
+        fixture.Files["tools/CLAUDE.md"] = "@AGENTS.md\n";
+
+        Result result = fixture.Run("check", "--admin");
+
+        if (named is null)
+        {
+            Assert.True(result.ExitCode == 0, result.Output);
+        }
+        else
+        {
+            Assert.Equal(1, result.ExitCode);
+            Assert.Contains($"FAIL line-endings: .gitattributes does not give {named} eol=lf, ", result.Output, StringComparison.Ordinal);
+        }
+    }
+
     [Fact]
     public void A_missing_gitattributes_fails_offline_too()
     {

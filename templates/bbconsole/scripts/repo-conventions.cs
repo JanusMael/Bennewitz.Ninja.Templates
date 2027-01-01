@@ -2682,10 +2682,10 @@ static class Drift
 }
 
 /// <summary>
-/// Markdown is checked out with LF line endings on every machine. A Windows git with
-/// <c>core.autocrlf</c> true checks out CRLF unless <c>.gitattributes</c> says otherwise, and tools
-/// that hash, diff, match or edit these files by exact text, agents' among them, then see a
-/// <c>\r</c> the same file does not have on Linux or macOS.
+/// Markdown and shell scripts are checked out with LF line endings on every machine. A Windows git with
+/// <c>core.autocrlf</c> true checks out CRLF unless <c>.gitattributes</c> says otherwise. Tools
+/// that hash, diff, match or edit markdown by exact text, agents' among them, then see a
+/// <c>\r</c> the same file does not have on Linux or macOS, and <c>sh</c> cannot run the script.
 /// </summary>
 /// <remarks>
 /// ⚠ <b>The root <c>.gitattributes</c> is read as git reads it, for two probes</b>: a markdown file
@@ -2717,8 +2717,19 @@ static class LineEndings
             {
                 string given = binary ? "no text conversion" : eol is null ? "no eol" : "eol=" + eol;
                 findings.Add(Finding.Fail("line-endings", $"{Attributes} gives {probe} {given}, so markdown is checked out as CRLF wherever git's core.autocrlf is true. {Fix}"));
-                return;
+                break;
             }
+        }
+
+        // ⭐ Each script by its own path, since a later line may take a folder's out. One that is -text is checked
+        // out as it was committed, which is what a test sample with CRLF on purpose needs.
+        string[] loose = [.. tree.Files
+            .Where(path => path.EndsWith(".sh", StringComparison.Ordinal) && Resolve(text, path) is { Binary: false, Eol: not "lf" })
+            .Order(StringComparer.Ordinal)];
+        if (loose.Length > 0)
+        {
+            string named = string.Join(", ", loose.Take(3)) + (loose.Length > 3 ? $" and {loose.Length - 3} more" : "");
+            findings.Add(Finding.Fail("line-endings", $"{Attributes} does not give {named} eol=lf, so Windows can check a script out as CRLF, and sh cannot run it. Add `*.sh text eol=lf`, as the template's .gitattributes has."));
         }
     }
 
@@ -2924,14 +2935,11 @@ static class CommitHook
             }
         }
 
-        // ⛔ sh takes the carriage return as part of each word, so neither file runs with CRLF.
-        string attributes = tree.Read(".gitattributes") ?? "";
-        foreach (string path in (string[])[Script, Checks])
+        // ⛔ sh takes the carriage return as part of each word, so the hook does not run with CRLF. Its name has no
+        // .sh, so LineEndings, which looks after checks.sh, passes over it.
+        if (LineEndings.Resolve(tree.Read(".gitattributes") ?? "", Script) is not (Eol: "lf", Binary: false))
         {
-            if (LineEndings.Resolve(attributes, path) is not (Eol: "lf", Binary: false))
-            {
-                findings.Add(Finding.Fail("line-endings", $".gitattributes does not give {path} eol=lf, so it is checked out as CRLF wherever git's core.autocrlf is true, and sh cannot run it. Add `* text=auto eol=lf`, as the template's .gitattributes has."));
-            }
+            findings.Add(Finding.Fail("line-endings", $".gitattributes does not give {Script} eol=lf, so it is checked out as CRLF wherever git's core.autocrlf is true, and sh cannot run it. Add `* text=auto eol=lf`, as the template's .gitattributes has."));
         }
 
         // Added on Windows it is not, and there nothing shows it.

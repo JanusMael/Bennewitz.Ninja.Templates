@@ -44,7 +44,7 @@ or raises one, lowering one needs no permission, and the check prints the value 
 | `CLAUDE.md` | beside every `AGENTS.md` | The single line `@AGENTS.md` | `check` |
 | `.github/copilot-instructions.md` | `.github/`, on GitHub | A pointer to the root `AGENTS.md` | `check` |
 | `.github/repository.json` | `.github/` | What varies per repository: description, topics, required checks, exemptions | `check` |
-| `.gitattributes` | root | [Markdown checked out as LF](#markdown-is-checked-out-as-lf) on every machine: `* text=auto eol=lf`, as the template's has, or at least `*.md text eol=lf` | `check` |
+| `.gitattributes` | root | [Markdown checked out as LF](#markdown-is-checked-out-as-lf) on every machine, and every `*.sh` too: `* text=auto eol=lf`, as the template's has, or at least `*.md text eol=lf` and `*.sh text eol=lf` | `check` |
 | `scripts/repo-conventions.cs` | `scripts/`, or `.githooks/` in a repository that is not on GitHub | The enforcer, identical to the template's copy | `check --repo`, run from this repository |
 | `Test-PowerShell.ps1` | beside `repo-conventions.cs`, in a repository with PowerShell scripts | [The check of them](#powershell-scripts), identical to this repository's | `check --repo` and `check --root`, run from this repository |
 | A `conventions` CI job | `.github/workflows/ci.yml` | Runs `check` on every push and pull request | the `main` ruleset requires it |
@@ -113,6 +113,11 @@ directory, and fails when either is not `eol=lf`: a missing file, a pattern anch
 alone, a later `eol=crlf`, or `-text`. A later `*.md text` keeps the `eol=lf` an earlier line gave.
 It runs at every depth but `--release`: a publish is not stopped for it. `apply` writes GitHub's
 settings and never commits a file, so the fix is a change to `.gitattributes` in a pull request.
+
+**Every tracked `*.sh` is checked out as LF too.** `sh` takes the `\r` as part of each word, so a script that
+Windows checked out as CRLF does not run there, in WSL, or in a container it is copied into. `check` looks at each
+script by its path, and fails when it is not `eol=lf`. A script marked `-text` passes: git checks it out as it was
+committed, which is what a test sample with CRLF on purpose needs. Only the root `.gitattributes` is read.
 
 ## A repository that is not on GitHub
 
