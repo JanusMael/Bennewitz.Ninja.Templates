@@ -23,7 +23,8 @@ It is also where the family's conventions are prescribed:
 | Directory | What it holds |
 |---|---|
 | `templates/` | The shipped content, one folder per template; nothing beneath them describes this repository |
-| `scripts/` | File-based apps: the release gate, the packaging guard, the conventions check, and a test-suite converter |
+| `scripts/` | File-based apps: the release gate, the packaging guard, the conventions check, and a test-suite converter; and the family's check of PowerShell scripts |
+| `hooks/` | The family's commit hook, for a repository that is not on GitHub |
 | `tests/` | `Templates.Tests`, which reads this repository's files and runs its scripts |
 | `docs/` | The conventions, runbooks, and records of past decisions |
 | `reference/` | The family's canonical kit for reading upstream sources, `fetch-reference.cs` with its manifest and shields; this repository lists no source |
@@ -52,6 +53,8 @@ dotnet run --file scripts/verify-release.cs
 dotnet run --file scripts/verify-release.cs -- --published <version>
 dotnet run --file scripts/repo-conventions.cs -- check
 dotnet run --file scripts/repo-conventions.cs -- check --repo JanusMael/<repository>
+dotnet run --file scripts/repo-conventions.cs -- check --root <folder of a repository that is not on GitHub>
+pwsh -NoProfile -File scripts/Test-PowerShell.ps1
 dotnet run --file scripts/repo-conventions.cs -- grants
 dotnet run --file scripts/repo-conventions.cs -- grants --root templates/<template>
 ```
@@ -77,7 +80,8 @@ carry goes on `verify-release`'s required list in the same change. Then run the 
 
 **Changing the conventions:** change `templates/bbpkg/scripts/repo-conventions.cs` and
 `docs/repository-conventions.md` together, and copy the script over `scripts/repo-conventions.cs`.
-`check --repo` then reports every family repository whose copy is behind.
+`check --repo` then reports every family repository whose copy is behind, and `check --root` one that is not on
+GitHub. `hooks/pre-commit` and `scripts/Test-PowerShell.ps1` are originals that repositories copy, compared the same way.
 
 **Releasing:** `verify-release` green, then tag `vYYYY.Q.MMDD` and push; the version is the tag.
 After the run, `verify-release --published <version>` checks the package people will actually get.

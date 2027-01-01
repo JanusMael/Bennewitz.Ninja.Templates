@@ -984,17 +984,20 @@ public sealed class RepoConventionsTests
         Assert.True(result.ExitCode == 0, result.Output);
     }
 
-    /// <remarks>Inside a repository there is nothing to compare its copy with; only check --repo, run from here, does.</remarks>
+    /// <remarks>
+    /// plans/00018 decision 9: from here a checkout's copy is compared as <c>check --repo</c> compares one.
+    /// Inside a repository there is nothing to compare with, which <see cref="WithoutGitHubTests"/> covers.
+    /// </remarks>
     [Fact]
-    public void Check_in_a_checkout_does_not_compare_the_reference_script()
+    public void Check_of_a_checkout_from_this_repository_compares_the_reference_script_too()
     {
         Fixture fixture = WithReferenceKit("/reference/src\n");
         fixture.Files["reference/fetch-reference.cs"] += "// A repository's own line.\n";
 
         Result result = fixture.Run("check", "--admin");
 
-        Assert.True(result.ExitCode == 0, result.Output);
-        Assert.DoesNotContain("reference/fetch-reference.cs differs", result.Output, StringComparison.Ordinal);
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("FAIL drift: reference/fetch-reference.cs differs from Bennewitz.Ninja.Templates'", result.Output, StringComparison.Ordinal);
     }
 
     /// <remarks>

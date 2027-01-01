@@ -1,0 +1,125 @@
+#!/usr/bin/env sh
+# The family's commit hook, for a repository that is not on GitHub and so has no CI (plans/00018). A copy:
+# the original is hooks/pre-commit in Bennewitz.Ninja.Templates, and .githooks/pre-commit is identical to it.
+#
+# It checks what is being committed, never the folder: several sessions share a checkout, and the file one of
+# them left half done must not stop another's commit. git writes the tree that the commit will have, and that
+# tree is checked out into a folder of its own, which is made a repository of its own. The repository's
+# .githooks/checks.sh is read there. Nothing a check does with git can reach the repository being committed to.
+#
+# A clone has it off until:  git config core.hooksPath .githooks
+# git runs it for no merge that it commits by itself. The next commit checks that merge's files too.
+#
+# .githooks/checks.sh says what runs, in these words, and holds nothing slow: together about ten seconds. It is
+# sh, read with `set -e`, and a check it starts in a pipe or in ( ) refuses the commit, since it can't be counted.
+#
+#   needs TOOL                     refuse the commit, naming the tool, when it is not installed
+#   if offers TOOL "WHAT"; then    the same, but go on without it, saying in one line that WHAT was not checked
+#   check "NAME" COMMAND...        run a command from the exported folder's root, beside the others; any exit code
+#                                  but 0 refuses the commit and shows what the command printed
+#   check "NAME" csharp FILE ...   the same for a C# file, which is compiled once and not for every commit
+#
+# checks.sh shares this file's variables, so each of them here begins with hook_.
+
+say() { printf '%s\n' "pre-commit: $*" >&2; }
+refuse() { hook_told=1; say "$*"; exit 1; }
+
+hook_told=
+hook_read=
+hook_count=0
+hook_work=$(mktemp -d) || refuse "no temporary folder could be made, so nothing was checked and nothing is committed."
+readonly hook_work
+
+finish() {
+    hook_status=$?
+    # Out of the folder first: Windows removes no folder that a process stands in.
+    cd / && rm -rf "$hook_work" 2>/dev/null
+    # sh goes on after some errors, and an `exit 0` in checks.sh would end this hook as a success.
+    if [ -z "$hook_read" ] && [ -z "$hook_told" ]; then
+        say "stopped before every check had started. Nothing is committed."
+        [ "$hook_status" -ne 0 ] || hook_status=1
+    fi
+    exit "$hook_status"
+}
+trap finish EXIT
+trap 'exit 130' HUP INT TERM
+
+needs() {
+    command -v "$1" >/dev/null 2>&1 || refuse "$1 is not installed, and this repository's checks need it. Nothing is committed."
+}
+
+offers() {
+    command -v "$1" >/dev/null 2>&1 && return 0
+    say "$1 is not installed, so $2 was not checked."
+    return 1
+}
+
+check() {
+    hook_count=$((hook_count + 1))
+    hook_own=$hook_work/check.$hook_count
+    # Taken already, so one of the two was started where this shell does not count it. mkdir lets only one have it.
+    mkdir "$hook_own" 2>/dev/null || { : > "$hook_work/check.twice"; return 0; }
+    printf '%s' "$1" > "$hook_own/name"
+    shift
+    { set +e; "$@" > "$hook_own/out" 2>&1 < /dev/null; printf '%s' "$?" > "$hook_own/exit"; } &
+}
+
+# .NET keeps what it compiled by the file's path, and the exported folder has another one each time. So the file
+# runs from a folder named for its content, and stands in the exported one to do its work.
+csharp() {
+    hook_file=$1
+    shift
+    hook_kept=${XDG_CACHE_HOME:-$HOME/.cache}/bennewitz-ninja/$(git hash-object "$hook_file") || return 1
+    if [ ! -f "$hook_kept/${hook_file##*/}" ]; then
+        # Moved into place whole, from a name of its own: another check, or another commit, may be doing the same.
+        mkdir -p "$hook_kept" && hook_new=$(mktemp "$hook_kept/new.XXXXXX") && cp "$hook_file" "$hook_new" || return 1
+        mv -f "$hook_new" "$hook_kept/${hook_file##*/}" || return 1
+    fi
+    dotnet run --file "$hook_kept/${hook_file##*/}" -- "$@"
+}
+
+# The tree, and not the index: it has no file that is only marked to be added, and every file that git was told
+# not to look at in the folder. git names the index here when it uses one of its own, committing by path.
+hook_tree=$(git write-tree) ||
+    refuse "git could not write the tree to commit, so nothing was checked and nothing is committed."
+hook_objects=$(git rev-parse --path-format=absolute --git-path objects) ||
+    refuse "git gave no path for its objects; it must be 2.31 or later. Nothing is committed."
+
+# git's variables name the repository being committed to, and every git command a check runs would obey them.
+unset $(git rev-parse --local-env-vars)
+# The copy reads the files from the repository being committed to, and writes only to itself. It is checked out
+# in the copy, so that its own .gitattributes decide the line endings. Without core.longpaths Windows stops at the
+# first path that is too long under a temporary folder.
+{
+    git init -q "$hook_work/tree" &&
+        cd "$hook_work/tree" &&
+        printf '%s\n' "$hook_objects" > .git/objects/info/alternates &&
+        git config core.longpaths true &&
+        git config core.hooksPath .githooks &&
+        git read-tree --reset -u "$hook_tree"
+} || refuse "what is being committed could not be written to $hook_work, so nothing was checked and nothing is committed."
+[ -f .githooks/checks.sh ] ||
+    refuse ".githooks/checks.sh is not among the files being committed, so there is nothing to run. Nothing is committed."
+
+# The last line shows that sh came to the end of the file: it goes on after some errors, and stops at others.
+{ cat .githooks/checks.sh && printf '\nhook_read=1\n'; } > "$hook_work/checks"
+set -e
+. "$hook_work/checks"
+set +e
+wait
+
+[ "$hook_count" -gt 0 ] || refuse ".githooks/checks.sh runs no check. Nothing is committed."
+set -- "$hook_work"/check.*
+[ "$#" -eq "$hook_count" ] || refuse ".githooks/checks.sh starts a check in a pipe, in ( ) or behind &, where it can't be counted. Nothing is committed."
+hook_failed=0
+hook_n=0
+while [ "$hook_n" -lt "$hook_count" ]; do
+    hook_n=$((hook_n + 1))
+    hook_own=$hook_work/check.$hook_n
+    hook_code=$(cat "$hook_own/exit" 2>/dev/null)
+    [ "$hook_code" = 0 ] && continue
+    hook_failed=$((hook_failed + 1))
+    say "$(cat "$hook_own/name") failed, exit ${hook_code:-unknown}:"
+    cat "$hook_own/out" >&2
+done
+[ "$hook_failed" -eq 0 ] || refuse "$hook_failed of $hook_count checks failed on what is being committed. Nothing is committed."

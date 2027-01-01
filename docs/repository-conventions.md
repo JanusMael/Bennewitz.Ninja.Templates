@@ -1,9 +1,10 @@
 # Repository conventions
 
-Every `Bennewitz.Ninja.*` repository carries the same GitHub settings, the same gates on `main`
-and the release tags, and the same documentation layout. This document is where that is
+Every repository of the family carries the same documentation layout and, on GitHub, the same
+settings and the same gates on `main` and the release tags. This document is where that is
 prescribed. [`scripts/repo-conventions.cs`](../scripts/repo-conventions.cs) is how it is enforced:
 every repository carries a copy, and its CI runs the copy on every push and pull request.
+[A repository that is not on GitHub](#a-repository-that-is-not-on-github) runs it from a commit hook.
 
 A repository generated from any of the family's templates starts with all of it in place: `bbpkg`
 for a NuGet package, `bbavalonia` for an Avalonia desktop app, `bbweb` for a Kestrel web site,
@@ -12,18 +13,40 @@ cannot know is left as a marker, and CI stays red until every marker is gone. A 
 not generated from the template adopts the same files by hand; see
 [Bringing an existing repository in](#bringing-an-existing-repository-in).
 
+## Which rules apply
+
+**A rule applies because of what a repository holds.** `check` reads that from the files git tracks, so
+there is nothing to declare: the day a repository gains its first project, the .NET rules hold.
+
+| Rules | Apply to | Told by |
+|---|---|---|
+| The documents, markdown as LF, what a session loads, the line on where a lesson goes, plans and commits | Every repository | |
+| [Build properties](#build-properties), [friend grants](#friend-grants), the quality pins | One that holds .NET | A tracked `.csproj`, `.fsproj` or `.vbproj` outside `content`, or an id in `packages.push` |
+| `release-target.cs`, the `nuget` topic, what a release pushes | One that publishes a package | An id in `packages.push` |
+| [The PowerShell check](#powershell-scripts) | One with PowerShell scripts | A tracked `.ps1` or `.psm1` |
+| Settings, rulesets, required checks, topics, the description, the Copilot pointer, `apply` | One on GitHub | Every repository, unless `repository.json` says `"github": false` |
+| [The commit hook](#a-repository-that-is-not-on-github) | One that is not on GitHub | `"github": false` in `repository.json` |
+
+`"github": false` is the one thing declared, because a repository without a remote looks just like a clone
+that lost it. `check` fails the declaration in a repository that has a remote on GitHub.
+
+**A limit is a setting, not a number in a script.** It has a standard value, and a repository's
+`repository.json` can set another for itself or for one folder, with the reason. Only the maintainer makes
+or raises one, lowering one needs no permission, and the check prints the value it used.
+
 ## What every repository carries
 
 | File | Where | What it is | Checked by |
 |---|---|---|---|
 | `README.md` | root | For humans. In a package repository without families it is packed, so it is also each package's page on nuget.org: what the package does, how to install and use it, and its licence, linked absolutely. A maintainer's instructions go in `docs/publishing.md` and `AGENTS.md` | `check`; `assert-packages`, for its links |
 | `PROGRESS.md` | root | The work state: what is published, what is on `main` and not released, what is next. Updated in the same change as the work it describes | `check` |
-| `AGENTS.md` | root **and every top-level directory** | For agents: the invariants a change must not break, the commands, and the checklists for recurring work, within [what a session may load](#how-much-a-session-loads) | `check` |
+| `AGENTS.md` | root **and every top-level directory**, but one that holds a `SKILL.md` | For agents: the invariants a change must not break, the commands, and the checklists for recurring work, within [what a session may load](#how-much-a-session-loads) | `check` |
 | `CLAUDE.md` | beside every `AGENTS.md` | The single line `@AGENTS.md` | `check` |
-| `.github/copilot-instructions.md` | `.github/` | A pointer to the root `AGENTS.md` | `check` |
+| `.github/copilot-instructions.md` | `.github/`, on GitHub | A pointer to the root `AGENTS.md` | `check` |
 | `.github/repository.json` | `.github/` | What varies per repository: description, topics, required checks, exemptions | `check` |
 | `.gitattributes` | root | [Markdown checked out as LF](#markdown-is-checked-out-as-lf) on every machine: `* text=auto eol=lf`, as the template's has, or at least `*.md text eol=lf` | `check` |
-| `scripts/repo-conventions.cs` | `scripts/` | The enforcer, identical to the template's copy | `check --repo`, run from this repository |
+| `scripts/repo-conventions.cs` | `scripts/`, or `.githooks/` in a repository that is not on GitHub | The enforcer, identical to the template's copy | `check --repo`, run from this repository |
+| `Test-PowerShell.ps1` | beside `repo-conventions.cs`, in a repository with PowerShell scripts | [The check of them](#powershell-scripts), identical to this repository's | `check --repo` and `check --root`, run from this repository |
 | A `conventions` CI job | `.github/workflows/ci.yml` | Runs `check` on every push and pull request | the `main` ruleset requires it |
 | A preflight step | `.github/workflows/release.yml` | Runs `check --release` before anything is published | the release itself |
 | `scripts/release-target.cs` | `scripts/`, where `packages.push` names an id | [Resolves each release](#what-a-sync-cannot-bring-in): its version, its family and the ids it publishes. `release.yml` runs it | `check` |
@@ -34,7 +57,11 @@ not generated from the template adopts the same files by hand; see
 | The reference kit | `reference/`, in a repository that reads upstream sources | [Read-only upstream checkouts](#reading-upstream-sources) under `reference/src/`, which `.gitignore` ignores with `/reference/src`, fetched by `fetch-reference.cs`, identical to this repository's | `check`; `check --repo`, run from this repository, for the script |
 
 A **top-level directory** is any directory at the root that git tracks. `check` reads the list from
-the tree, so a directory added later needs its documents on the day it is added.
+the tree, so a directory added later needs its documents on the day it is added. **One that holds a
+`SKILL.md` needs neither `AGENTS.md` nor `CLAUDE.md`**: `SKILL.md` is its guidance, and an installer copies
+a skill's folder whole, so the others would land on every machine. An `AGENTS.md` that a skill ships for
+the people who install it is listed under [`content`](#githubrepositoryjson), and nothing here asks for a
+`CLAUDE.md` beside it.
 
 ## A release publishes what `packages.push` names
 
@@ -60,7 +87,7 @@ rules make such a gap visible, each at every depth including `--release`:
   family, and the ids it publishes, are read by that one script, never re-derived in a workflow's
   bash. `check` fails when the script is missing, or when no line of `release.yml` outside a comment
   runs `scripts/release-target.cs -- resolve`. A repository that publishes nothing needs neither.
-- **Every repository pins `Bennewitz.Ninja.AssemblyQuality` and `Bennewitz.Ninja.CodeQuality` in
+- **Every repository that holds .NET pins `Bennewitz.Ninja.AssemblyQuality` and `Bennewitz.Ninja.CodeQuality` in
   `Directory.Packages.props`**, as every template does, and runs AssemblyQuality's rules in its tests
   and CodeQuality's in its build. `check` fails when the file is missing or does not pin one of them;
   a comment pins nothing. A repository that publishes one of the packages is not asked to pin it: it
@@ -86,6 +113,93 @@ directory, and fails when either is not `eol=lf`: a missing file, a pattern anch
 alone, a later `eol=crlf`, or `-text`. A later `*.md text` keeps the `eol=lf` an earlier line gave.
 It runs at every depth but `--release`: a publish is not stopped for it. `apply` writes GitHub's
 settings and never commits a file, so the fix is a change to `.gitattributes` in a pull request.
+
+## A repository that is not on GitHub
+
+Such a repository has no CI, so **a commit hook runs its checks**, and it keeps the family's files together in
+`.githooks/`:
+
+| File in `.githooks/` | What it is |
+|---|---|
+| `pre-commit` | The family's hook, identical to this repository's [`hooks/pre-commit`](../hooks/pre-commit) |
+| `checks.sh` | What runs: the repository's own, and the only file here that is |
+| `repo-conventions.cs` | The enforcer, identical to the template's |
+| `Test-PowerShell.ps1` | Where there are PowerShell scripts, [the check of them](#powershell-scripts) |
+
+**The hook checks what is being committed, not the folder.** Several sessions share such a checkout, and one's
+unfinished file must not stop another's commit. The hook writes the files to be committed to a temporary
+folder, makes that folder a repository of its own, and runs the checks there, side by side, so no git command a
+check starts can change the repository being committed to. The copy has the files and no history: a check that
+compares with an earlier commit stays with the session. git runs no such hook for a merge it commits by itself;
+the next commit checks those files too.
+
+`checks.sh` is written in four words, which the hook explains at its top:
+
+```sh
+needs pwsh
+check 'PowerShell' pwsh -NoProfile -File .githooks/Test-PowerShell.ps1
+if offers dotnet "the family's conventions"; then
+    check 'conventions' csharp .githooks/repo-conventions.cs check
+fi
+```
+
+`csharp` runs a C# file as `dotnet run --file` does, and compiles it once in place of at every commit. A check that
+fails refuses the commit and shows what it printed, and so does a `checks.sh` with a mistake in it. Together they stay within about ten seconds;
+a test suite stays with the session that changes its code.
+
+To adopt it:
+
+1. Write `.github/repository.json` with `"github": false`, and the documents every repository carries.
+2. Copy the files above into `.githooks/`, write `checks.sh`, and make the hook executable in git, which a file
+   added on Windows is not: `git update-index --chmod=+x .githooks/pre-commit`.
+3. Give `.gitattributes` the line `* text=auto eol=lf`, as the templates have: `sh` cannot run a file with
+   Windows line endings.
+4. Switch the hook on, in every clone: `git config core.hooksPath .githooks`. git keeps that outside the
+   repository, so a fresh clone has it off and says nothing. `check` fails until it is on.
+5. Say in the root `AGENTS.md` how it is switched on, and that nobody passes `--no-verify` without the
+   maintainer's word.
+
+`check --root <folder>` from this repository then finds whatever is missing, and a copy of a family file that is
+behind.
+
+**Pushing without a host** goes over SSH to a checkout that takes pushes: its `receive.denyCurrentBranch` is
+`updateInstead`, which brings its files up to date as well, and refuses while they hold uncommitted changes.
+Never with `--force`. The repository's `AGENTS.md` says where its copies are listed. `check` sees none of this.
+
+## PowerShell scripts
+
+**A repository that tracks a `.ps1` or `.psm1` carries
+[`Test-PowerShell.ps1`](../scripts/Test-PowerShell.ps1)**, which reads each script with PowerShell's own parser
+and runs none of them. On GitHub it stands in `scripts/` and is a step of the `conventions` job; elsewhere it
+stands in `.githooks/` and the hook runs it. Its numbers are those of the family's list of PowerShell traps.
+
+```yaml
+      - name: Check the PowerShell scripts
+        run: pwsh -NoProfile -File scripts/Test-PowerShell.ps1
+```
+
+| A breach | What it does |
+|---|---|
+| It does not parse, or it meets trap 18, 59, 61, 69 or 72 | Fails |
+| An automatic variable is assigned, or is a parameter when it can't be set, trap 23. `$null` and `$LASTEXITCODE` may be assigned | Fails |
+| It starts `powershell.exe` or `cmd` | Fails, unless `otherShells` gives the script's reason |
+| No `#Requires -Version 7` or later | Fails past the count in `withoutRequires`; the standard is none |
+| Traps 26, 64 and 83, and a type or module that the machine running the check lacks | Is mentioned |
+
+What a repository records is in `repository.json`, under `powershell`:
+
+```json
+"powershell": {
+  "withoutRequires": { "count": 11, "reason": "Older than the rule." },
+  "otherShells": { "tests/Test-Old.ps1": "It tests Windows PowerShell itself." },
+  "skip": { "tests/samples": "Breaks the rules on purpose." }
+}
+```
+
+The change that brings the check to a repository records the count it finds. After that the count only goes
+down. The check exits 0 when nothing is found, 4 when something is, 1 when the settings are wrong, 3 when git is
+missing, and 5 when a script could not be read. How a script behaves, its dry run and its exit codes, is bb-skills'
+`scripts` skill's to say, and this check does not see it.
 
 ## Reading upstream sources
 
@@ -800,6 +914,7 @@ Only what varies from one repository to the next:
 
 | Key | Meaning |
 |---|---|
+| `github` | `false` in a repository that is [not on GitHub](#a-repository-that-is-not-on-github), and left out in any other. The description, the topics and the required checks are then not asked for. Any value but `true` or `false` fails, and so does `false` where a remote is on GitHub |
 | `description` | The GitHub description. Empty fails `check`, including at release |
 | `homepage` | The GitHub homepage URL, usually empty |
 | `topics` | Must include the family topics: `csharp` and `dotnet`, and `nuget` when `packages.push` names an id |
@@ -811,6 +926,7 @@ Only what varies from one repository to the next:
 | `bareTags` | Only with `families`: the stem of the family whose releases the repository's bare `v…` tags were, before it had families. That family's notes then start from the newest of them. A stem that is not a declared family fails |
 | `exempt` | Whole rules set aside for this repository: `{ "<rule>": { "reason": "…", "until": "YYYY-MM-DD" } }`, for `release-target` and `quality-pins` ([what a sync cannot bring in](#what-a-sync-cannot-bring-in)). `until` is optional: the first day the rule applies again. While it holds, what the rule would fail is a NOTE carrying the reason. An empty reason, another rule's name or a malformed date fails; an exemption from a rule the repository meets is a NOTE to remove it. This repository is exempt from both, as the templates' source; FileServer from `release-target` until `2027-01-01` |
 | `instructions` | Folders whose instructions may come to more than [40 KB](#how-much-a-session-loads): `{ "<folder>": { "kb": 188, "reason": "…" } }`, in whole KB, with `"."` for the root. The change that brings the check in records what it finds; after that only the maintainer records or raises one. A size of 40 or less, or an empty reason, fails; a record more than a tenth too high, or no longer needed, is a NOTE |
+| `powershell` | What [the PowerShell check](#powershell-scripts) lets pass: `withoutRequires`, `otherShells` and `skip`, each with its reason. `Test-PowerShell.ps1` reads it, and refuses a malformed one |
 | `trimming` | Retired: no longer read, and a NOTE while present. Whether a repository trims follows from its projects ([build properties](#build-properties)) |
 
 ## Commands
@@ -833,7 +949,8 @@ dotnet run --file scripts/repo-conventions.cs -- grants
 | `apply --dry-run` | the maintainer | Prints every request `apply` would send |
 | `apply` | the maintainer | Writes the description, homepage, topics, baseline settings, security toggles and both rulesets |
 | `apply --replace-branch-protection` | the maintainer, once | Also deletes classic branch protection, after the `main` ruleset exists |
-| `--repo OWNER/NAME` | any of the above | Acts on another repository, reading its files through the API, and lists what each of its folders loads. From this repository, it also reports a `scripts/repo-conventions.cs` that differs from the template's, and a `reference/fetch-reference.cs` that differs from this repository's |
+| `--repo OWNER/NAME` | any of the above | Acts on another repository, reading its files through the API, and lists what each of its folders loads. From this repository, it also reports a `scripts/repo-conventions.cs` that differs from the template's, and a `reference/fetch-reference.cs`, `Test-PowerShell.ps1` or commit hook that differs from this repository's |
+| `--root DIR` | `check` and `grants` | Acts on the checkout in `DIR`. From this repository, `check` also compares its copies of the family's files, as `--repo` does: the way to check a repository that is not on GitHub |
 
 `dotnet run --file` rather than `dotnet run`: in a directory with a `.csproj`, `dotnet run <file>`
 binds to the project instead.
@@ -900,5 +1017,7 @@ What generation does is marked ✅; the rest is yours.
 Change `templates/bbpkg/scripts/repo-conventions.cs` and this document together, then copy the
 script over `scripts/repo-conventions.cs` here. Run from this repository,
 `check --repo <owner>/<name>` then reports every repository whose copy is now behind, until each
-has been updated. The reference kit's script changes in this repository's `reference/`, and
-`check --repo` reports every copy of it that is behind in the same way.
+has been updated. The reference kit's script changes in this repository's `reference/`,
+`Test-PowerShell.ps1` in its `scripts/` and the commit hook in its `hooks/`, and
+`check --repo` reports every copy of them that is behind in the same way. For a repository that is not on
+GitHub, `check --root <folder>` does.
