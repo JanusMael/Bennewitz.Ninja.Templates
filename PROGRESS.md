@@ -2814,6 +2814,10 @@ PowerShell repository's each reviewed the draft.
   it is to write. A commit took 12 to 16 s with four checks side by side, on a machine that other work held at 100 %. The
   PowerShell check is the longest of the four. Adoption measures it again.
 
+- **macOS ran the hook for the first time in CI,** and 33 of its 36 tests passed. The other three failed in the tests'
+  own clean-up: a commit starts git's maintenance, which goes on after the commit returned, and its lock disappeared
+  while the repository was being deleted. The tests' repositories now have `maintenance.auto` off.
+
 #### Drift from the plan
 
 - **The family's files stand together in `.githooks/`** in a repository that is not on GitHub, `repo-conventions.cs` and
