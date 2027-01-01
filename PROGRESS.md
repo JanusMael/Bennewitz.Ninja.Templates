@@ -23,6 +23,9 @@ conventions.
 **Next here:** what steps 4 and 7 report; the plan for step 4 is drafted and waits for the maintainer. Step 9's
 first count is due from 2027-02-01.
 
+**[`plans/00018`](plans/00018-family-rules-beyond-dotnet-on-github.md), family rules for a repository without GitHub or .NET**, was approved
+2027-01-01 (its section below). Steps 1 to 3 are next here, and do not depend on each other.
+
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
 1. **[`plans/00016`](plans/00016-everything-on-net-11.md), everything on .NET 11**, approved
@@ -2764,6 +2767,26 @@ The sessions not told yet are sent the document as it now stands, with the paths
   back on `aspnet:10.0` it failed, naming it.
 - **The NOTE for `net10.0` is one for a repository, not one for each project**, as the plan's words
   allow: AppKit and Inspections would print 14 and 30.
+
+## `plans/00018` — family rules for a repository without GitHub or .NET
+
+[`plans/00018`](plans/00018-family-rules-beyond-dotnet-on-github.md), approved 2027-01-01 by the maintainer, after `choices`. bb-skills' session and the
+PowerShell repository's each reviewed the draft.
+
+- **The maintainer's numbers for skills:** 6 KB for a `SKILL.md`, and 14 KB for all descriptions together. Both are
+  standard values that a repository's settings can change (decision 10, added on the maintainer's remark).
+- **The hook changed in review.** The first draft pointed git at the export through `GIT_DIR` and `GIT_WORK_TREE`, so a
+  test that makes a repository of its own would have written into the real one. The export is now a repository of its own.
+
+| Step | Status |
+|---|---|
+| 1 · `repo-conventions.cs` and the conventions | |
+| 2 · `hooks/pre-commit` | |
+| 3 · `Test-PowerShell.ps1` | |
+| 4 · A Templates release | waits for the maintainer's word |
+| 5 · bb-skills adopts | in its own session |
+| 6 · The PowerShell repository adopts | in its own session, after its restructure |
+| 7 · Each GitHub repository with a `.ps1` | at its next sync |
 
 ## `plans/00015` — a console app runs case after case in one process
 
