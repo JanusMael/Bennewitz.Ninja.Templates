@@ -24,8 +24,11 @@ conventions.
 first count is due from 2027-02-01.
 
 **[`plans/00018`](plans/00018-family-rules-beyond-dotnet-on-github.md), family rules for a repository without GitHub or .NET**, was approved
-2027-01-01 (its section below). Steps 1 to 3 are done here, on `main` and not released. **Next:** step 4, a release on the
-maintainer's word; bb-skills, the PowerShell repository and the others adopt after it.
+2027-01-01 (its section below). Steps 1 to 3 are done. **Next:** step 4, the release, which the maintainer asked for on
+2027-01-01, once the `*.sh` check is merged too.
+
+**[`plans/00019`](plans/00019-one-set-of-exit-codes-for-apps.md), one set of exit codes for the family's .NET apps**, was approved 2027-01-01
+(its section below). Steps 1 and 2 are AppKit's and Inspections', each with a plan of its own.
 
 **Next, in order** (the maintainer's decisions, below among the locked decisions and in each
 section):
@@ -2772,6 +2775,20 @@ The sessions not told yet are sent the document as it now stands, with the paths
 - **The NOTE for `net10.0` is one for a repository, not one for each project**, as the plan's words
   allow: AppKit and Inspections would print 14 and 30.
 
+## `plans/00019` — one set of exit codes for the family's .NET apps
+
+[`plans/00019`](plans/00019-one-set-of-exit-codes-for-apps.md), approved 2027-01-01 by the maintainer, after `choices`. They had settled the set
+with the PowerShell repository's session the day before, and asked that it be "enforced somehow and documented so people
+know what the codes mean". The enum with its helpers, in the entry point's package, was their idea.
+
+| Step | Status |
+|---|---|
+| 1 · The entry point returns `AppExit` | AppKit's, with a plan of its own |
+| 2 · The CodeQuality rule | Inspections', with a plan of its own, once step 1 has settled the names |
+| 3 · The templates, `verify-release` and the conventions | here, on both releases |
+| 4 · A Templates release | waits for the maintainer's word |
+| 5 · ClaudeForge takes both packages | in its own session |
+
 ## `plans/00018` — family rules for a repository without GitHub or .NET
 
 [`plans/00018`](plans/00018-family-rules-beyond-dotnet-on-github.md), approved 2027-01-01 by the maintainer, after `choices`. bb-skills' session and the
@@ -2787,7 +2804,7 @@ PowerShell repository's each reviewed the draft.
 | 1 · `repo-conventions.cs` and the conventions | **done** 2027-01-01, below; not released |
 | 2 · `hooks/pre-commit` | **done** 2027-01-01, below; not released |
 | 3 · `Test-PowerShell.ps1` | **done** 2027-01-01, below; not released |
-| 4 · A Templates release | waits for the maintainer's word |
+| 4 · A Templates release | asked for 2027-01-01, with the `*.sh` check in it |
 | 5 · bb-skills adopts | in its own session |
 | 6 · The PowerShell repository adopts | in its own session, after its restructure |
 | 7 · Each GitHub repository with a `.ps1` | at its next sync |
@@ -2817,6 +2834,14 @@ PowerShell repository's each reviewed the draft.
 - **macOS ran the hook for the first time in CI,** and 33 of its 36 tests passed. The other three failed in the tests'
   own clean-up: a commit starts git's maintenance, which goes on after the commit returned, and its lock disappeared
   while the repository was being deleted. The tests' repositories now have `maintenance.auto` off.
+
+#### Beside the plan: every `*.sh` is checked out as LF
+
+The maintainer, 2027-01-01, through `choices`: "Add the check (Recommended)". The PowerShell repository's session had
+proposed it. `check` fails on each tracked `*.sh` that the root `.gitattributes` does not give `eol=lf`. One marked `-text`
+passes, since git checks it out as it was committed, so bb-skills' two samples need no exception. In the family only
+GraphVizDotNet (9 scripts) and KubernetesClient.StrategicPatch (2) lack the line. Both have no `.gitattributes` at all,
+which `check` fails already, and the line it asks for covers the scripts.
 
 #### Drift from the plan
 
